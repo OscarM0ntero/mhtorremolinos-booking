@@ -1,4 +1,4 @@
-// Dialog de confirmación para eliminar usuario
+// Confirmation dialog to delete a user
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../../../../material/material.module';
 

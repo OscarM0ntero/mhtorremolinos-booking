@@ -1,5 +1,5 @@
-// Integración con Stripe: webhook de pagos, reconciliación y emails de confirmación.
-// El pago con tarjeta es obligatorio: sin STRIPE_SECRET_KEY no se pueden aceptar reservas.
+// Stripe integration: payment webhook, reconciliation and confirmation emails.
+// Card payment is mandatory: without STRIPE_SECRET_KEY no bookings can be accepted.
 import express from 'express';
 import Stripe from 'stripe';
 import { pool } from '../db.js';
@@ -47,12 +47,12 @@ function generarDiasArray(inicio: Date, fin: Date): string[] {
     return dias;
 }
 
-// GET /api/stripe/config — comprobación de que la pasarela está configurada (diagnóstico)
+// GET /api/stripe/config — checks that the payment gateway is configured (diagnostics)
 router.get('/config', (_req, res) => {
     res.json({ activo: !!process.env['STRIPE_SECRET_KEY'] });
 });
 
-// POST /api/stripe/webhook — eventos de Stripe (body en crudo para verificar la firma)
+// POST /api/stripe/webhook — Stripe events (raw body to verify the signature)
 router.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
     const stripe = getStripe();
     const whsec = process.env['STRIPE_WEBHOOK_SECRET'];
@@ -62,7 +62,7 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
     try {
         event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'] as string, whsec);
     } catch (err: any) {
-        console.error('[stripe webhook] firma inválida:', err.message);
+        console.error('[stripe webhook] invalid signature:', err.message);
         return res.status(400).send(`Webhook error: ${err.message}`);
     }
 
@@ -87,24 +87,24 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
     if (rows.length === 0) return;
     const reserva = rows[0];
 
-    // El evento puede llegar con el pago aún sin cobrar. Solo se confirma con el dinero dentro.
+    // The event can arrive before the payment has been collected. It is only confirmed once the money is in.
     if (session.payment_status !== 'paid') {
-        console.warn(`[stripe] sesión ${session.id} completada pero payment_status=${session.payment_status}; no se confirma la reserva #${idReserva}`);
+        console.warn(`[stripe] session ${session.id} completed but payment_status=${session.payment_status}; booking #${idReserva} is not confirmed`);
         return;
     }
 
-    // La reserva ya no está pendiente. O bien el evento es un reintento de Stripe sobre algo ya
-    // procesado (no hay que hacer nada), o bien ha entrado dinero de una reserva que ya no se puede
-    // honrar: se cancelaron los días entre medias. En ese caso hay que devolverlo, nunca ignorarlo.
+    // The booking is no longer pending. Either the event is a Stripe retry for something already
+    // processed (nothing to do), or money has come in for a booking that can no longer be
+    // honoured: the days were cancelled in the meantime. Then it must be refunded, never ignored.
     if (reserva.estado_reserva !== 'Pendiente') {
         const yaCobrada = reserva.estado_pago === 'pagado' || reserva.estado_pago === 'reembolsado';
-        if (yaCobrada) return; // reintento de un evento ya procesado
+        if (yaCobrada) return; // retry of an already processed event
 
         const piId = typeof session.payment_intent === 'string'
             ? session.payment_intent
             : session.payment_intent?.id || null;
 
-        console.warn(`[stripe] pago recibido para la reserva #${idReserva}, que está ${reserva.estado_reserva}. Se reembolsa.`);
+        console.warn(`[stripe] payment received for booking #${idReserva}, which is ${reserva.estado_reserva}. Refunding.`);
         if (piId) {
             try {
                 await stripe.refunds.create({ payment_intent: piId });
@@ -115,7 +115,7 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
                     [piId, (session.amount_total ?? 0) / 100, idReserva]
                 );
             } catch (err) {
-                console.error(`[stripe] no se pudo reembolsar el pago huérfano de la reserva #${idReserva}:`, err);
+                console.error(`[stripe] could not refund the orphan payment of booking #${idReserva}:`, err);
             }
         }
 
@@ -133,10 +133,10 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
         : session.payment_intent?.id || null;
     const importePagado = (session.amount_total ?? 0) / 100;
 
-    // País del cliente: dirección de facturación y, si Stripe no la pidió, país emisor de la tarjeta.
-    // Nunca debe impedir la confirmación de la reserva.
-    // De paso se guarda la comisión real de Stripe: no interviene en el reembolso (que usa el
-    // porcentaje pactado) pero permite comprobar si ese porcentaje cubre el coste real.
+    // Guest country: billing address and, if Stripe did not ask for it, the card's issuing country.
+    // It must never prevent the booking from being confirmed.
+    // The actual Stripe fee is stored as well: it is not used for the refund (which uses the
+    // agreed percentage) but it shows whether that percentage covers the real cost.
     let paisCliente: string | null = session.customer_details?.address?.country ?? null;
     let comisionReal: number | null = null;
     if (paymentIntentId) {
@@ -149,7 +149,7 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
             const bt = charge?.balance_transaction;
             if (bt && typeof bt.fee === 'number') comisionReal = bt.fee / 100;
         } catch (err) {
-            console.warn('[stripe webhook] no se pudieron leer los datos del cobro:', err);
+            console.warn('[stripe webhook] could not read the charge details:', err);
         }
     }
     if (paisCliente || comisionReal !== null) {
@@ -166,7 +166,7 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
     const fechaFinFmt = formatearFecha(reserva.fecha_fin);
     const dias = generarDiasArray(new Date(reserva.fecha_inicio), new Date(reserva.fecha_fin));
 
-    // Verificar que los días siguen disponibles (otro cliente pudo reservar mientras pagaba)
+    // Check the days are still available (another guest may have booked while this one paid)
     const placeholders = dias.map(() => '?').join(',');
     const [disponibles] = await pool.query(
         `SELECT id_disponibilidad FROM disponibilidad WHERE fecha IN (${placeholders}) AND estado = 'disponible'`,
@@ -174,7 +174,7 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
     ) as any[];
 
     if (disponibles.length !== dias.length) {
-        // Conflicto: reembolso automático
+        // Conflict: automatic refund
         if (paymentIntentId) {
             await stripe.refunds.create({ payment_intent: paymentIntentId });
         }
@@ -202,7 +202,7 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
         return;
     }
 
-    // Confirmar: marcar días como reservados y actualizar la reserva
+    // Confirm: mark the days as booked and update the booking
     for (const fecha of dias) {
         await pool.query(
             `UPDATE disponibilidad SET estado = 'reservada', fuente = 'local', id_reserva = ? WHERE fecha = ? AND estado = 'disponible'`,
@@ -271,11 +271,11 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
     }
 }
 
-// Red de seguridad por si el servidor estaba caído cuando Stripe envió el webhook.
-// Para cada reserva que sigue pendiente se le pregunta a Stripe cuál es la verdad:
-//   pagada  -> se confirma como habría hecho el webhook (procesarPagoCompletado es idempotente)
-//   expirada -> se cancela
-//   abierta  -> se deja, el cliente todavía puede estar pagando
+// Safety net in case the server was down when Stripe sent the webhook.
+// For every booking still pending, Stripe is asked for the truth:
+//   paid     -> confirmed as the webhook would have done (procesarPagoCompletado is idempotent)
+//   expired  -> cancelled
+//   open     -> left alone, the guest may still be paying
 export async function reconciliarReservasPendientes(): Promise<void> {
     const stripe = getStripe();
     if (!stripe) return;
@@ -289,32 +289,32 @@ export async function reconciliarReservasPendientes(): Promise<void> {
         ) as any[];
 
         if (rows.length === 0) return;
-        console.log(`[reconciliación] revisando ${rows.length} reserva(s) pendientes en Stripe`);
+        console.log(`[reconciliation] checking ${rows.length} pending booking(s) in Stripe`);
 
         for (const fila of rows) {
             try {
                 const session = await stripe.checkout.sessions.retrieve(fila.stripe_checkout_session_id);
 
                 if (session.payment_status === 'paid') {
-                    console.log(`[reconciliación] la reserva #${fila.id_reserva} sí estaba pagada, confirmando`);
+                    console.log(`[reconciliation] booking #${fila.id_reserva} was actually paid, confirming`);
                     await procesarPagoCompletado(stripe, session);
                 } else if (session.status === 'expired') {
                     await procesarSesionExpirada(session);
-                    console.log(`[reconciliación] reserva #${fila.id_reserva} cancelada (sesión expirada)`);
+                    console.log(`[reconciliation] booking #${fila.id_reserva} cancelled (session expired)`);
                 }
             } catch (err) {
-                console.error(`[reconciliación] error con la reserva #${fila.id_reserva}:`, err);
+                console.error(`[reconciliation] error with booking #${fila.id_reserva}:`, err);
             }
         }
     } catch (err) {
-        console.error('[reconciliación] error general:', err);
+        console.error('[reconciliation] general error:', err);
     }
 }
 
 async function procesarSesionExpirada(session: Stripe.Checkout.Session): Promise<void> {
     const idReserva = parseInt(session.metadata?.['id_reserva'] || '0', 10);
     if (!idReserva) return;
-    // Solo cancelar si sigue pendiente de pago
+    // Only cancel if the payment is still pending
     await pool.query(
         `UPDATE reservas SET estado_reserva = 'Cancelada' WHERE id_reserva = ? AND estado_reserva = 'Pendiente' AND estado_pago = 'pendiente'`,
         [idReserva]

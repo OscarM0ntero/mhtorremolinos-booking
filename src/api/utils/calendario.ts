@@ -1,12 +1,12 @@
-// Garantiza que el calendario de disponibilidad siempre cubre los próximos 12 meses.
+// Makes sure the availability calendar always covers the next 12 months.
 //
-// Antes esto dependía del evento MySQL `extender_calendario`, que cada día insertaba
-// UN solo día (hoy + 12 meses). Ese enfoque deja huecos permanentes: si el servidor o el
-// planificador de eventos está parado un día, esa fecha concreta no se crea nunca, porque
-// las ejecuciones siguientes solo miran su propio "hoy + 12 meses".
+// This used to rely on the MySQL event `extender_calendario`, which inserted ONE day
+// a day (today + 12 months). That approach leaves permanent gaps: if the server or the
+// event scheduler is down for a day, that specific date is never created, because
+// later runs only look at their own "today + 12 months".
 //
-// Esta versión es autorreparable: mira todo el rango, detecta las fechas que faltan
-// (da igual cuánto tiempo llevara parado) y las crea de una vez.
+// This version is self-healing: it checks the whole range, finds the missing dates
+// (however long it was down) and creates them in one go.
 import { pool } from '../../db.js';
 
 const MESES_HORIZONTE = 12;
@@ -47,18 +47,18 @@ export async function asegurarCalendario(): Promise<void> {
         ) as any[];
         const precioBase = parseFloat(cfg?.valor) || 150;
 
-        // Saneado: un día sin precio no se puede vender si algún día se abre
+        // Clean-up: a day without a price cannot be sold if it is ever opened
         const [arreglados] = await pool.query(
             `UPDATE disponibilidad SET precio = ? WHERE precio IS NULL AND fecha BETWEEN ? AND ?`,
             [precioBase, desdeSQL, hastaSQL]
         ) as any[];
         if (arreglados.affectedRows > 0) {
-            console.log(`[calendario] asignado precio base a ${arreglados.affectedRows} día(s) que estaban sin precio`);
+            console.log(`[calendar] set the base price on ${arreglados.affectedRows} day(s) that had no price`);
         }
 
         if (faltan.length === 0) return;
 
-        // Los días nuevos nacen cerrados: el administrador decide cuándo abrirlos a la venta
+        // New days are created closed: the administrator decides when to open them for sale
         const valores = faltan.map(() => '(?, ?, ?, ?)').join(', ');
         const params: any[] = [];
         for (const f of faltan) params.push(f, precioBase, 'cerrada', 'local');
@@ -69,9 +69,9 @@ export async function asegurarCalendario(): Promise<void> {
         ) as any[];
 
         if (res.affectedRows > 0) {
-            console.log(`[calendario] creados ${res.affectedRows} día(s) que faltaban (hasta ${hastaSQL}, precio base ${precioBase}€)`);
+            console.log(`[calendar] created ${res.affectedRows} missing day(s) (up to ${hastaSQL}, base price ${precioBase}€)`);
         }
     } catch (err) {
-        console.error('[calendario] error al asegurar el rango de fechas:', err);
+        console.error('[calendar] error making sure the date range exists:', err);
     }
 }

@@ -21,9 +21,9 @@ export class AdminBookingManagerComponent implements OnInit {
 	textoBusqueda: string = '';
 	estados = ['Pendiente', 'Confirmada', 'Rechazada', 'Cancelada', 'Finalizada'];
 
-	// Vista por defecto: lo que el administrador necesita ver a diario.
-	// Oculta canceladas, rechazadas y pendientes (con Stripe, "Pendiente" ya no es
-	// "esperando aprobación" sino un pago que el cliente no llegó a terminar).
+	// Default view: what the administrator needs to see every day.
+	// Hides cancelled, rejected and pending bookings (with Stripe, "Pendiente" no longer means
+	// "awaiting approval" but a payment the guest never finished).
 	soloRelevantes = true;
 
 	constructor(
@@ -48,8 +48,8 @@ export class AdminBookingManagerComponent implements OnInit {
 		});
 	}
 
-	// Grupo por el que se ordena la lista: primero lo que está por llegar.
-	//   1 próximas confirmadas · 2 estancias pasadas · 3 pagos sin terminar · 4 canceladas/rechazadas
+	// Group used to sort the list: upcoming stays first.
+	//   1 upcoming confirmed · 2 past stays · 3 unfinished payments · 4 cancelled/rejected
 	private grupo(r: Reserva): number {
 		const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
 		const terminada = new Date(r.fecha_fin) < hoy;
@@ -67,13 +67,13 @@ export class AdminBookingManagerComponent implements OnInit {
 
 			const fa = new Date(a.fecha_inicio).getTime();
 			const fb = new Date(b.fecha_inicio).getTime();
-			// Las próximas, de más cercana a más lejana; el resto, lo más reciente primero
+			// Upcoming ones from nearest to furthest; the rest, most recent first
 			return ga === 1 ? fa - fb : fb - fa;
 		});
 	}
 
 	aplicarFiltroTexto(): void {
-		// Con un estado concreto seleccionado se respeta esa elección; si no, se aplica la vista por defecto
+		// When a specific state is selected that choice is respected; otherwise the default view applies
 		const base = (this.soloRelevantes && !this.estadoFiltro)
 			? this.reservas.filter(r => this.grupo(r) <= 2)
 			: this.reservas;
@@ -101,7 +101,7 @@ export class AdminBookingManagerComponent implements OnInit {
 		return r.email || r.cliente_email || '—';
 	}
 
-	// Idioma en que el huésped usó la web (para saber cómo escribirle) y país de la tarjeta
+	// Language the guest used on the website (to know how to write to them) and card country
 	getIdiomaPais(r: Reserva): string {
 		const idiomas: Record<string, string> = { es: 'Español', en: 'English', de: 'Deutsch', no: 'Norsk' };
 		const partes = [];
@@ -122,8 +122,8 @@ export class AdminBookingManagerComponent implements OnInit {
 		return Math.round((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24));
 	}
 
-	// Gastos retenidos al cancelar. Mismo cálculo que calcularComision() en el servidor:
-	// el porcentaje va congelado en la reserva, así que no depende de la configuración actual.
+	// Fees withheld on cancellation. Same calculation as calcularComision() on the server:
+	// the percentage is frozen in the booking, so it does not depend on the current configuration.
 	gastosRetenidos(r: any): number {
 		const pct = Number(r?.comision_cancelacion_pct) || 0;
 		const base = Number(r?.importe_pagado ?? r?.precio_total) || 0;
@@ -131,8 +131,8 @@ export class AdminBookingManagerComponent implements OnInit {
 		return Math.round(base * pct) / 100;
 	}
 
-	// Junto al estado del pago se muestra lo devuelto cuando está reembolsada, no lo cobrado:
-	// si no, se leía "Reembolsado · 940,00 €" habiendo devuelto 921,20 €.
+	// For refunded bookings the refunded amount is shown next to the payment status, not the charged one:
+	// otherwise it read "Reembolsado · 940,00 €" when 921,20 € had been refunded.
 	importeDelPago(r: any): number {
 		const pagado = Number(r?.importe_pagado) || 0;
 		return r?.estado_pago === 'reembolsado'
@@ -140,8 +140,8 @@ export class AdminBookingManagerComponent implements OnInit {
 			: pagado;
 	}
 
-	// Último día en que el huésped puede cancelar, incluido. Mismo cálculo que el servidor
-	// en fechaLimiteCancelacion(): fecha de entrada menos los días de margen de la reserva.
+	// Last day (inclusive) on which the guest can cancel. Same calculation as the server
+	// in fechaLimiteCancelacion(): check-in date minus the booking's notice days.
 	fechaLimiteCancelacion(r: any): Date | null {
 		if (!r?.fecha_inicio) return null;
 		const d = new Date(r.fecha_inicio);
@@ -201,7 +201,7 @@ export class AdminBookingManagerComponent implements OnInit {
 		});
 	}
 
-	// Enlace privado del huésped, para pegarlo en un WhatsApp o un email manual
+	// Guest's private link, to paste into a WhatsApp message or a manual email
 	copiarEnlace(reserva: Reserva): void {
 		if (!reserva.token_acceso) {
 			this.aviso('Esta reserva no tiene enlace de gestión', false);
@@ -221,13 +221,13 @@ export class AdminBookingManagerComponent implements OnInit {
 		});
 	}
 
-	// Solo se ofrecen los cambios de estado que tienen sentido desde el estado actual.
-	// Debe coincidir con la tabla TRANSICIONES del backend, que es quien manda.
+	// Only the state changes that make sense from the current state are offered.
+	// It must match the backend's TRANSICIONES table, which is the source of truth.
 	accionesEstado(r: Reserva): { estado: string; etiqueta: string; icono: string; peligro: boolean }[] {
 		const estanciaTerminada = new Date(r.fecha_fin) < new Date();
 
-		// Pendiente = pago sin terminar. Se limpia solo (sesión de Stripe caducada + job de
-		// reconciliación), así que no se ofrece cancelar a mano.
+		// Pendiente = unfinished payment. It is cleaned up automatically (expired Stripe session +
+		// reconciliation job), so cancelling it by hand is not offered.
 		if (r.estado_reserva === 'Pendiente') {
 			return [{ estado: 'Confirmada', etiqueta: 'Confirmar', icono: 'check_circle', peligro: false }];
 		}
@@ -240,7 +240,7 @@ export class AdminBookingManagerComponent implements OnInit {
 			return acciones;
 		}
 
-		// Cancelada, Rechazada y Finalizada son estados finales
+		// Cancelada, Rechazada and Finalizada are final states
 		return [];
 	}
 

@@ -1,8 +1,8 @@
-// Aviso de cookies. Aparece hasta que el visitante decide.
+// Cookie notice. Shown until the visitor decides.
 //
-// Aceptar y Rechazar tienen el mismo peso visual y cuestan lo mismo (un clic): la AEPD
-// exige que rechazar sea tan fácil como aceptar, y prohíbe los muros que obligan a aceptar
-// para poder usar la web. Por eso no se bloquea la navegación ni el scroll.
+// Accept and Reject have the same visual weight and cost the same (one click): the Spanish DPA (AEPD)
+// requires rejecting to be as easy as accepting, and forbids walls that force acceptance
+// to use the site. That is why neither navigation nor scrolling is blocked.
 import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectionStrategy } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ConsentimientoService } from '../../../../../services/consentimiento.service';
@@ -23,8 +23,8 @@ export class CookieBannerComponent implements OnInit {
 	) { }
 
 	ngOnInit(): void {
-		// El servidor no puede leer localStorage, así que no sabe si ya se decidió: si pintara
-		// el aviso, lo mandaría en el HTML a quien ya lo había aceptado. El cliente lo decide.
+		// The server cannot read localStorage, so it does not know whether the visitor already decided: if it rendered
+		// the notice, it would send it in the HTML to someone who had already accepted. The client decides.
 		if (!isPlatformBrowser(this.platformId)) return;
 		this.consentimiento.decision$.subscribe(d => this.visible = d === null);
 	}

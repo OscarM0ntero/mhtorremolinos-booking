@@ -1,4 +1,4 @@
-<!-- Gestión de la reserva mediante enlace mágico: sin cuenta ni contraseña -->
+<!-- Booking management through a magic link: no account or password -->
 <div class="spacer-big"></div>
 
 <div class="manage-page">
@@ -51,7 +51,7 @@
             {{ (reserva.tipo_tarifa === 'cancelable' ? 'BOOKING.CANCELABLE' : 'BOOKING.NON-CANCELABLE') | translate }}
           </span>
         </div>
-        <!-- Fecha exacta del límite, para no obligar a contar días desde la llegada -->
+        <!-- Exact deadline date, so the guest does not have to count days from check-in -->
         @if (reserva.fecha_limite_cancelacion) {
           <div class="manage-row">
             <span>{{ 'MANAGE.CANCEL-UNTIL' | translate }}</span>
@@ -83,7 +83,7 @@
         <div class="manage-row">
           <span>{{ 'BOOKING.VAT' | translate }}</span><strong>0,00 €</strong>
         </div>
-        <!-- Desglose de lo que se devolvería: los gastos de cancelación no se reintegran -->
+        <!-- Breakdown of what would be refunded: cancellation fees are not returned -->
         @if (reserva.comision_cancelacion > 0) {
           <div class="manage-row descuento-row">
             <span>{{ 'MANAGE.FEE-LINE' | translate: { pct: reserva.comision_cancelacion_pct } }}</span>
@@ -98,7 +98,7 @@
         }
         <div class="manage-row">
           <span>{{ 'MANAGE.PAYMENT' | translate }}</span>
-          <!-- Reembolsada: el importe que acompaña al estado es el devuelto, no el cobrado -->
+          <!-- Refunded: the amount next to the status is the refunded one, not the charged one -->
           <span class="pago-badge" [ngClass]="'pago-' + reserva.estado_pago">
             {{ 'MANAGE.PAYMENT-' + reserva.estado_pago.toUpperCase() | translate }}@if (reserva.importe_pagado) {
             · {{ importeDelPago | currency:'EUR':'symbol':'1.2-2':'es-ES' }}
@@ -107,7 +107,7 @@
       </div>
     </div>
   </div>
-  <!-- Cancelación por el propio huésped -->
+  <!-- Cancellation by the guest -->
   <div class="manage-actions">
     @if (reserva.puede_cancelar) {
       <p class="manage-policy">{{ 'BOOKING.CANCEL-UNTIL' | translate: { date: (reserva.fecha_limite_cancelacion | date:'dd/MM/yyyy') } }}</p>

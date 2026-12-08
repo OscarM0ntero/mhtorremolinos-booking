@@ -1,5 +1,5 @@
--- Migración: campo cancelable en tabla disponibilidad
--- Ejecutar en producción: mysql -u mhuser -p mhtorremolinos < migration_cancelable.sql
+-- Migration: cancelable flag on the disponibilidad table
+-- Apply with: mysql -u <user> -p mhtorremolinos < db/migrations/002_cancelable.sql
 
 ALTER TABLE `disponibilidad`
   ADD COLUMN `cancelable` TINYINT(1) NOT NULL DEFAULT 1

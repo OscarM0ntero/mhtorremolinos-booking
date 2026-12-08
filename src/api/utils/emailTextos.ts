@@ -1,11 +1,11 @@
-// Textos de los emails al huésped, en su idioma.
+// Texts of the guest emails, in the guest's language.
 //
-// Se guarda `cliente_idioma` al reservar (el idioma con el que navegó la web) precisamente
-// para escribirle en su lengua. Los correos dirigidos a los administradores siguen en
-// español y no pasan por aquí.
+// `cliente_idioma` is stored when booking (the language the guest browsed the site in) precisely
+// to write to them in their language. Emails to the administrators stay in
+// Spanish and do not go through here.
 //
-// No se reutilizan los JSON de i18n de Angular: son textos distintos y esos ficheros viven
-// en los assets del frontend, con rutas que cambian entre desarrollo y el build de producción.
+// The Angular i18n JSON files are not reused: they are different texts and those files live
+// in the frontend assets, with paths that change between development and the production build.
 
 export type Idioma = 'es' | 'en' | 'de' | 'no';
 
@@ -21,7 +21,7 @@ interface TextosEmail {
     guardaEmail: string;
     dudas: string;
 
-    // Confirmación
+    // Confirmation
     asuntoConfirmada: string;
     confirmadaTitulo: string;
     confirmadaIntro: string;
@@ -30,13 +30,13 @@ interface TextosEmail {
     politicaCancelable: (dias: number) => string;
     hastaPronto: string;
 
-    // Conflicto de fechas
+    // Date conflict
     asuntoConflicto: string;
     conflictoTexto: (inicio: string, fin: string) => string;
     conflictoReembolso: (importe: string) => string;
     conflictoOtrasFechas: string;
 
-    // Cancelación
+    // Cancellation
     asuntoCancelada: string;
     canceladaTexto: string;
     reembolsado: string;
@@ -45,7 +45,7 @@ interface TextosEmail {
     reembolsoTexto: (importe: string) => string;
     esperamosVerte: string;
 
-    // Reenvío de datos
+    // Resending the details
     asuntoDatos: string;
     datosIntro: string;
     total: string;
@@ -185,7 +185,7 @@ const no: TextosEmail = {
 
 const IDIOMAS: Record<Idioma, TextosEmail> = { es, en, de, no };
 
-// Devuelve los textos del idioma del huésped; si no se guardó o no está soportado, inglés.
+// Returns the texts in the guest's language; if it was not stored or is not supported, English.
 export function textosEmail(idioma?: string | null): TextosEmail {
     return IDIOMAS[(idioma || '') as Idioma] || IDIOMAS.en;
 }

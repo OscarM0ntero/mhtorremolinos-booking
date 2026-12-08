@@ -1,4 +1,4 @@
-// Backend de contacto, para el formulario
+// Contact backend, for the contact form
 import express from 'express';
 import { enviarCorreo } from './utils/mailer.js';
 import { verificarRecaptcha } from './utils/verificarRecaptcha.js';
@@ -26,7 +26,7 @@ router.post('/', async (req, res) => {
             </body>
         `;
 
-        // Enviar a todos los correos de admin
+        // Send to every admin address
         for (const destino of adminEmails) {
             await enviarCorreo(destino, 'Mensaje desde formulario de contacto', html, { replyTo: email });
         }

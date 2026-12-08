@@ -1,4 +1,4 @@
-// Libreria con componentes de material utilizados
+// Angular Material components in use
 import { NgModule } from '@angular/core';
 
 import { MatAutocompleteModule } from '@angular/material/autocomplete';

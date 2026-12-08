@@ -1,4 +1,4 @@
-// Dialog para confirmar el cierre de sesión
+// Dialog to confirm logging out
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../material/material.module';
 

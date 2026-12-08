@@ -1,5 +1,5 @@
--- Migración: horas de entrada y salida, configurables desde /admin/configuracion.
--- Se muestran en el formulario de reserva, en la página de gestión y en los emails.
+-- Migration: check-in and check-out times, configurable from /admin/configuracion.
+-- Shown in the booking form, on the booking management page and in the emails.
 
 INSERT INTO configuracion (clave, valor, descripcion) VALUES
   ('hora_checkin', '16:00', 'Hora de entrada (check-in)'),

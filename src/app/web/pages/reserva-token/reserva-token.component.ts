@@ -1,5 +1,5 @@
-// Página pública de gestión de una reserva mediante enlace mágico (/reserva/:token).
-// No requiere cuenta: el token del email es la credencial.
+// Public page to manage a booking through a magic link (/reserva/:token).
+// No account needed: the token in the email is the credential.
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -54,9 +54,9 @@ export class ReservaTokenComponent implements OnInit {
 		});
 	}
 
-	// Importe que se muestra junto al estado del pago. Si la reserva está reembolsada, lo que
-	// interesa es lo que se devolvió, no lo que se cobró: poniendo el importe pagado se leía
-	// "Reembolsado · 940,00 €" cuando en realidad se devolvieron 921,20 €.
+	// Amount shown next to the payment status. If the booking was refunded, what
+	// matters is what was refunded, not what was charged: showing the paid amount read
+	// "Reembolsado · 940,00 €" when 921,20 € had actually been refunded.
 	get importeDelPago(): number {
 		if (!this.reserva) return 0;
 		return this.reserva.estado_pago === 'reembolsado'

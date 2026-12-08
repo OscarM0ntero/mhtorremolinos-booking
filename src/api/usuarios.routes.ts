@@ -1,4 +1,4 @@
-// Backend de usuarios
+// Users backend
 import express, { Request, Response } from 'express';
 import { pool } from '../db.js';
 import { verificarToken } from './middleware/verificarToken.js';
@@ -33,7 +33,7 @@ router.get('/me', verificarToken, async (req: RequestConUsuario, res: Response) 
 
 		return res.json(filas[0]);
 	} catch (err) {
-		console.error('Error al obtener datos del usuario:', err);
+		console.error('Error getting user data:', err);
 		return res.status(500).json({ error: 'Error en el servidor' });
 	}
 });
@@ -52,7 +52,7 @@ router.put('/me', verificarToken, async (req: RequestConUsuario, res: Response) 
 
 		return res.json({ mensaje: 'Datos actualizados correctamente' });
 	} catch (err) {
-		console.error('Error al actualizar datos del usuario:', err);
+		console.error('Error updating user data:', err);
 		return res.status(500).json({ error: 'Error en el servidor' });
 	}
 });
@@ -92,7 +92,7 @@ router.put('/me/password', verificarToken, async (req: RequestConUsuario, res: R
 
 		return res.json({ mensaje: 'Contraseña actualizada correctamente' });
 	} catch (err) {
-		console.error('Error al actualizar la contraseña:', err);
+		console.error('Error updating password:', err);
 		return res.status(500).json({ error: 'Error en el servidor' });
 	}
 });
@@ -110,12 +110,12 @@ router.get('/', verificarToken, async (req: RequestConUsuario, res: Response) =>
 
 		return res.json(usuarios);
 	} catch (err) {
-		console.error('Error al obtener usuarios:', err);
+		console.error('Error getting users:', err);
 		return res.status(500).json({ error: 'Error en el servidor' });
 	}
 });
 
-// Actualizar un usuario por ID
+// Update a user by ID
 router.put('/:id', verificarToken, async (req: RequestConUsuario, res: Response) => {
 	if (req.usuario?.rol !== 'administrador') {
 		return res.status(403).json({ error: 'Acceso denegado' });
@@ -131,12 +131,12 @@ router.put('/:id', verificarToken, async (req: RequestConUsuario, res: Response)
 		);
 		return res.json({ mensaje: 'Usuario actualizado correctamente' });
 	} catch (err) {
-		console.error('Error al actualizar usuario:', err);
+		console.error('Error updating user:', err);
 		return res.status(500).json({ error: 'Error en el servidor' });
 	}
 });
 
-// Eliminar un usuario por ID
+// Delete a user by ID
 router.delete('/:id', verificarToken, async (req: RequestConUsuario, res: Response) => {
 	if (req.usuario?.rol !== 'administrador') {
 		return res.status(403).json({ error: 'Acceso denegado' });
@@ -148,7 +148,7 @@ router.delete('/:id', verificarToken, async (req: RequestConUsuario, res: Respon
 		await pool.query(`DELETE FROM usuarios WHERE id_usuario = ?`, [id]);
 		return res.json({ mensaje: 'Usuario eliminado correctamente' });
 	} catch (err) {
-		console.error('Error al eliminar usuario:', err);
+		console.error('Error deleting user:', err);
 		return res.status(500).json({ error: 'Error en el servidor' });
 	}
 });
@@ -168,7 +168,7 @@ router.post('/crear', verificarToken, async (req: RequestConUsuario, res: Respon
 		const id_usuario = await crearUsuario(nombre, apellidos, email, telefono, prefijo, rol);
 		return res.status(201).json({ mensaje: 'Usuario creado correctamente', id_usuario });
 	} catch (error) {
-		console.error('Error al crear usuario:', error);
+		console.error('Error creating user:', error);
 		return res.status(500).json({ error: 'Error al crear usuario' });
 	}
 });
@@ -187,7 +187,7 @@ router.post('/recover', async (req: Request, res: Response) => {
 		) as any[];
 
 		if (usuarios.length === 0) {
-			// No dar pista de si el email existe o no
+			// Give no hint about whether the email exists
 			return res.status(200).json({ mensaje: 'Si el correo está registrado, se enviará una nueva contraseña' });
 		}
 
@@ -195,13 +195,13 @@ router.post('/recover', async (req: Request, res: Response) => {
 		const nuevaPassword = generarContrasenaTemporal();
 		const hash = hashearContrasena(nuevaPassword);
 
-		// Actualizar la contraseña
+		// Update the password
 		await pool.query(
 			`UPDATE usuarios SET contrasena = ? WHERE id_usuario = ?`,
 			[hash, usuario.id_usuario]
 		);
 
-		// Enviar correo
+		// Send the email
 		await enviarCorreo(email, 'Recuperación de contraseña', `
             <body style="font-family: Arial, sans-serif; color: #3F4B3A;">
                 <h2 style="font-family: Georgia, serif; color: #3F4B3A;">Hola ${usuario.nombre},</h2>
@@ -215,7 +215,7 @@ router.post('/recover', async (req: Request, res: Response) => {
 		return res.status(200).json({ mensaje: 'Si el correo está registrado, se enviará una nueva contraseña' });
 
 	} catch (error) {
-		console.error('Error al recuperar contraseña:', error);
+		console.error('Error recovering password:', error);
 		return res.status(500).json({ error: 'Error al procesar la solicitud' });
 	}
 });

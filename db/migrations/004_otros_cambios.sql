@@ -17,7 +17,7 @@ INSERT INTO configuracion VALUES ('precio_mascota', '10', 'Suplemento por mascot
 ON DUPLICATE KEY UPDATE descripcion = VALUES(descripcion);
 
 
--- Añadir columnas snapshot del cliente en reservas
+-- Add customer snapshot columns to reservas
 ALTER TABLE `reservas`
   ADD COLUMN `cliente_nombre`    varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `id_usuario`,
   ADD COLUMN `cliente_apellidos` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `cliente_nombre`,
@@ -25,7 +25,7 @@ ALTER TABLE `reservas`
   ADD COLUMN `cliente_prefijo`   varchar(10)  COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `cliente_email`,
   ADD COLUMN `cliente_telefono`  varchar(20)  COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `cliente_prefijo`;
 
--- Rellenar datos existentes desde la tabla usuarios
+-- Backfill existing rows from the usuarios table
 UPDATE `reservas` r
   JOIN `usuarios` u ON r.id_usuario = u.id_usuario
   SET
@@ -35,7 +35,7 @@ UPDATE `reservas` r
     r.cliente_prefijo   = u.prefijo,
     r.cliente_telefono  = u.telefono;
 
--- Cambiar FK para que al borrar usuario solo ponga id_usuario a NULL
+-- Change the FK so that deleting a user only sets id_usuario to NULL
 ALTER TABLE `reservas` DROP FOREIGN KEY `reservas_ibfk_1`;
 ALTER TABLE `reservas`
   ADD CONSTRAINT `reservas_ibfk_1`

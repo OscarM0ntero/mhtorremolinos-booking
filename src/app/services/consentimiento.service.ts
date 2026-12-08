@@ -1,11 +1,11 @@
-// Consentimiento de cookies.
+// Cookie consent.
 //
-// Google Analytics NO se carga hasta que el visitante lo acepta: antes estaba puesto
-// directamente en index.html y se ejecutaba siempre, así que un aviso de cookies encima
-// habría sido decorativo (el seguimiento ya había ocurrido).
+// Google Analytics is NOT loaded until the visitor accepts it: it used to be placed
+// directly in index.html and always ran, so a cookie notice on top of it
+// would have been decorative (the tracking had already happened).
 //
-// reCAPTCHA se considera necesario: solo protege los formularios de reserva y contacto
-// frente a envíos automáticos, no perfila al visitante ni se usa con fines publicitarios.
+// reCAPTCHA is considered necessary: it only protects the booking and contact forms
+// against automated submissions, it does not profile the visitor and is not used for advertising.
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
@@ -17,7 +17,7 @@ const ID_ANALYTICS = 'G-9D74D3NF4D';
 
 @Injectable({ providedIn: 'root' })
 export class ConsentimientoService {
-	/** null mientras el visitante no haya decidido: es cuando se muestra el aviso */
+	/** null until the visitor has decided: that is when the notice is shown */
 	readonly decision$ = new BehaviorSubject<Consentimiento>(null);
 
 	private analyticsCargado = false;
@@ -42,7 +42,7 @@ export class ConsentimientoService {
 		this.borrarCookiesAnalytics();
 	}
 
-	/** Permite volver a decidir desde la página legal */
+	/** Lets the visitor decide again from the legal page */
 	reabrir(): void {
 		if (isPlatformBrowser(this.platformId)) localStorage.removeItem(CLAVE);
 		this.decision$.next(null);
@@ -53,7 +53,7 @@ export class ConsentimientoService {
 		this.decision$.next(valor);
 	}
 
-	// Inyecta gtag.js solo cuando hay consentimiento
+	// Injects gtag.js only when there is consent
 	private cargarAnalytics(): void {
 		if (!isPlatformBrowser(this.platformId) || this.analyticsCargado) return;
 		this.analyticsCargado = true;
@@ -70,7 +70,7 @@ export class ConsentimientoService {
 		w.gtag('config', ID_ANALYTICS);
 	}
 
-	// Si el visitante rechaza después de haber aceptado, se limpian las cookies ya puestas
+	// If the visitor rejects after having accepted, the cookies already set are cleared
 	private borrarCookiesAnalytics(): void {
 		if (!isPlatformBrowser(this.platformId)) return;
 		const dominio = location.hostname.replace(/^www\./, '');

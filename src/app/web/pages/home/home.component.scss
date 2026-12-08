@@ -4,9 +4,9 @@ h3 {
     text-align: center;
 }
 
-/* Nada de justificado: sin guionado, en columnas estrechas el navegador reparte el
-   sobrante abriendo huecos enormes entre palabras (se veia sobre todo en el parrafo
-   del lema y en las tarjetas de resenas). */
+/* No justified text: without hyphenation, in narrow columns the browser spreads the
+   leftover space by opening huge gaps between words (most visible in the slogan
+   paragraph and in the review cards). */
 p {
     text-align: left;
 }
@@ -30,13 +30,13 @@ p {
     z-index: 2;
 }
 
-/* El velo oscuro vive en un pseudo-elemento y se anima por opacidad, no por
-   background-color: la opacidad la compone la GPU, asi que el degradado sale suave
-   aunque debajo haya un video repintandose fotograma a fotograma.
-   Antes se animaba background-color con 3s de espera y la curva ease por defecto:
-   durante 3s no pasaba nada y despues el 80% del oscurecido entraba en 1,5s, que es
-   lo que se percibia como un cambio brusco. Ahora la curva es lineal y reparte el
-   oscurecido de forma constante a lo largo de 6s. */
+/* The dark veil lives in a pseudo-element and is animated through opacity, not
+   background-color: opacity is composited by the GPU, so the fade is smooth
+   even with a video repainting frame by frame underneath.
+   It used to animate background-color with a 3s delay and the default ease curve:
+   nothing happened for 3s and then 80% of the darkening came in 1.5s, which is
+   what felt like an abrupt change. Now the curve is linear and spreads the
+   darkening evenly over 6s. */
 .vid-opacity::before {
     content: '';
     position: absolute;
@@ -47,7 +47,7 @@ p {
     pointer-events: none;
 }
 
-// Animacion fade del video del home
+// Fade animation of the home video
 @keyframes fadeBg {
     from {
         opacity: 0;
@@ -68,17 +68,17 @@ p {
     text-align: center;
 }
 
-/* Scrim local. El velo global (.vid-opacity::before) entra progresivamente desde
-   transparente, asi que durante los primeros segundos no hay contraste ninguno y el
-   texto blanco se pierde sobre los fotogramas claros del video. Esta elipse oscura
-   muy difuminada vive solo detras del bloque del CTA: da contraste desde el primer
-   fotograma sin tocar el fundido del velo ni oscurecer el video entero. */
+/* Local scrim. The global veil (.vid-opacity::before) fades in gradually from
+   transparent, so during the first seconds there is no contrast at all and the
+   white text gets lost over the bright frames of the video. This very blurred
+   dark ellipse lives only behind the CTA block: it gives contrast from the first
+   frame without touching the veil fade or darkening the whole video. */
 .hero-cta::before {
     content: '';
     position: absolute;
     inset: -70px -120px;
-    /* Las paradas llegan a transparente antes del borde de la caja: con el degradado
-       por defecto la elipse se recorta en los lados y deja una banda tenue visible. */
+    /* The stops reach transparent before the edge of the box: with the default gradient
+       the ellipse is clipped at the sides and leaves a faint visible band. */
     background: radial-gradient(ellipse at center,
             rgba(0, 0, 0, 0.5) 0%,
             rgba(0, 0, 0, 0.38) 32%,
@@ -98,9 +98,9 @@ p {
     animation: fadeInButton 0.8s ease 0.45s forwards;
 }
 
-/* El verde claro se perdía sobre el vídeo (fondo luminoso y con mucho detalle).
-   Se usa el verde oscuro de los botones principales del resto del sitio, con sombra
-   para que despegue del fondo sea cual sea el fotograma. */
+/* The light green got lost over the video (bright, very detailed background).
+   The dark green of the main buttons in the rest of the site is used, with a shadow
+   so it stands out whatever the frame. */
 .book-button {
     width: 220px;
     height: 52px;
@@ -111,8 +111,8 @@ p {
     color: #fff;
     font-weight: 600;
     letter-spacing: 0.06em;
-    /* El CTA principal no puede estar invisible mientras el visitante decide si se
-       queda: antes tardaba 7s en verse del todo (2s de espera + 5s de fundido). */
+    /* The main CTA cannot be invisible while the visitor decides whether to
+       stay: it used to take 7s to be fully visible (2s delay + 5s fade). */
     animation: fadeInButton 0.8s ease 0.3s forwards;
     cursor: pointer;
     text-decoration: none;
@@ -128,7 +128,7 @@ p {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
-// Animacion del boton de reserva y precio
+// Animation of the booking button and price
 @keyframes fadeInButton {
     from {
         opacity: 0;
@@ -256,15 +256,15 @@ p {
 .resenas-section {
     margin: 0 var(--desktop-margin);
 
-    /* PrimeNG estira todos los huecos del carrusel a la altura de la resena mas larga,
-       pero la tarjeta se quedaba con su altura natural: por debajo asomaba el crema del
-       fondo y parecia que unas tarjetas tenian otro color que otras. Con el hueco en
-       flex la tarjeta ocupa todo el alto y las tres quedan iguales. */
+    /* PrimeNG stretches every carousel slot to the height of the longest review,
+       but the card kept its natural height: the cream background showed underneath
+       and some cards looked a different colour from others. With the slot as
+       flex the card fills the whole height and the three end up equal. */
     ::ng-deep .p-carousel-item {
         display: flex;
     }
 
-    /* Las flechas por defecto son de 14px y en gris claro: no se ven sobre el crema. */
+    /* The default arrows are 14px and light grey: they cannot be seen on the cream background. */
     ::ng-deep .p-carousel-prev-button .p-button,
     ::ng-deep .p-carousel-next-button .p-button {
         width: 44px;

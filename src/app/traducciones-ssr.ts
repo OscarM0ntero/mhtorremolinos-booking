@@ -1,14 +1,14 @@
 /**
- * Puente entre el Express de src/server.ts y el TranslateLoader de la aplicación.
+ * Bridge between the Express app in src/server.ts and the application's TranslateLoader.
  *
- * Durante el SSR las traducciones se leen del disco (en producción están junto al bundle, en
- * dist/mhtorremolinos-booking/browser/assets/i18n/) en vez de pedirlas por red. El que sabe dónde está
- * esa carpeta es el servidor, y el que necesita el contenido es translate-loader.ts, que también
- * se compila para el navegador y por tanto no puede importar nada de Node. Así que el servidor
- * deja aquí una función lectora al arrancar y el loader la recoge.
+ * During SSR the translations are read from disk (in production they sit next to the bundle, in
+ * dist/mhtorremolinos-booking/browser/assets/i18n/) instead of being fetched over the network. The server
+ * knows where that folder is, and translate-loader.ts needs the content, but it is also
+ * compiled for the browser and therefore cannot import anything from Node. So the server
+ * leaves a reader function here at startup and the loader picks it up.
  *
- * El intercambio pasa por globalThis a propósito: server.ts y la aplicación son dos entradas
- * distintas del mismo build y nada garantiza que compartan la instancia de este módulo.
+ * The hand-over goes through globalThis on purpose: server.ts and the application are two different
+ * entry points of the same build and nothing guarantees they share the instance of this module.
  */
 export type LectorTraducciones = (idioma: string) => Record<string, unknown> | null;
 

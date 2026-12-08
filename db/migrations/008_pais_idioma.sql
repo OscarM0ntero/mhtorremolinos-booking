@@ -1,7 +1,7 @@
--- Migración: país e idioma del cliente (para saber en qué idioma comunicarse y de dónde vienen)
---   cliente_idioma  idioma en el que el huésped usó la web al reservar (es/en/de/no)
---   cliente_pais    código ISO de 2 letras obtenido de Stripe (dirección de facturación
---                   o, si no está, país emisor de la tarjeta)
+-- Migration: guest country and language (to know which language to write in and where guests come from)
+--   cliente_idioma  language the guest used on the website when booking (es/en/de/no)
+--   cliente_pais    2-letter ISO code from Stripe (billing address
+--                   or, if missing, the card's issuing country)
 
 ALTER TABLE `reservas`
   ADD COLUMN `cliente_idioma` varchar(5) COLLATE utf8mb4_unicode_ci DEFAULT NULL AFTER `cliente_telefono`,

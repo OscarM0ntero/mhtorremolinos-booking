@@ -5,17 +5,17 @@ import { TRANSLATE_HTTP_LOADER_CONFIG, TranslateHttpLoader } from '@ngx-translat
 import { Observable, of, tap } from 'rxjs';
 import { obtenerLectorTraducciones } from './traducciones-ssr';
 
-// Los .json de traducción no llevan hash en el nombre, al contrario que los bundles, así que
-// una vez cacheados el navegador los reutiliza sin volver a preguntar y no llega ninguna
-// traducción nueva. Peor aún: con el idioma de respaldo en 'es', las claves que faltan caen en
-// silencio al español en vez de fallar a la vista, así que el problema pasa desapercibido.
+// Translation .json files have no hash in their name, unlike the bundles, so
+// once cached the browser reuses them without asking again and no new
+// translation arrives. Worse: with 'es' as the fallback language, missing keys silently
+// fall back to Spanish instead of failing visibly, so the problem goes unnoticed.
 //
-// La cabecera no-cache del servidor solo sirve para quien descargue el fichero a partir de
-// ahora; a quien ya lo tenga guardado con la caducidad antigua no le afecta. Por eso se versiona
-// la URL: al cambiar VERSION_TRADUCCIONES la ruta es otra, no hay copia previa de ella y todo el
-// mundo se la descarga de nuevo.
+// The server's no-cache header only helps whoever downloads the file from
+// now on; it does not affect anyone who already has it stored with the old expiry. That is why the
+// URL is versioned: when VERSION_TRADUCCIONES changes the path is different, nobody has an
+// earlier copy of it and everyone downloads it again.
 //
-// SUBIR ESTE NÚMERO CADA VEZ QUE SE TOQUEN LOS FICHEROS DE IDIOMA.
+// BUMP THIS NUMBER EVERY TIME THE LANGUAGE FILES CHANGE.
 const VERSION_TRADUCCIONES = '2';
 
 function claveTransferencia(idioma: string): StateKey<TranslationObject> {
@@ -23,9 +23,9 @@ function claveTransferencia(idioma: string): StateKey<TranslationObject> {
 }
 
 /**
- * Carga en el servidor. Lee los ficheros del disco (sin salir a la red) y los deja en el
- * TransferState, que viaja dentro del HTML: al hidratar, el navegador ya tiene las traducciones
- * del idioma por defecto y no hay un instante en el que se vean las claves en crudo.
+ * Server-side loading. Reads the files from disk (without going to the network) and puts them in the
+ * TransferState, which travels inside the HTML: on hydration the browser already has the translations
+ * of the default language and there is no moment where the raw keys are visible.
  */
 class TraduccionesDeDisco implements TranslateLoader {
 	constructor(
@@ -38,10 +38,10 @@ class TraduccionesDeDisco implements TranslateLoader {
 		const traducciones = lector?.(idioma) as TranslationObject | null | undefined;
 
 		if (!traducciones) {
-			// Sin lector registrado, o con el fichero ilegible, no dejamos la página sin
-			// traducir: se piden por red como se hacía antes. Es lento, pero es el último
-			// recurso y no debería ocurrir arrancando desde src/server.ts.
-			console.warn(`[SSR] Sin traducciones en disco para "${idioma}"; se piden por red.`);
+			// With no reader registered, or with an unreadable file, the page is not left
+			// untranslated: they are fetched over the network as before. It is slow, but it is the last
+			// resort and should not happen when starting from src/server.ts.
+			console.warn(`[SSR] No translations on disk for "${idioma}"; fetching them over the network.`);
 			return this.respaldoPorRed.getTranslation(idioma).pipe(
 				tap(cargadas => this.transferState.set(claveTransferencia(idioma), cargadas))
 			);
@@ -53,9 +53,9 @@ class TraduccionesDeDisco implements TranslateLoader {
 }
 
 /**
- * Carga en el navegador. Si el idioma viene ya en el HTML (el que pintó el SSR) se usa tal cual,
- * de forma síncrona; cualquier otro —el visitante cambia de idioma, o su navegador está en otro—
- * se descarga de /assets/i18n/ como siempre.
+ * Browser-side loading. If the language is already in the HTML (the one the SSR rendered) it is used as is,
+ * synchronously; any other one —the visitor switches language, or their browser uses another—
+ * is downloaded from /assets/i18n/ as usual.
  */
 class TraduccionesDelNavegador implements TranslateLoader {
 	constructor(
@@ -66,8 +66,8 @@ class TraduccionesDelNavegador implements TranslateLoader {
 	getTranslation(idioma: string): Observable<TranslationObject> {
 		const clave = claveTransferencia(idioma);
 		if (this.transferState.hasKey(clave)) {
-			// No se borra la clave: hay dos TranslateService (el de AppModule y el de WebModule)
-			// y cualquiera de los dos puede pedir el mismo idioma.
+			// The key is not deleted: there are two TranslateService instances (AppModule's and WebModule's)
+			// and either of them can ask for the same language.
 			return of(this.transferState.get(clave, {} as TranslationObject));
 		}
 		return this.porRed.getTranslation(idioma);
@@ -75,22 +75,22 @@ class TraduccionesDelNavegador implements TranslateLoader {
 }
 
 /**
- * Providers del cargador de traducciones.
+ * Providers of the translation loader.
  *
- * En @ngx-translate 18 ya no hay factoría con `deps`: el TranslateLoader se registra con
- * provideTranslateLoader() y el TranslateHttpLoader no se construye con argumentos
- * (`new TranslateHttpLoader(http, prefijo, sufijo)`), sino que se instancia por inyección y
- * lee su configuración del token TRANSLATE_HTTP_LOADER_CONFIG. Como el prefijo depende de la
- * plataforma, ese token se provee con useFactory en vez de usar el
- * provideTranslateHttpLoader() de la librería, que solo admite un valor fijo.
+ * In @ngx-translate 18 there is no factory with `deps` any more: the TranslateLoader is registered with
+ * provideTranslateLoader() and TranslateHttpLoader is not built with arguments
+ * (`new TranslateHttpLoader(http, prefix, suffix)`), but instantiated through injection, and it
+ * reads its configuration from the TRANSLATE_HTTP_LOADER_CONFIG token. Since the prefix depends on the
+ * platform, that token is provided with useFactory instead of the library's
+ * provideTranslateHttpLoader(), which only accepts a fixed value.
  */
 export function provideCargadorTraducciones(): Provider[] {
 	return [
 		{
 			provide: TRANSLATE_HTTP_LOADER_CONFIG,
 			useFactory: () => {
-				// En el servidor esto es solo el respaldo de TraduccionesDeDisco: si llega a
-				// usarse no hay origen relativo que resolver, así que la ruta ha de ser absoluta.
+				// On the server this is only the fallback of TraduccionesDeDisco: if it is ever
+				// used there is no relative origin to resolve, so the path has to be absolute.
 				const enServidor = isPlatformServer(inject(PLATFORM_ID));
 
 				return {
@@ -102,10 +102,10 @@ export function provideCargadorTraducciones(): Provider[] {
 					}],
 					enforceLoading: false,
 					useHttpBackend: false,
-					// La v18 cambió el comportamiento por defecto: un 404 pasa a devolver {} con
-					// un console.warn, de modo que la página se queda a medio traducir sin que
-					// nada falle. Con failOnError se mantiene el de la v16: si el fichero de
-					// idioma no está, la carga falla y se ve.
+					// v18 changed the default behaviour: a 404 now returns {} with
+					// a console.warn, so the page is left half-translated without
+					// anything failing. failOnError keeps the v16 behaviour: if the language
+					// file is missing, loading fails visibly.
 					failOnError: true,
 				};
 			},
@@ -113,8 +113,8 @@ export function provideCargadorTraducciones(): Provider[] {
 		provideTranslateLoader(() => {
 			const transferState = inject(TransferState);
 			const enServidor = isPlatformServer(inject(PLATFORM_ID));
-			// El constructor de TranslateHttpLoader llama a inject() por dentro, y esta factoría
-			// corre en contexto de inyección, así que puede instanciarse aquí sin pasarle nada.
+			// The TranslateHttpLoader constructor calls inject() internally, and this factory
+			// runs in an injection context, so it can be instantiated here without arguments.
 			const porRed = new TranslateHttpLoader();
 
 			return enServidor

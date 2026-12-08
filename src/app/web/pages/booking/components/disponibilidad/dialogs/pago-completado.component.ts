@@ -1,6 +1,6 @@
-// Dialog mostrado al volver de Stripe con el pago completado.
-// El enlace a la reserva solo aparece si el token sigue en sessionStorage (la misma pestaña que
-// hizo el pago). Si no está, el correo de confirmación lleva igualmente ese mismo enlace.
+// Dialog shown when returning from Stripe with the payment completed.
+// The link to the booking only appears if the token is still in sessionStorage (the same tab that
+// made the payment). If it is not, the confirmation email carries that same link anyway.
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { RouterModule } from '@angular/router';
@@ -27,9 +27,9 @@ import { TranslatePipe } from '@ngx-translate/core';
       </div>
       `,
 	styles: [`
-    /* El ancho lo fija dialog.open({ width }): desde aquí no se puede, porque el host del
-       componente no tiene ancho propio. Con el ancho natural los dos botones sumaban más
-       que el contenedor y caían a dos líneas, y en alemán el texto es aún más largo. */
+    /* The width is set by dialog.open({ width }): it cannot be done from here, because the
+       component host has no width of its own. With the natural width the two buttons added up to more
+       than the container and wrapped onto two lines, and in German the text is even longer. */
     :host {
       display: block;
     }

@@ -75,9 +75,9 @@ export class HomeComponent extends ContenidoBaseComponent {
 		this.metaService.updateTag({ property: 'og:type', content: 'website' });
 	}
 
-	/* Algunas resenas traen "-" o "- -" como texto negativo: es relleno de Booking, no
-	   un comentario, pero el *ngIf lo daba por bueno porque la cadena existe. Se pinta
-	   solo lo que tenga alguna letra o algun numero. */
+	/* Some reviews come with "-" or "- -" as the negative text: it is Booking filler, not
+	   a comment, but *ngIf accepted it because the string exists. Only text
+	   with at least one letter or number is rendered. */
 	esTextoReal(texto: string | null | undefined): boolean {
 		return !!texto && /[\p{L}\p{N}]/u.test(texto);
 	}

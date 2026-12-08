@@ -5,8 +5,8 @@ import { plantillaEmail } from './api/utils/emailTemplate.js';
 
 const adminEmails = ['info@mhtorremolinos.com', 'mhtorremolinos@gmail.com'];
 
-// Colisiones ya avisadas, para no repetir el email en cada sync (cada 15 min).
-// Se vacía al reiniciar el servidor, así que como mucho se avisa una vez por arranque.
+// Collisions already reported, so the email is not repeated on every sync (every 15 min).
+// It is cleared when the server restarts, so at most one notice is sent per start.
 const colisionesAvisadas = new Set<string>();
 
 const THROTTLE_MS = 2 * 60 * 1000; // 2 minutos entre syncs bajo demanda
@@ -16,7 +16,7 @@ export function sincronizarIcalThrottled(): void {
     const ahora = Date.now();
     if (ahora - ultimaSync < THROTTLE_MS) return;
     ultimaSync = ahora;
-    sincronizarIcal().catch(err => console.error('[iCal] Error en sync bajo demanda:', err));
+    sincronizarIcal().catch(err => console.error('[iCal] On-demand sync error:', err));
 }
 
 // The export URLs carry a private token, so they live in the server environment (.env) and never
@@ -27,17 +27,17 @@ const fuentesIcal = () => [
     { url: process.env['ICAL_AIRBNB_URL'], source: 'airbnb', summaryFilter: 'Reserved' },
 ].filter((fuente): fuente is { url: string; source: string; summaryFilter: string } => !!fuente.url);
 
-// Pasamos la fecha de UTC a nuestra fecha local
+// Converts a UTC date to our local date
 function toLocalDateString(date: any) {
     return date.getFullYear() + '-' +
         (date.getMonth() + 1).toString().padStart(2, '0') + '-' +
         date.getDate().toString().padStart(2, '0');
 }
 
-// Sincronizamos los calendarios de ical Booking y Airbnb con nuestro calendario interno
+// Syncs the Booking and Airbnb iCal calendars with our internal calendar
 async function sincronizarIcal() {
     try {
-        console.log('[iCal] Iniciando sincronización...');
+        console.log('[iCal] Starting sync...');
 
         const connection = await pool.getConnection();
         try {
@@ -60,7 +60,7 @@ async function sincronizarIcal() {
                 });
 
                 if (!res.ok) {
-                    console.error(`[iCal] Error al descargar ${source}: HTTP ${res.status}`);
+                    console.error(`[iCal] Error downloading ${source}: HTTP ${res.status}`);
                     continue;
                 }
 
@@ -93,16 +93,16 @@ async function sincronizarIcal() {
                 console.log(`[iCal] ${source}: ${fechasOcupadas.length} fechas ocupadas.`);
 
                 if (fechasOcupadas.length > 0) {
-                    // Las fechas que aún no existían se crean con el precio base: si quedaran a NULL
-                    // no se podrían poner a la venta cuando el bloqueo externo desaparezca.
+                    // Dates that did not exist yet are created with the base price: if they were left NULL
+                    // they could not be put on sale once the external block disappears.
                     const [[cfgPrecio]] = await connection.query(
                         `SELECT valor FROM configuracion WHERE clave = 'precio_base'`
                     ) as any[];
                     const precioBase = parseFloat(cfgPrecio?.valor) || 150;
 
-                    // Un bloqueo externo NUNCA debe pisar un día ya vendido por nosotros: eso ocurre
-                    // cuando alguien reserva en Booking y en la web casi a la vez (entre syncs), y
-                    // antes se sobrescribía en silencio, dejando dos reservas para las mismas fechas.
+                    // An external block must NEVER overwrite a day we have already sold: that happens
+                    // when someone books on Booking and on the website almost at the same time (between syncs), and
+                    // it used to be overwritten silently, leaving two bookings for the same dates.
                     const marcadores = fechasOcupadas.map(() => '?').join(',');
                     const [vendidas] = await connection.query(
                         `SELECT DATE_FORMAT(d.fecha, '%Y-%m-%d') AS fecha, d.id_reserva,
@@ -134,10 +134,10 @@ async function sincronizarIcal() {
             }
 
             await connection.commit();
-            console.log('[iCal] Sincronización completada exitosamente.');
+            console.log('[iCal] Sync completed successfully.');
         } catch (err) {
             await connection.rollback();
-            console.error('[iCal] Error durante sincronización:', err);
+            console.error('[iCal] Error during sync:', err);
         } finally {
             connection.release();
         }
@@ -149,8 +149,8 @@ async function sincronizarIcal() {
 export { sincronizarIcal };
 
 
-// Avisa a los administradores de que un canal externo bloquea días que ya tenemos vendidos.
-// El día se mantiene como nuestro: es el administrador quien decide qué reserva cancelar.
+// Tells the administrators that an external channel blocks days we have already sold.
+// The day stays ours: the administrator decides which booking to cancel.
 async function avisarColision(source: string, vendidas: any[]): Promise<void> {
     const porReserva = new Map<number, { nombre: string; email: string; fechas: string[] }>();
     for (const v of vendidas) {
@@ -169,7 +169,7 @@ async function avisarColision(source: string, vendidas: any[]): Promise<void> {
         if (colisionesAvisadas.has(clave)) continue;
         colisionesAvisadas.add(clave);
 
-        console.warn(`[iCal] CONFLICTO: ${source} bloquea días ya vendidos de la reserva #${idReserva}: ${datos.fechas.join(', ')}`);
+        console.warn(`[iCal] CONFLICT: ${source} blocks days already sold for booking #${idReserva}: ${datos.fechas.join(', ')}`);
 
         const filas = datos.fechas.map(f => `<li>${f}</li>`).join('');
         for (const admin of adminEmails) {

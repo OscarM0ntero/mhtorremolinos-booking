@@ -14,12 +14,12 @@ export class TokenInterceptor implements HttpInterceptor {
 	private platformId = inject(PLATFORM_ID);
 
 	intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-		// Solo usar token si estamos en navegador
+		// Only use the token in the browser
 		if (!isPlatformBrowser(this.platformId)) return next.handle(req);
 
 		const token = localStorage.getItem('token');
 
-		// Solo inyectar si hay token y va a /api/
+		// Only inject it when there is a token and the request goes to /api/
 		if (token && req.url.startsWith('/api/')) {
 			const cloned = req.clone({
 				setHeaders: {

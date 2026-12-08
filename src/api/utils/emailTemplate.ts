@@ -1,8 +1,8 @@
-// Plantilla común de los emails: cabecera, cuerpo y pie de M&H Torremolinos.
-// Todos los correos deben usarla para que compartan el mismo aspecto.
-// Documento completo, no un fragmento: sin <!DOCTYPE>/<html>/<head> cada cliente de correo
-// re-envuelve el <body> a su manera y descoloca la maquetación (el pie salía estrecho y
-// desplazado). El charset explícito es lo que asegura que € y las tildes lleguen bien.
+// Shared email layout: M&H Torremolinos header, body and footer.
+// Every email must use it so they all look the same.
+// Full document, not a fragment: without <!DOCTYPE>/<html>/<head> each email client
+// re-wraps the <body> its own way and breaks the layout (the footer came out narrow and
+// shifted). The explicit charset is what makes € and accented letters arrive intact.
 export function plantillaEmail(contenido: string): string {
     return `<!DOCTYPE html>
 <html lang="es">
@@ -31,7 +31,7 @@ export function plantillaEmail(contenido: string): string {
 </html>`;
 }
 
-// Tabla de dos columnas (etiqueta / valor) con filas alternas, para los detalles de la reserva
+// Two-column table (label / value) with alternating rows, for the booking details
 export function filaEmail(etiqueta: string, valor: string, alterna = false): string {
     return `<tr${alterna ? ' style="background:#f5f8f3;"' : ''}>
         <td style="padding:10px 14px;color:#555;width:45%;">${etiqueta}</td>
@@ -39,8 +39,8 @@ export function filaEmail(etiqueta: string, valor: string, alterna = false): str
     </tr>`;
 }
 
-// Importes con el formato del idioma del huésped: en los correos salían como 940.00€,
-// con punto decimal y sin espacio, mientras la web mostraba 940,00 €.
+// Amounts in the guest's language format: in the emails they came out as 940.00€,
+// with a decimal point and no space, while the website showed 940,00 €.
 const LOCALES: Record<string, string> = { es: 'es-ES', en: 'en-GB', de: 'de-DE', no: 'nb-NO' };
 
 export function importeEmail(valor: number | string, idioma?: string): string {
@@ -49,7 +49,7 @@ export function importeEmail(valor: number | string, idioma?: string): string {
     return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(n);
 }
 
-// El porcentaje llega de MySQL como '2.00'; en el texto se quiere "2%", no "2.00%"
+// The percentage comes from MySQL as '2.00'; the text should say "2%", not "2.00%"
 export function porcentajeEmail(pct: number | string): string {
     return String(Number(pct) || 0);
 }

@@ -14,7 +14,7 @@ import { PrimeNgModule } from '../common/primeng.module';
 import { WebRoutingModule } from './web-routing.module';
 import { provideCargadorTraducciones } from '../translate-loader';
 
-// Páginas públicas
+// Public pages
 import { HomeComponent } from './pages/home/home.component';
 import { LayoutComponent } from './pages/layout/layout.component';
 import { GalleryComponent } from './pages/gallery/gallery.component';
@@ -52,7 +52,7 @@ registerLocaleData(localeEs);
         LoginMenuComponent,
         ReservaTokenComponent,
         CookieBannerComponent,
-        // AdminModule y ClientModule se cargan lazy → no se declaran aquí
+        // AdminModule and ClientModule are lazy-loaded → not declared here
     ],
     imports: [
         CommonModule,
@@ -61,24 +61,24 @@ registerLocaleData(localeEs);
         MatTooltipModule,
         MatSlideToggleModule,
         FormsModule,
-        // HttpClientModule se quita a proposito: volvia a proveer HttpClient en el
-        // inyector de este modulo y pisaba el provideHttpClient() de la raiz.
+        // HttpClientModule is removed on purpose: it provided HttpClient again in
+        // this module's injector and overrode the root provideHttpClient().
         PrimeNgModule,
         MatDialogModule,
         RecaptchaModule,
-        // En @ngx-translate 18 ya no hay TranslateModule: el pipe es standalone y se
-        // importa, y el servicio se registra abajo en providers. Este modulo es lazy y
-        // antes llamaba a forRoot(), que en un modulo hijo creaba una instancia propia de
-        // TranslateService; provideTranslateService() aqui mantiene esa misma separacion.
+        // In @ngx-translate 18 there is no TranslateModule any more: the pipe is standalone and
+        // imported, and the service is registered below in providers. This module is lazy and
+        // used to call forRoot(), which in a child module created its own instance of
+        // TranslateService; provideTranslateService() here keeps that same separation.
         TranslatePipe,
-        // CalendarModule eliminado del bundle principal → está en AdminModule (lazy)
+        // CalendarModule removed from the main bundle → it lives in AdminModule (lazy)
     ],
     providers: [
-        // OJO: provideTranslateService() al que no se le pasa un loader registra un
-        // TranslateNoOpLoader en ESTE inyector, que tapa el cargador de la raiz. El
-        // servicio de este modulo se quedaba entonces sin traducciones y el SSR pintaba
-        // las claves en crudo (NAVBAR.HOME...). Por eso el cargador se vuelve a declarar
-        // aqui detras: al ir despues en el array, gana sobre el no-op.
+        // WATCH OUT: provideTranslateService() without a loader registers a
+        // TranslateNoOpLoader in THIS injector, which hides the root loader. This
+        // module's service was then left without translations and the SSR rendered
+        // the raw keys (NAVBAR.HOME...). That is why the loader is declared again
+        // right after it: coming later in the array, it wins over the no-op.
         provideTranslateService({ lang: 'es', fallbackLang: 'es' }),
         ...provideCargadorTraducciones(),
         { provide: MAT_DATE_LOCALE, useValue: 'es-ES' }

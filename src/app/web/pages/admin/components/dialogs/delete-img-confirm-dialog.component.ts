@@ -1,4 +1,4 @@
-// Dialog de confirmación de borrado de imágen
+// Confirmation dialog to delete an image
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MaterialModule } from '../../../../../material/material.module';
 

@@ -1,4 +1,4 @@
-// Backend de login
+// Login backend
 import express from 'express';
 import { pool, secret } from '../db.js';
 import crypto from 'crypto';
@@ -15,7 +15,7 @@ router.post('/', async (req, res) => {
         return res.status(400).json({ error: 'Faltan campos' });
     }
 
-    // Frena los intentos automáticos de adivinar la contraseña del administrador
+    // Slows down automated attempts to guess the administrator password
     const captchaValido = await verificarRecaptcha(req.body.recaptcha);
     if (!captchaValido) {
         return res.status(400).json({ error: 'Fallo al verificar reCAPTCHA' });

@@ -5,12 +5,12 @@ import { verificarAdmin } from './middleware/verificarAdmin.js';
 
 const router = express.Router();
 
-// Únicas claves que el sitio público necesita leer; el resto exige rol administrador
-// para que añadir una clave sensible a `configuracion` no la exponga sin querer.
+// Only keys the public site needs to read; everything else requires the admin role,
+// so that adding a sensitive key to `configuracion` does not expose it by accident.
 const CLAVES_PUBLICAS = ['descuento_no_cancelable', 'dias_cancelacion', 'precio_mascota', 'min_noches',
     'hora_checkin', 'hora_checkout', 'comision_cancelacion'];
 
-// GET /api/configuracion/:clave — público solo para CLAVES_PUBLICAS
+// GET /api/configuracion/:clave — public only for CLAVES_PUBLICAS
 router.get('/:clave', (req, res, next) => {
     if (CLAVES_PUBLICAS.includes(req.params.clave)) return next();
     return verificarAdmin(req, res, next);
@@ -29,7 +29,7 @@ router.get('/:clave', (req, res, next) => {
     }
 });
 
-// PUT /api/configuracion/:clave — solo admin
+// PUT /api/configuracion/:clave — admin only
 router.put('/:clave', verificarToken, async (req: any, res) => {
     if (req.usuario?.rol !== 'administrador') {
         return res.status(403).json({ error: 'Acceso denegado' });

@@ -85,7 +85,7 @@
           <span>Mascota</span>
           <span>{{ r.mascota ? 'Sí (+' + r.precio_mascota_noche + '€/noche)' : 'No' }}</span>
         </div>
-        <!-- La fecha concreta, no "N días antes": es lo que hay que mirar para atender una queja -->
+        <!-- The exact date, not "N days before": it is what needs checking when handling a complaint -->
         @if (r.tipo_tarifa === 'cancelable') {
           <div class="detail-row">
             <span>Cancelable hasta</span>
@@ -100,8 +100,8 @@
         <div class="detail-row">
           <span>Creada</span><span>{{ r.fecha_creacion | date:'dd/MM/yyyy' }}</span>
         </div>
-        <!-- Prueba de que se aceptaron las condiciones. Vacío en las reservas anteriores
-        a que existiera la casilla: no consta, y no se debe suponer. -->
+        <!-- Proof that the terms were accepted. Empty for bookings made before the
+        checkbox existed: it is not recorded, and must not be assumed. -->
         <div class="detail-row">
           <span>Condiciones aceptadas</span>
           @if (r.condiciones_aceptadas) {
@@ -128,8 +128,8 @@
             <span>Descuento aplicado</span><span>-{{ r.descuento_aplicado }}%</span>
           </div>
         }
-        <!-- Reembolsada: junto al estado va lo devuelto, y aparte lo retenido, que es
-        lo que hay que cuadrar con lo que Stripe se quedó -->
+        <!-- Refunded: the refunded amount goes next to the status, and separately the amount withheld,
+        which is what has to match what Stripe kept -->
         @if (r.estado_pago === 'reembolsado' && gastosRetenidos(r) > 0) {
           <div class="detail-row">
             <span>Cobrado</span><span>{{ r.importe_pagado | number:'1.2-2' }} €</span>
@@ -163,14 +163,14 @@
       <span>{{ r.nota_adicional }}</span>
     </div>
   }
-  <!-- Nota interna del administrador -->
+  <!-- Internal administrator note -->
   @if (r.nota_admin) {
     <div class="card-note card-note--admin">
       <mat-icon>lock</mat-icon>
       <span>{{ r.nota_admin }}</span>
     </div>
   }
-  <!-- Card footer: acciones y cambio de estado -->
+  <!-- Card footer: actions and state change -->
   <div class="card-footer">
     <div class="card-actions">
       <button mat-stroked-button (click)="editarReserva(r)" matTooltip="Editar datos, fechas y nota interna">
@@ -183,7 +183,7 @@
         <mat-icon>mail</mat-icon> Reenviar
       </button>
     </div>
-    <!-- Solo los cambios de estado válidos desde el estado actual -->
+    <!-- Only the state changes that are valid from the current state -->
     <div class="card-estado-acciones">
       @for (a of accionesEstado(r); track a) {
         <button mat-stroked-button

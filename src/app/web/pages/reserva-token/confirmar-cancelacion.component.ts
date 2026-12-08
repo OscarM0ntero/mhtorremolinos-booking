@@ -1,6 +1,6 @@
-// Diálogo de confirmación antes de cancelar una reserva desde el enlace mágico.
-// Los importes se presentan como un desglose (pagado → gastos → devolución) en vez de
-// sueltos en frases distintas: es el último momento para entender cuánto se recupera.
+// Confirmation dialog before cancelling a booking from the magic link.
+// The amounts are shown as a breakdown (paid → fees → refund) instead of
+// scattered across different sentences: it is the last moment to understand how much comes back.
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MaterialModule } from '../../../material/material.module';
@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common';
         <h2 class="cc-titulo">{{ 'MANAGE.CANCEL-CONFIRM-TITLE' | translate }}</h2>
       
         <div class="cc-desglose">
-          <!-- Sin gastos que retener, las tres filas sobran: basta con la devolución -->
+          <!-- With no fees to withhold the three rows are redundant: the refund alone is enough -->
           @if (data.comision > 0) {
             <div class="cc-fila">
               <span>{{ 'MANAGE.AMOUNT-PAID' | translate }}</span>
@@ -57,7 +57,7 @@ import { CommonModule } from '@angular/common';
       color: var(--color-primary);
     }
 
-    /* Enmarcar el desglose deja claro que las tres cifras son una misma cuenta */
+    /* Framing the breakdown makes it clear that the three figures are one calculation */
     .cc-desglose {
       background: #faf9f5;
       border: 1px solid #e2ded4;
@@ -104,13 +104,13 @@ import { CommonModule } from '@angular/common';
       text-align: center;
     }
 
-    /* Algo más oscuro que el resto de la nota: en negrita sobre gris claro apenas destacaba */
+    /* Slightly darker than the rest of the note: in bold on light grey it barely stood out */
     .cc-nota-aviso {
       color: #555;
       font-weight: 700;
     }
 
-    /* Separados: son acciones opuestas y una de ellas no se deshace */
+    /* Kept apart: they are opposite actions and one of them cannot be undone */
     .cc-acciones {
       display: flex;
       justify-content: center;
@@ -118,7 +118,7 @@ import { CommonModule } from '@angular/common';
       padding: 20px 0 0;
     }
 
-    /* Material da márgenes distintos al raised y al stroked, y apilados no cuadraban */
+    /* Material gives different margins to raised and stroked buttons, and stacked they did not line up */
     .cc-acciones button {
       min-width: 132px;
       margin: 0;
@@ -135,9 +135,9 @@ import { CommonModule } from '@angular/common';
 })
 export class ConfirmarCancelacionComponent {
 	constructor(@Inject(MAT_DIALOG_DATA) public data: {
-		importe: number;   // lo que se devuelve
-		pagado: number;    // lo que se cobró
-		comision: number;  // gastos de cancelación retenidos
+		importe: number;   // amount refunded
+		pagado: number;    // amount charged
+		comision: number;  // cancellation fees withheld
 		pct: number;
 	}) { }
 }

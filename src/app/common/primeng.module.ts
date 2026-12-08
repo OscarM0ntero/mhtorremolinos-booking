@@ -1,4 +1,4 @@
-// Libreria con componentes de material PrimeNG
+// PrimeNG component library
 import { NgModule } from '@angular/core';
 
 import { GalleriaModule } from 'primeng/galleria';

@@ -120,7 +120,7 @@ export class AdminCalendarManagerComponent implements OnInit {
 					(day as any).customMatIcon = null;
 				}
 
-				// Indicador visual para días no cancelables
+				// Visual marker for non-refundable days
 				if (event.meta.cancelable === 0) {
 					day.cssClass += ' no-cancelable';
 					(day as any).customSymbol = 'contract_delete';
@@ -128,7 +128,7 @@ export class AdminCalendarManagerComponent implements OnInit {
 					(day as any).customSymbol = null;
 				}
 
-				// Comprobamos si está seleccionado basado en fecha
+				// Check whether it is selected based on the date
 				if (this.selectedDates.includes(this.formatearFechaLocal(day.date))) {
 					day.cssClass += ' selected';
 				}
@@ -177,7 +177,7 @@ export class AdminCalendarManagerComponent implements OnInit {
 				this.refresh.next();
 			},
 			error: (err) => {
-				console.error('[admin-calendar] Error al aplicar cambios:', err);
+				console.error('[admin-calendar] Error applying changes:', err);
 				this.snackBar.open(this.translate.instant('SNACKBAR.CHANGES-ERROR'), undefined, {
 					duration: 3000,
 					panelClass: ['snackbar-error']

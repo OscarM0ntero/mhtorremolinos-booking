@@ -6,8 +6,8 @@ import { MaterialModule } from '../../material/material.module';
 import { AccountComponent } from './account/account.component';
 
 /**
- * Módulo compartido que declara AccountComponent,
- * usado tanto en /admin/cuenta como en /cliente/cuenta.
+ * Shared module that declares AccountComponent,
+ * used in both /admin/cuenta and /cliente/cuenta.
  */
 @NgModule({
     declarations: [AccountComponent],

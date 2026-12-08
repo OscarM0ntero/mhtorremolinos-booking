@@ -1,4 +1,4 @@
-// Backend de imagenes
+// Images backend
 import express, { Request } from 'express';
 import multer, { FileFilterCallback } from 'multer';
 import { pool } from '../db.js';
@@ -9,7 +9,7 @@ import { verificarAdmin } from './middleware/verificarAdmin.js';
 
 const router = express.Router();
 
-// Configura para guardar archivos en /uploads
+// Store uploaded files in /uploads
 const uploadPath = path.resolve('uploads');
 
 const storage = multer.diskStorage({
@@ -50,7 +50,7 @@ router.post('/', verificarAdmin, upload.single('imagen'), async (req, res) => {
         );
         return res.json({ mensaje: 'Imagen subida correctamente' });
     } catch (error) {
-        console.error('Error al generar thumbnail:', error);
+        console.error('Error generating thumbnail:', error);
         return res.status(500).json({ error: 'No se pudo generar el thumbnail' });
     }
 });
@@ -76,7 +76,7 @@ router.delete('/:id', verificarAdmin, async (req, res) => {
             await fs.unlink(thumbPath);
         }
     } catch (err) {
-        console.error('Error al borrar archivos físicos:', err);
+        console.error('Error deleting files from disk:', err);
     }
 
     await pool.query('DELETE FROM imagenes WHERE id = ?', [id]);

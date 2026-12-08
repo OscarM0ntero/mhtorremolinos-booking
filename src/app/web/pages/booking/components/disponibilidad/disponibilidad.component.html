@@ -1,7 +1,7 @@
-<!-- Formulario de reserva -->
+<!-- Booking form -->
 <form #reservaForm="ngForm" (ngSubmit)="enviarReserva()" class="booking-page outline-form">
 
-  <!-- Comienza el formulario -->
+  <!-- Form starts -->
   @if (!mostrarResumen) {
     <header class="booking-header">
       <h1>{{ 'BOOKING.TITLE' | translate }}</h1>
@@ -25,8 +25,8 @@
           <mat-form-field appearance="outline" floatLabel="always" class="campo-fechas"
             (click)="picker.open()">
             <mat-label>{{ 'BOOKING.DATES' | translate }}</mat-label>
-            <!-- readonly: las fechas solo se eligen en el calendario. Escribirlas a mano fallaba
-            porque NativeDateAdapter ignora MAT_DATE_LOCALE y parsea en formato de EE.UU. -->
+            <!-- readonly: dates can only be picked in the calendar. Typing them by hand failed
+            because NativeDateAdapter ignores MAT_DATE_LOCALE and parses in US format. -->
             <mat-date-range-input [rangePicker]="picker" [dateFilter]="dateFilter" required>
               <input matStartDate name="fechaInicio" placeholder="Check-in" [(ngModel)]="fechaInicio"
                 (ngModelChange)="onRangoModelChanged()" required readonly />
@@ -62,11 +62,11 @@
                 {{ 'BOOKING.PET' | translate: { price: precioMascotaNoche } }}
               </mat-checkbox>
             </div>
-            <!-- Selector de tarifa -->
+            <!-- Rate selector -->
             @if (precioBase > 0) {
               <div class="tarifa-section">
                 <h3 class="booking-section-title">{{ 'BOOKING.RATE-TYPE' | translate }}</h3>
-                <!-- Ambas opciones cuando todos los días son cancelables -->
+                <!-- Both options when every day is refundable -->
                 @if (ofreceTarifaCancelable) {
                   <div class="tarifa-cards">
                     <div class="tarifa-card" [class.selected]="tipoTarifa === 'no_cancelable'"
@@ -96,8 +96,8 @@
                     </div>
                   </div>
                 }
-                <!-- Solo tarifa no cancelable cuando algún día no lo es, o cuando el plazo de
-                cancelación ya habría vencido al reservar con tan poco margen -->
+                <!-- Only the non-refundable rate when some day is not refundable, or when the
+                cancellation deadline would already have passed when booking at such short notice -->
                 @if (!ofreceTarifaCancelable) {
                   <div class="tarifa-cards">
                     <div class="tarifa-card selected">
@@ -106,8 +106,8 @@
                         <strong>{{ 'BOOKING.NON-CANCELABLE' | translate }}</strong>
                         <span>{{ 'BOOKING.NON-CANCELABLE-DESC' | translate }}</span>
                       </div>
-                      <!-- Aquí sí hay descuento cuando el rango era cancelable y lo que falla
-                      es el plazo, así que el precio se muestra igual que en la otra tarjeta -->
+                      <!-- Here there is a discount, because the range was refundable and what fails
+                      is the deadline, so the price is shown as in the other card -->
                       <div class="tarifa-card-price">
                         @if (hayDescuentoNoCancelable) {
                           <span class="precio-descuento">{{ precioBase |
@@ -123,9 +123,9 @@
                     </div>
                   </div>
                 }
-                <!-- Si la tarifa flexible no se ofrece por el plazo, se dice: si no, el huésped
-                solo ve desaparecer una opción que quizá vio antes. Fuera de .tarifa-cards,
-                que es flex y la colocaría al lado de la tarjeta en vez de debajo. -->
+                <!-- If the flexible rate is not offered because of the deadline, say so: otherwise the guest
+                just sees an option disappear that they may have seen before. Outside .tarifa-cards,
+                which is flex and would place it next to the card instead of below it. -->
                 @if (todosLosDiasCancelables && !ventanaCancelacionAbierta) {
                   <p class="nota-tarifa">
                     {{ 'BOOKING.RATE-WINDOW-CLOSED' | translate: { days: diasCancelacion } }}
@@ -133,7 +133,7 @@
                 }
               </div>
             }
-            <!-- Resumen de precio (solo móvil; en escritorio se muestra en el lateral) -->
+            <!-- Price summary (mobile only; on desktop it is shown in the sidebar) -->
             @if (precioBase > 0) {
               <div class="precio-card">
                 <div class="precio-row">
@@ -282,7 +282,7 @@
                 </div>
               }
 
-              <!-- Resumen de los datos rellenados -->
+              <!-- Summary of the entered details -->
               @if (mostrarResumen) {
                 <header class="booking-header">
                   <h1>{{ 'BOOKING.TITLE4' | translate }}</h1>
@@ -306,7 +306,7 @@
                         <strong>{{ reserva.prefijo }} {{ reserva.telefono }}</strong>
                       </div>
                     </div>
-                    <!-- Card: Reserva -->
+                    <!-- Card: Booking -->
                     <div class="summary-card">
                       <div class="summary-card-header">{{ 'BOOKING.RESERVATION' | translate }}</div>
                       <div class="summary-card-row">
@@ -339,7 +339,7 @@
                           ('BOOKING.NON-CANCELABLE' | translate) }}
                         </span>
                       </div>
-                      <!-- En el resumen se da la fecha exacta, no "30 días antes": es el momento de decidir -->
+                      <!-- The summary gives the exact date, not "30 days before": this is the moment to decide -->
                       <div class="summary-card-row tarifa-desc-row">
                         @if (tipoTarifa === 'cancelable') {
                           <span>{{ 'BOOKING.CANCEL-UNTIL' | translate: { date:
@@ -357,7 +357,7 @@
                         </div>
                       }
                     </div>
-                    <!-- Card: Precio -->
+                    <!-- Card: Price -->
                     <div class="summary-card">
                       <div class="summary-card-header">{{ 'BOOKING.PRICE' | translate }}</div>
                       @for (dia of dias; track dia) {
@@ -396,9 +396,9 @@
                       }
                     </div>
                   </div>
-                  <!-- Aceptación de las condiciones. Desmarcada de inicio: una casilla ya marcada no
-                  es aceptación válida. El enlace abre en otra pestaña porque salir de aquí
-                  perdería el formulario, que vive en memoria. -->
+                  <!-- Acceptance of the terms. Unchecked by default: a pre-ticked checkbox is not
+                  valid consent. The link opens in a new tab because leaving this page would
+                  lose the form, which only lives in memory. -->
                   <div class="acepta-condiciones">
                     <mat-checkbox [(ngModel)]="aceptaCondiciones" name="aceptaCondiciones">
                       {{ 'BOOKING.ACCEPT-TERMS' | translate }}

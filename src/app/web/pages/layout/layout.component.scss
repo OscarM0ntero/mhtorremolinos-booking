@@ -11,7 +11,7 @@
 	height: 60px;
 	width: 100%;
 	max-width: 100vw;
-	/* Margen extra a la derecha para que el selector de idioma no quede pegado al borde */
+	/* Extra right margin so the language selector does not touch the edge */
 	padding: 5px 24px 5px 5px;
 	box-sizing: border-box;
 	display: flex;
@@ -131,7 +131,7 @@
 	cursor: pointer;
 }
 
-// 🔸 Añadido: menú móvil
+// Mobile menu
 .mobile-menu-container {
 	top: var(--navbar-height);
 	position: fixed;
@@ -168,7 +168,7 @@
 	}
 }
 
-/* Estilos del mat-select */
+/* mat-select styles */
 mat-select.lang-select {
 	width: 25px !important;
 }
@@ -177,7 +177,7 @@ mat-select.lang-select .mat-mdc-select-arrow-wrapper {
 	display: none !important;
 }
 
-/* Estilos del panel flotante que aparece al desplegar */
+/* Styles of the floating panel shown when it opens */
 .lang-panel {
 	padding: 0 !important;
 }
@@ -268,8 +268,8 @@ a:hover {
 
 @media (max-width: 768px) {
 
-	/* En movil la cabecera se comia 124px de alto antes de que empezara el hero, casi
-	   todo logo. Se encoge el logo y con el la barra (ver --navbar-height en styles). */
+	/* On mobile the header took 124px of height before the hero started, almost
+	   all of it logo. The logo shrinks and the bar with it (see --navbar-height in styles). */
 	.logo {
 		max-height: 62px;
 	}

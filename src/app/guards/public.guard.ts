@@ -1,4 +1,4 @@
-// Guard para cualquier usuario
+// Guard for any user
 import { CanActivateFn, Router, ActivatedRouteSnapshot } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthService } from '../services/auth.service';

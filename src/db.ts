@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-// Configuracion de la conexion con la DB tomando los datos del .env
+// Database connection settings, read from .env
 export const pool = mysql.createPool({
 	host: process.env['DB_HOST'] || 'localhost',
 	port: parseInt(process.env['DB_PORT'] || '3306'),

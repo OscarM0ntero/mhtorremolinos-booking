@@ -8,7 +8,7 @@ export function generarContrasenaTemporal(): string {
         .join('');
 }
 
-// Hashea una contraseña con SHA-256
+// Hashes a password with SHA-256
 export function hashearContrasena(plain: string): string {
     return crypto.createHash('sha256').update(plain).digest('hex');
 }

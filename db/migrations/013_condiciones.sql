@@ -1,12 +1,12 @@
--- Migración: momento en que el huésped aceptó las condiciones de reserva.
+-- Migration: when the guest accepted the booking terms.
 --
--- La casilla del formulario demuestra que el formulario tenía una casilla; esta columna
--- es la que permite acreditar que una reserva concreta se contrató habiendo aceptado las
--- condiciones, y cuándo. La marca la pone el servidor con NOW(), no el navegador: la hora
--- del cliente se puede manipular y no serviría como prueba.
+-- The form checkbox proves that the form had a checkbox; this column is what
+-- shows that a specific booking was made after accepting the terms, and when.
+-- The timestamp is set by the server with NOW(), not by the browser: the client's clock
+-- can be tampered with and would not count as evidence.
 --
--- Queda NULL en las reservas anteriores a este cambio, que es lo correcto: de esas no
--- consta la aceptación, y rellenarlas sería inventarse el dato.
+-- It stays NULL for bookings made before this change, which is correct: for those the
+-- acceptance is not recorded, and filling it in would be making the data up.
 
 ALTER TABLE `reservas`
   ADD COLUMN `condiciones_aceptadas` datetime DEFAULT NULL AFTER `token_acceso`;

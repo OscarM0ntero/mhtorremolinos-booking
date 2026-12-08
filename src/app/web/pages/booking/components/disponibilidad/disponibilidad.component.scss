@@ -1,12 +1,12 @@
-/* Calendario: rango y días no disponibles */
+/* Calendar: range and unavailable days */
 .mat-calendar-body-selected,
 .mat-calendar-body-range-start:not(.mat-calendar-body-comparison-identical):before,
 .mat-calendar-body-range-end:not(.mat-calendar-body-comparison-identical):before {
     background-color: var(--color-primary) !important;
 }
 
-/* Dias no seleccionables: tachados, no solo atenuados. La linea va en un ::after
-   porque .mat-calendar-body-cell-content es flex y text-decoration no llega al texto. */
+/* Non-selectable days: struck through, not just dimmed. The line goes in an ::after
+   because .mat-calendar-body-cell-content is flex and text-decoration does not reach the text. */
 .mat-calendar-body-disabled>.mat-calendar-body-cell-content:not(.mat-calendar-body-selected):not(.mat-calendar-body-comparison-identical) {
     position: relative;
     opacity: 1 !important;
@@ -28,7 +28,7 @@
 }
 
 /* ============================================================
-   Página de reserva
+   Booking page
    ============================================================ */
 .booking-page {
     display: block;
@@ -39,11 +39,11 @@
     box-sizing: border-box;
     font-size: 16px;
 
-    /* Los estilos de los campos (outline blanco) viven en styles.scss como form.outline-form,
-       compartidos con el formulario de contacto */
+    /* Field styles (white outline) live in styles.scss as form.outline-form,
+       shared with the contact form */
 }
 
-/* Cabecera con título y paso */
+/* Header with title and step */
 .booking-header {
     text-align: center;
     margin-bottom: 24px;
@@ -97,7 +97,7 @@
     gap: 4px 20px;
 }
 
-/* Las fechas son de solo lectura: todo el campo abre el calendario */
+/* Dates are read-only: the whole field opens the calendar */
 .campo-fechas {
     cursor: pointer;
 
@@ -133,7 +133,7 @@
     width: 100%;
 }
 
-/* Botón de continuar + pista de validación */
+/* Continue button + validation hint */
 .booking-cta {
     margin-top: 8px;
     text-align: center;
@@ -152,7 +152,7 @@
 }
 
 /* ============================================================
-   Selector de tarifa
+   Rate selector
    ============================================================ */
 .tarifa-section {
     margin-bottom: 8px;
@@ -166,7 +166,7 @@
 
 .tarifa-card {
     flex: 1;
-    /* Sin esto, el texto de la tarjeta no deja que el flex item baje de su ancho de contenido */
+    /* Without this, the card text does not let the flex item shrink below its content width */
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -250,7 +250,7 @@
 }
 
 /* ============================================================
-   Resumen de precio inline (solo móvil)
+   Inline price summary (mobile only)
    ============================================================ */
 .precio-card {
     display: none;
@@ -363,7 +363,7 @@
 }
 
 /* ============================================================
-   Paso 2: confirmación
+   Step 2: confirmation
    ============================================================ */
 .booking-confirm {
     max-width: 860px;
@@ -444,8 +444,8 @@
         align-items: center;
     }
 
-    /* Frase larga y sola en la fila: en flex heredaba el flex-shrink: 0 de span:first-child
-       y se salía por la derecha en vez de partir. Como bloque fluye y parte sin más. */
+    /* Long sentence alone on its row: as flex it inherited flex-shrink: 0 from span:first-child
+       and overflowed to the right instead of wrapping. As a block it flows and wraps normally. */
     .tarifa-desc-row {
         display: block;
         font-size: 12px;
@@ -494,7 +494,7 @@
         gap: 0;
     }
 
-    /* En móvil/tablet: sin lateral fijo, se muestra el resumen inline */
+    /* On mobile/tablet: no fixed sidebar, the summary is shown inline */
     .booking-aside {
         display: none;
     }
@@ -540,7 +540,7 @@
     }
 }
 
-/* Aviso de los gastos de cancelación: tiene que verse antes de pagar, no en letra pequeña */
+/* Cancellation fees notice: it has to be visible before paying, not in small print */
 .aviso-comision {
     margin: 12px 0 0;
     padding: 10px 12px;
@@ -562,7 +562,7 @@
     color: #777;
 }
 
-/* Explica por qué solo se ofrece una tarifa */
+/* Explains why only one rate is offered */
 .nota-tarifa {
     margin: 8px 0 0;
     font-size: 12.5px;
@@ -570,7 +570,7 @@
     color: #6b4200;
 }
 
-/* Aceptación de las condiciones, justo encima del botón de pago */
+/* Acceptance of the terms, right above the pay button */
 .acepta-condiciones {
     display: flex;
     align-items: center;

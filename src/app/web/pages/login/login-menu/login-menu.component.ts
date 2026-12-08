@@ -19,8 +19,8 @@ export class LoginMenuComponent implements OnInit, OnDestroy {
 	contrasena = '';
 	error = '';
 
-	// El captcha vive en el layout y avisa por este Subject cuando se resuelve.
-	// Hay que soltar la suscripción al salir: el Subject lo comparten reserva y contacto.
+	// The captcha lives in the layout and notifies through this Subject when it is solved.
+	// The subscription must be released on leaving: the Subject is shared by booking and contact.
 	private suscripcionCaptcha?: Subscription;
 
 	constructor(
@@ -40,12 +40,12 @@ export class LoginMenuComponent implements OnInit, OnDestroy {
 		this.suscripcionCaptcha?.unsubscribe();
 	}
 
-	// Lanza el captcha; cuando se resuelve se llama a login() con el token
+	// Triggers the captcha; once solved, login() is called with the token
 	verificarCaptcha(): void {
 		this.layout.captchaRef?.execute();
 	}
 
-	// Envia los datos al endpoint para hacer post en la BD
+	// Sends the credentials to the login endpoint
 	private login(): void {
 		this.http.post<{ token: string }>('/api/login', {
 			email: this.email,
@@ -57,7 +57,7 @@ export class LoginMenuComponent implements OnInit, OnDestroy {
 				this.layout.tokenCaptcha = '';
 				this.layout.resetCaptcha();
 
-				// Ya no hay panel de cliente: solo los administradores tienen a dónde ir
+				// There is no customer panel any more: only administrators have somewhere to go
 				const rol = this.auth.getRol();
 				this.router.navigate([rol === 'administrador' ? '/admin' : '/']);
 			},

@@ -3,13 +3,13 @@ import { AppModule } from './app/app.module';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 
-// Desde Angular 21 el scheduler de deteccion de cambios con Zone.js ya no viene por
-// defecto. Se pide con provideZoneChangeDetection(), y esta en los providers de AppModule
-// y no aqui para que lo reciban los dos arranques: el del navegador y el del SSR, que
-// entra por AppServerModule. El eventCoalescing que antes se pasaba como
-// ngZoneEventCoalescing en las BootstrapOptions es ahora una opcion suya.
+// Since Angular 21 the Zone.js change detection scheduler is no longer the
+// default. It is requested with provideZoneChangeDetection(), and it is in AppModule's providers
+// and not here so that both bootstraps get it: the browser one and the SSR one, which
+// goes through AppServerModule. The eventCoalescing previously passed as
+// ngZoneEventCoalescing in the BootstrapOptions is now one of its options.
 platformBrowser().bootstrapModule(AppModule)
 	.catch(err => console.error(err));
 
-// Configuramos la informacion local como España
+// Set the locale data to Spain
 registerLocaleData(localeEs, 'es');

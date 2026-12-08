@@ -4,7 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 const routes: Routes = [
 	{
 		path: '',
-		loadChildren: () => import('./web/web.module').then(m => m.WebModule) // Cargamos el web module que gestiona todas las rutas de la web
+		loadChildren: () => import('./web/web.module').then(m => m.WebModule) // Load the web module, which handles every route of the site
 	},
 	{
 		path: '**',
@@ -14,7 +14,7 @@ const routes: Routes = [
 
 @NgModule({
 	imports: [
-		// Importamos estas opciones de scroll para poder enviar a una seccion de la web scrolleando
+		// Scrolling options so that links can scroll to a section of a page
 		RouterModule.forRoot(routes, {
 			anchorScrolling: 'enabled',
 			scrollPositionRestoration: 'enabled'

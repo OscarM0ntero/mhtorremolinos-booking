@@ -32,7 +32,7 @@
         flex: 1 1 260px;
     }
 
-    /* Se alinea con los campos, que llevan el hueco inferior del hint */
+    /* Aligned with the fields, which reserve the bottom space of the hint */
     .filter-relevantes {
         display: flex;
         align-items: center;
@@ -337,7 +337,7 @@
     }
 }
 
-/* Estado del pago (Stripe) */
+/* Payment status (Stripe) */
 .pago-badge {
     font-weight: 600;
 
@@ -354,7 +354,7 @@
     }
 }
 
-/* Pie de la tarjeta: acciones a la izquierda, cambio de estado a la derecha */
+/* Card footer: actions on the left, state change on the right */
 .reserva-card .card-footer {
     display: flex;
     flex-wrap: wrap;
@@ -381,7 +381,7 @@
     }
 }
 
-/* Nota interna: se distingue de la del huésped para no confundirlas */
+/* Internal note: styled differently from the guest's note so they are not confused */
 .card-note--admin {
     background: #f4f1e8;
     border-left: 3px solid var(--color-secondary);
@@ -400,7 +400,7 @@
     }
 }
 
-/* Acciones de estado: solo las válidas desde el estado actual */
+/* State actions: only the valid ones from the current state */
 .card-estado-acciones {
     display: flex;
     flex-wrap: wrap;
@@ -429,14 +429,14 @@
     }
 }
 
-/* Aviso de que la ventana de cancelación ya se cerró */
+/* Notice that the cancellation window has already closed */
 .plazo-pasado {
     color: #b35c00;
     font-weight: 600;
     white-space: nowrap;
 }
 
-/* Reservas anteriores a la casilla de condiciones */
+/* Bookings made before the terms checkbox existed */
 .sin-constancia {
     color: #999;
     font-style: italic;

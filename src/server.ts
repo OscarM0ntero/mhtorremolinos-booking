@@ -27,38 +27,38 @@ import { registrarLectorTraducciones } from './app/traducciones-ssr.js';
 
 const app = express();
 
-// Desde Angular 20, @angular/ssr valida la cabecera Host contra una lista blanca para
-// cerrar un agujero de SSRF. Esa lista empieza VACÍA: sin configurarla, *ninguna* petición
-// pasa la comprobación y el motor cae a renderizado en cliente dejando un log de
-// "Header host ... is not allowed" — el SSR se apaga en silencio y, según avisa el propio
-// mensaje, en un major futuro pasará a devolver un 400.
+// Since Angular 20, @angular/ssr validates the Host header against an allowlist to
+// close an SSRF hole. That list starts EMPTY: without configuring it, *no* request
+// passes the check and the engine falls back to client-side rendering, logging
+// "Header host ... is not allowed" — SSR switches off silently and, as the message itself
+// warns, a future major will return a 400 instead.
 //
-// Los hosts van declarados en angular.json (architect > build > options > security >
-// allowedHosts) y viajan en el manifiesto de la build, así que aquí no hay que repetirlos:
-// el motor une esa lista con la variable de entorno NG_ALLOWED_HOSTS, que sirve para añadir
-// un dominio de pruebas desde el .env sin recompilar.
+// The hosts are declared in angular.json (architect > build > options > security >
+// allowedHosts) and travel in the build manifest, so they do not need repeating here:
+// the engine merges that list with the NG_ALLOWED_HOSTS environment variable, which adds
+// a test domain from .env without rebuilding.
 //
-// Apache hace de proxy inverso delante de este proceso. El valor por defecto de
-// trustProxyHeaders ya acepta x-forwarded-host y x-forwarded-proto, y ese host reenviado
-// se valida contra la misma lista, así que no hace falta tocarlo.
+// A reverse proxy sits in front of this process. The default value of
+// trustProxyHeaders already accepts x-forwarded-host and x-forwarded-proto, and that forwarded host
+// is validated against the same list, so it does not need changing.
 const angularApp = new AngularNodeAppEngine();
 
 const serverDistFolder = dirname(fileURLToPath(import.meta.url));
 const rootFolder = path.resolve(serverDistFolder, '..');
 const browserDistFolder = resolve(serverDistFolder, '../browser');
 
-// Traducciones para el SSR: se leen del disco, no por HTTP.
+// Translations for the SSR: read from disk, not over HTTP.
 //
-// Antes el render del servidor pedía los .json a https://www.mhtorremolinos.com/assets/i18n/,
-// o sea que el servidor salía a la red pública contra sí mismo en cada página: lento, y si el
-// dominio no respondía el HTML salía sin traducir. Los ficheros están aquí al lado, en
-// dist/mhtorremolinos-booking/browser/assets/i18n/, así que se leen de disco y se cachean en memoria.
+// The server render used to request the .json files from https://www.mhtorremolinos.com/assets/i18n/,
+// i.e. the server went out to the public network against itself on every page: slow, and if the
+// domain did not respond the HTML came out untranslated. The files are right here, in
+// dist/mhtorremolinos-booking/browser/assets/i18n/, so they are read from disk and cached in memory.
 const carpetaTraducciones = path.join(browserDistFolder, 'assets/i18n');
 const traduccionesEnMemoria = new Map<string, Record<string, unknown> | null>();
 
 registrarLectorTraducciones((idioma) => {
-	// El idioma lo decide la aplicación ('es', 'en', 'de', 'no'), pero nunca se construye una
-	// ruta con algo que no sea un código de dos letras.
+	// The application decides the language ('es', 'en', 'de', 'no'), but a path is never
+	// built from anything other than a two-letter code.
 	if (!/^[a-z]{2}$/.test(idioma)) return null;
 
 	if (!traduccionesEnMemoria.has(idioma)) {
@@ -66,7 +66,7 @@ registrarLectorTraducciones((idioma) => {
 		try {
 			traduccionesEnMemoria.set(idioma, JSON.parse(fs.readFileSync(fichero, 'utf-8')));
 		} catch (error) {
-			console.error(`[SSR] No se pudo leer ${fichero}:`, error);
+			console.error(`[SSR] Could not read ${fichero}:`, error);
 			traduccionesEnMemoria.set(idioma, null);
 		}
 	}
@@ -74,7 +74,7 @@ registrarLectorTraducciones((idioma) => {
 	return traduccionesEnMemoria.get(idioma) ?? null;
 });
 
-// Si se pide un thumbnail .jpg/.png y existe la versión .webp, la sirve en su lugar
+// If a .jpg/.png thumbnail is requested and a .webp version exists, serve that instead
 const uploadsDir = path.join(process.cwd(), 'uploads');
 app.use('/uploads', (req, res, next) => {
     if (req.path.match(/t\.(jpg|jpeg|png)$/i)) {
@@ -93,10 +93,10 @@ app.use('/uploads', express.static(uploadsDir, {
     immutable: false
 }));
 
-// Stripe se monta antes del parser JSON: el webhook necesita el body en crudo para verificar la firma
+// Stripe is mounted before the JSON parser: the webhook needs the raw body to verify the signature
 app.use('/api/stripe', stripeRouter);
 
-// Middleware para leer json del body
+// Middleware to parse JSON bodies
 app.use(express.json());
 
 // Rutas backend
@@ -113,27 +113,27 @@ app.use('/api/resenas', resenasRouter);
 
 
 
-// Los ficheros de idioma NO llevan hash en el nombre, al contrario que los bundles, así que
-// con el año de caché del resto de estáticos un visitante que ya hubiera entrado se quedaba
-// con la versión antigua y no veía ninguna traducción nueva. Peor aún: como defaultLanguage
-// es 'es', las claves que faltaban caían en silencio al español en vez de fallar a la vista.
-// Con no-cache el navegador revalida y el ETag hace que casi siempre sea un 304 vacío.
+// Language files have NO hash in their name, unlike the bundles, so
+// with the one-year cache of the other static files a returning visitor kept
+// the old version and saw no new translation. Worse: since defaultLanguage
+// is 'es', missing keys silently fell back to Spanish instead of failing visibly.
+// With no-cache the browser revalidates and the ETag makes it almost always an empty 304.
 app.use('/assets/i18n', express.static(path.join(browserDistFolder, 'assets/i18n'), {
 	setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache'),
 	index: false,
 	redirect: false,
 }));
 
-// Archivos estáticos del navegador
+// Browser static files
 app.use(express.static(browserDistFolder, {
 	maxAge: '1y',
 	index: false,
 	redirect: false,
 }));
 
-// Logger para peticiones
+// Request logger
 app.use((req, res, next) => {
-	console.log('[SSR] Petición recibida:', req.url);
+	console.log('[SSR] Request:', req.url);
 	next();
 });
 
@@ -148,24 +148,24 @@ app.use('/**', (req, res, next) => {
 });
 
 
-// Inicio del servidor
+// Server start
 if (isMainModule(import.meta.url)) {
 	const port = process.env['PORT'] || 4000;
 	app.listen(port, () => {
-		console.log(`[SSR] Servidor escuchando en puerto ${port}`);
+		console.log(`[SSR] Server listening on port ${port}`);
 	});
 
-	// Sincronización iCal en segundo plano, independiente de las visitas
+	// Background iCal sync, independent of visits
 	const INTERVALO_ICAL_MS = 15 * 60 * 1000; // 15 minutos
-	sincronizarIcal(); // ejecución inicial al arrancar
+	sincronizarIcal(); // initial run at startup
 	setInterval(sincronizarIcal, INTERVALO_ICAL_MS);
 
-	// Reconciliación con Stripe: recupera los pagos cuyo webhook no llegó (servidor caído, etc.)
+	// Stripe reconciliation: recovers payments whose webhook never arrived (server down, etc.)
 	const INTERVALO_RECONCILIACION_MS = 15 * 60 * 1000; // 15 minutos
 	reconciliarReservasPendientes();
 	setInterval(reconciliarReservasPendientes, INTERVALO_RECONCILIACION_MS);
 
-	// Calendario: rellena los días que falten hasta 12 meses vista (autorreparable)
+	// Calendar: fills in any missing days up to 12 months ahead (self-healing)
 	const INTERVALO_CALENDARIO_MS = 6 * 60 * 60 * 1000; // 6 horas
 	asegurarCalendario();
 	setInterval(asegurarCalendario, INTERVALO_CALENDARIO_MS);

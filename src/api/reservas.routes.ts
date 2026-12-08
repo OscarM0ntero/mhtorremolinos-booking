@@ -1,4 +1,4 @@
-// Backend de reservas
+// Bookings backend
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
@@ -13,12 +13,12 @@ import { textosEmail } from './utils/emailTextos.js';
 
 const ESTADOS_RESERVA = ['Pendiente', 'Confirmada', 'Rechazada', 'Cancelada', 'Finalizada'];
 
-// Cambios de estado permitidos. Antes se podía saltar de cualquier estado a cualquier otro, lo que
-// permitía combinaciones imposibles (p. ej. reconfirmar una reserva ya reembolsada, que dejaba una
-// estancia "Confirmada" que nadie ha pagado). Los estados finales no admiten más cambios.
-// Pendiente ya no se cancela a mano: son pagos a medias que limpia el job de reconciliación.
-// Hacerlo desde el panel abría un hueco — si el huésped pagaba justo después, el dinero
-// entraba en una reserva ya cancelada.
+// Allowed state changes. It used to be possible to jump from any state to any other, which
+// allowed impossible combinations (e.g. reconfirming an already refunded booking, leaving a
+// "Confirmada" stay that nobody has paid for). Final states accept no further changes.
+// Pendiente is no longer cancelled by hand: these are unfinished payments cleaned up by the reconciliation job.
+// Doing it from the panel opened a gap — if the guest paid right afterwards, the money
+// landed on an already cancelled booking.
 const TRANSICIONES: Record<string, string[]> = {
     'Pendiente': ['Confirmada'],
     'Confirmada': ['Finalizada', 'Cancelada'],
@@ -97,10 +97,10 @@ router.get('/', verificarAdmin, async (req, res) => {
 
 
 // ---------------------------------------------------------------------------
-// Acceso del cliente a su reserva mediante enlace mágico (sin cuenta ni contraseña)
+// Guest access to their booking through a magic link (no account or password)
 // ---------------------------------------------------------------------------
 
-// Límite simple por IP para que el token no se pueda descubrir por fuerza bruta
+// Simple per-IP limit so the token cannot be brute-forced
 const intentosPorIp = new Map<string, { n: number; hasta: number }>();
 const LIMITE_INTENTOS = 20;
 const VENTANA_MS = 10 * 60 * 1000;
@@ -116,18 +116,18 @@ function limiteSuperado(ip: string): boolean {
     return registro.n > LIMITE_INTENTOS;
 }
 
-// Gastos de cancelación que se retienen al cancelar. Stripe no devuelve su comisión cuando se
-// reembolsa un cobro, así que sin esto el titular la perdería íntegra en cada cancelación.
+// Cancellation fees withheld on cancellation. Stripe does not return its fee when a charge
+// is refunded, so without this the owner would lose all of it on every cancellation.
 export function calcularComision(importe: number, pct: any): number {
     const porcentaje = Number(pct) || 0;
     if (porcentaje <= 0) return 0;
     return Math.round(importe * porcentaje) / 100;
 }
 
-// Último día, incluido, en que se puede cancelar: la fecha de entrada menos los días de margen.
-// Se compara por fecha natural y no por horas fraccionadas porque ahora esta fecha se le muestra
-// al huésped: el límite que ve tiene que ser exactamente el que se aplica, y con horas el corte
-// se desplazaba según la diferencia horaria al interpretar la fecha de entrada.
+// Last day (inclusive) on which the booking can be cancelled: check-in date minus the notice days.
+// It is compared by calendar date, not by fractional hours, because this date is now shown
+// to the guest: the limit they see must be exactly the one applied, and with hours the cut-off
+// shifted with the time-zone offset when parsing the check-in date.
 export function fechaLimiteCancelacion(fechaInicio: string | Date, diasCancelacion: any): Date {
     const d = typeof fechaInicio === 'string' ? new Date(fechaInicio) : fechaInicio;
     const limite = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -140,7 +140,7 @@ function hoySinHora(): Date {
     return new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
 }
 
-// Solo los campos que el huésped necesita ver: nada de ids internos ni datos de Stripe
+// Only the fields the guest needs to see: no internal ids or Stripe data
 function reservaPublica(r: any) {
     const limiteCancelacion = fechaLimiteCancelacion(r.fecha_inicio, r.dias_cancelacion);
     const cancelable = r.tipo_tarifa === 'cancelable'
@@ -168,21 +168,21 @@ function reservaPublica(r: any) {
         tipo_tarifa: r.tipo_tarifa,
         descuento_aplicado: r.descuento_aplicado,
         dias_cancelacion: r.dias_cancelacion,
-        // Último día en que se admite la cancelación, incluido. Null en las no cancelables.
+        // Last day (inclusive) on which cancellation is accepted. Null for non-refundable bookings.
         fecha_limite_cancelacion: r.tipo_tarifa === 'cancelable' ? formatearFechaSQL(limiteCancelacion) : null,
         precio_mascota_noche: r.precio_mascota_noche,
         estado_reserva: r.estado_reserva,
         estado_pago: r.estado_pago,
         fecha_creacion: r.fecha_creacion,
         puede_cancelar: cancelable,
-        // Desglose de lo que se devolvería si se cancela
+        // Breakdown of what would be refunded on cancellation
         comision_cancelacion_pct: Number(r.comision_cancelacion_pct) || 0,
         comision_cancelacion: comision,
         importe_reembolsable: Math.round((base - comision) * 100) / 100
     };
 }
 
-// GET /api/reservas/token/:token — consultar la reserva desde el enlace del email
+// GET /api/reservas/token/:token — view the booking from the email link
 router.get('/token/:token', async (req, res) => {
     const ip = req.ip || 'desconocida';
     if (limiteSuperado(ip)) {
@@ -202,7 +202,7 @@ router.get('/token/:token', async (req, res) => {
     }
 });
 
-// POST /api/reservas/token/:token/cancelar — cancelación por el propio huésped
+// POST /api/reservas/token/:token/cancelar — cancellation by the guest
 router.post('/token/:token/cancelar', async (req, res) => {
     const ip = req.ip || 'desconocida';
     if (limiteSuperado(ip)) {
@@ -222,12 +222,12 @@ router.post('/token/:token/cancelar', async (req, res) => {
             return res.status(400).json({ error: 'Esta reserva ya no se puede cancelar' });
         }
 
-        // Reembolso íntegro antes de tocar el estado: si Stripe falla, no se cancela nada
+        // Refund in full before touching the state: if Stripe fails, nothing is cancelled
         const stripe = getStripe();
         if (!stripe || !reserva.stripe_payment_intent_id) {
             return res.status(503).json({ error: 'No se puede procesar el reembolso automáticamente. Contacta con nosotros.' });
         }
-        // Se devuelve el importe menos los gastos de cancelación
+        // The amount is refunded minus the cancellation fees
         const importePagado = Number(reserva.importe_pagado ?? reserva.precio_total);
         const comision = calcularComision(importePagado, reserva.comision_cancelacion_pct);
         const aDevolver = Math.round((importePagado - comision) * 100) / 100;
@@ -247,7 +247,7 @@ router.post('/token/:token/cancelar', async (req, res) => {
             [reserva.id_reserva]
         );
 
-        // Liberar los días del calendario
+        // Release the calendar days
         const inicio = new Date(reserva.fecha_inicio);
         const fin = new Date(reserva.fecha_fin);
         const cursor = new Date(inicio);
@@ -310,8 +310,8 @@ router.post('/', async (req, res) => {
         return res.status(400).json({ error: 'Fallo al verificar reCAPTCHA' });
     }
 
-    // Las condiciones se aceptan en el paso 2. Se comprueba también aquí: si solo lo mirara
-    // el navegador, bastaría con lanzar la petición a mano para saltarse la casilla.
+    // The terms are accepted in step 2. They are also checked here: if only the browser
+    // checked them, sending the request by hand would be enough to skip the checkbox.
     if (req.body.aceptaCondiciones !== true) {
         return res.status(400).json({ error: 'Debes aceptar las condiciones de reserva' });
     }
@@ -331,7 +331,7 @@ router.post('/', async (req, res) => {
     const esNoCancelable = tipo_tarifa === 'no_cancelable';
 
     try {
-        // 1. Estancia mínima
+        // 1. Minimum stay
         const [[cfgMin]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'min_noches'`) as any[];
         const minNoches = parseInt(cfgMin?.valor || '1', 10);
         const noches = Math.round((new Date(fechaFin).getTime() - new Date(fechaInicio).getTime()) / 86400000);
@@ -339,7 +339,7 @@ router.post('/', async (req, res) => {
             return res.status(400).json({ error: `La estancia mínima es de ${minNoches} noches` });
         }
 
-        // 2. Disponibilidad y tarifa: se comprueban en el servidor, nunca se confía en el cliente
+        // 2. Availability and rate: checked on the server, the client is never trusted
         const inicioSQL = formatearFechaSQL(fechaInicio);
         const finSQL = formatearFechaSQL(fechaFin);
         const [diasRows] = await pool.query(
@@ -356,11 +356,11 @@ router.post('/', async (req, res) => {
             return res.status(400).json({ error: 'Estas fechas solo admiten la tarifa no cancelable' });
         }
 
-        // Sin cuentas de cliente: la reserva guarda su propio snapshot de datos
-        // y se gestiona con el enlace mágico enviado por email.
+        // No customer accounts: the booking keeps its own snapshot of the guest data
+        // and is managed through the magic link sent by email.
 
-        // 3. Snapshot de la configuración en el momento de la reserva (para que cambiarla luego
-        //    no altere las reservas ya hechas)
+        // 3. Snapshot of the configuration at booking time (so that changing it later
+        //    does not alter existing bookings)
         const [[cfgDias]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'dias_cancelacion'`) as any[];
         const [[cfgMascota]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'precio_mascota'`) as any[];
         const [[cfgDescuento]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'descuento_no_cancelable'`) as any[];
@@ -368,16 +368,16 @@ router.post('/', async (req, res) => {
 
         const diasCancelacion = parseInt(cfgDias?.valor || '30', 10);
         const precioMascotaNoche = parseFloat(cfgMascota?.valor || '10');
-        // Se copia el porcentaje vigente: cambiarlo mañana no debe alterar las reservas de hoy
+        // The percentage in force is copied: changing it tomorrow must not alter today's bookings
         const comisionPct = parseFloat(cfgComision?.valor) || 0;
 
-        // Si se reserva con menos margen que la ventana de cancelación, esa ventana nace ya
-        // cerrada. Cobrar la tarifa flexible ahí sería cobrar de más por un derecho que no llega
-        // a existir, así que la reserva pasa a no cancelable y se le aplica su descuento.
+        // Booking with less notice than the cancellation window means that window is already
+        // closed. Charging the flexible rate there would be charging extra for a right that never
+        // exists, so the booking becomes non-refundable and gets its discount.
         const ventanaCancelacionAbierta = fechaLimiteCancelacion(fechaInicio, diasCancelacion) >= hoySinHora();
         const tarifaFinal = (esNoCancelable || !ventanaCancelacionAbierta) ? 'no_cancelable' : 'cancelable';
 
-        // 4. Precio total, calculado en el servidor a partir de los precios reales de cada día
+        // 4. Total price, computed on the server from the actual price of each day
         const round2 = (n: number) => Math.round(n * 100) / 100;
         const descuentoPct = (tarifaFinal === 'no_cancelable' && todosCancelables) ? (parseFloat(cfgDescuento?.valor) || 0) : 0;
         const precioHabitacion = diasRows.reduce((t: number, d: any) => t + Number(d.precio), 0);
@@ -385,7 +385,7 @@ router.post('/', async (req, res) => {
         const precioMascotaTotal = conMascota ? noches * precioMascotaNoche : 0;
         const precio_total = round2(precioHabitacion - descuentoEuros + precioMascotaTotal);
 
-        // 5. Insertar la reserva (queda Pendiente hasta que Stripe confirme el pago)
+        // 5. Insert the booking (it stays Pendiente until Stripe confirms the payment)
         const tokenAcceso = crypto.randomBytes(32).toString('hex');
         const [insertResult] = await pool.query(
             `INSERT INTO reservas
@@ -401,21 +401,21 @@ router.post('/', async (req, res) => {
         ) as any[];
         const idReserva = insertResult.insertId;
 
-        // 6. Pago con Stripe: crear la sesión de Checkout y devolver su URL al frontend.
-        //    Los emails de confirmación NO se envían aquí, sino desde el webhook cuando el pago cuaja.
-        // 6. Pago con Stripe. Es obligatorio: sin pasarela no se acepta la reserva, porque
-        //    confirmarla sin cobrar dejaría días bloqueados sin ninguna garantía de pago.
+        // 6. Stripe payment: create the Checkout session and return its URL to the frontend.
+        //    Confirmation emails are NOT sent here, but from the webhook once the payment succeeds.
+        // 6. Stripe payment. It is mandatory: without a payment gateway the booking is not accepted,
+        //    because confirming it without charging would block days with no payment guarantee.
         const stripe = getStripe();
         if (!stripe) {
-            console.error('[POST /api/reservas] STRIPE_SECRET_KEY no configurada: no se puede cobrar');
+            console.error('[POST /api/reservas] STRIPE_SECRET_KEY not set: cannot take payments');
             return res.status(503).json({ error: 'El pago no está disponible en este momento. Inténtalo más tarde o escríbenos.' });
         }
 
         const session = await stripe.checkout.sessions.create({
             mode: 'payment',
-            // Solo tarjeta (Apple Pay, Google Pay y Link van incluidos): se autoriza al momento.
-            // Métodos como Klarna, Bancontact o los adeudos SEPA confirman horas o días
-            // después, y no queremos dar por buena una reserva cuyo dinero aún no ha llegado.
+            // Card only (Apple Pay, Google Pay and Link included): it is authorised immediately.
+            // Methods such as Klarna, Bancontact or SEPA debits confirm hours or days
+            // later, and we do not want to accept a booking whose money has not arrived yet.
             payment_method_types: ['card'],
             customer_email: email,
             line_items: [{
@@ -429,9 +429,9 @@ router.post('/', async (req, res) => {
                     }
                 }
             }],
-            // Stripe genera una factura en PDF, numerada y descargable por el huésped, que además
-            // queda archivada en el panel de Stripe. No sustituye a una factura fiscal española
-            // (sin NIF ni desglose de IVA), pero sirve como justificante del pago.
+            // Stripe generates a numbered PDF invoice the guest can download, which is also
+            // archived in the Stripe dashboard. It does not replace a Spanish tax invoice
+            // (no tax ID or VAT breakdown), but it works as proof of payment.
             invoice_creation: { enabled: true },
             metadata: { id_reserva: String(idReserva) },
             expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
@@ -444,9 +444,9 @@ router.post('/', async (req, res) => {
             [session.id, idReserva]
         );
 
-        // Los emails de confirmación se envían desde el webhook, cuando el pago se completa.
-        // El token viaja en la respuesta, no en success_url: es la credencial de la reserva y en
-        // la URL acabaría en el historial y en Analytics en cuanto el visitante acepte cookies.
+        // Confirmation emails are sent from the webhook, once the payment completes.
+        // The token travels in the response, not in success_url: it is the booking's credential and in
+        // the URL it would end up in the browser history and in Analytics once the visitor accepts cookies.
         return res.status(200).json({ url: session.url, token: tokenAcceso });
 
     } catch (err) {
@@ -455,15 +455,15 @@ router.post('/', async (req, res) => {
     }
 });
 
-// PUT /api/reservas/:id — edición por el administrador.
+// PUT /api/reservas/:id — edit by the administrator.
 //
-// Qué se puede tocar y qué no:
-//   · Datos de contacto, huéspedes, cuna, mascota y notas → libremente.
-//   · Fechas → solo si el nuevo rango está libre; se liberan los días viejos y se bloquean
-//     los nuevos. El importe ya cobrado NO se recalcula: si hay diferencia se gestiona
-//     aparte con un reembolso en Stripe.
-//   · Precio y estado del pago → nunca desde aquí, para que la base de datos siempre
-//     refleje lo que realmente ocurrió en Stripe.
+// What can and cannot be changed:
+//   · Contact details, guests, cot, pet and notes → freely.
+//   · Dates → only if the new range is free; the old days are released and the new ones
+//     blocked. The amount already charged is NOT recalculated: any difference is handled
+//     separately with a refund in Stripe.
+//   · Price and payment status → never from here, so the database always
+//     reflects what actually happened in Stripe.
 router.put('/:id', verificarAdmin, async (req, res) => {
     const { id } = req.params;
     const {
@@ -486,7 +486,7 @@ router.put('/:id', verificarAdmin, async (req, res) => {
             const noches = Math.round((new Date(finNuevo).getTime() - new Date(inicioNuevo).getTime()) / 86400000);
             if (noches < 1) return res.status(400).json({ error: 'El rango de fechas no es válido' });
 
-            // El rango nuevo debe estar libre, salvo los días que ya ocupa esta misma reserva
+            // The new range must be free, except for the days this booking already occupies
             const [diasRows] = await pool.query(
                 `SELECT fecha, estado, id_reserva FROM disponibilidad WHERE fecha >= ? AND fecha < ?`,
                 [inicioNuevo, finNuevo]
@@ -498,7 +498,7 @@ router.put('/:id', verificarAdmin, async (req, res) => {
                 return res.status(409).json({ error: 'Las fechas nuevas no están disponibles' });
             }
 
-            // Liberar los días antiguos y bloquear los nuevos
+            // Release the old days and block the new ones
             await pool.query(
                 `UPDATE disponibilidad SET estado = 'disponible', fuente = 'local', id_reserva = NULL
                  WHERE id_reserva = ?`,
@@ -534,7 +534,7 @@ router.put('/:id', verificarAdmin, async (req, res) => {
     }
 });
 
-// POST /api/reservas/:id/reenviar-confirmacion — vuelve a mandar el email con el enlace de gestión
+// POST /api/reservas/:id/reenviar-confirmacion — resends the email with the management link
 router.post('/:id/reenviar-confirmacion', verificarAdmin, async (req, res) => {
     const { id } = req.params;
     try {
@@ -574,7 +574,7 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
     }
 
     try {
-        // 1. Obtener datos de la reserva
+        // 1. Get the booking data
         const [rows] = await pool.query(`
             SELECT r.*,
                 COALESCE(u.nombre,    r.cliente_nombre)    AS nombre,
@@ -596,7 +596,7 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
         const apellidos = reserva.apellidos;
         const email = reserva.email;
 
-        // 2. El cambio pedido tiene que ser legal desde el estado actual
+        // 2. The requested change has to be allowed from the current state
         if (reserva.estado_reserva === estado) {
             return res.status(400).json({ error: `La reserva ya está en estado ${estado}` });
         }
@@ -621,9 +621,9 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
         };
         const dias = generarDiasArray(fechaInicio, fechaFin);
 
-        // 3. Al confirmar: comprobar la disponibilidad ANTES de tocar nada.
-        //    Si se guardaba el estado primero, un fallo aquí dejaba la reserva "Confirmada"
-        //    con los días sin bloquear: vendida en la lista y libre en el calendario.
+        // 3. When confirming: check availability BEFORE touching anything.
+        //    If the state was saved first, a failure here left the booking "Confirmada"
+        //    with its days unblocked: sold in the list and free in the calendar.
         if (estado === 'Confirmada') {
             const placeholders = dias.map(() => '?').join(',');
             const [disponibles] = await pool.query(`
@@ -636,7 +636,7 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
             }
         }
 
-        // 4. Reembolso en Stripe antes de cambiar el estado: si Stripe falla, no se toca la reserva
+        // 4. Refund in Stripe before changing the state: if Stripe fails, the booking is left alone
         let reembolsado = false;
         let importeDevuelto = 0;
         if (['Rechazada', 'Cancelada'].includes(estado) && reserva.estado_pago === 'pagado' && reserva.stripe_payment_intent_id) {
@@ -654,15 +654,15 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
                 await pool.query(`UPDATE reservas SET estado_pago = 'reembolsado' WHERE id_reserva = ?`, [id]);
                 reembolsado = true;
             } catch (err) {
-                console.error('[PUT /api/reservas/:id/estado] error al reembolsar:', err);
+                console.error('[PUT /api/reservas/:id/estado] refund failed:', err);
                 return res.status(500).json({ error: 'Error al reembolsar el pago en Stripe. El estado no se ha cambiado.' });
             }
         }
 
-        // 5. Ya es seguro guardar el estado
+        // 5. Now it is safe to save the state
         await pool.query(`UPDATE reservas SET estado_reserva = ? WHERE id_reserva = ?`, [estado, id]);
 
-        // 6. Al confirmar: bloquear los días y avisar al cliente
+        // 6. When confirming: block the days and notify the guest
         if (estado === 'Confirmada') {
             for (const fecha of dias) {
                 await pool.query(`
@@ -672,7 +672,7 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
                 `, [id, fecha]);
             }
 
-            // 3.3 Email al cliente
+            // 3.3 Email to the guest
             const fechaInicioFmt = formatearFecha(fechaInicio);
             const fechaFinFmt = formatearFecha(fechaFin);
 
@@ -704,7 +704,7 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
                 `, [fecha, id]);
             }
 
-            // 'Rechazada' ya no es alcanzable (ver TRANSICIONES), así que aquí solo llegan cancelaciones
+            // 'Rechazada' can no longer be reached (see TRANSICIONES), so only cancellations get here
             const t = textosEmail(reserva.cliente_idioma);
             const importe = importeDevuelto.toFixed(2);
             const pagadoAdmin = Number(reserva.importe_pagado ?? reserva.precio_total) || 0;

@@ -45,7 +45,7 @@ export class DisponibilidadComponent implements OnInit {
 	precioMascotaNoche = 10;
 	minNoches = 1;
 	comisionPct = 0;
-	// Aceptación de las condiciones de reserva: sin marcar no se puede pagar
+	// Acceptance of the booking terms: payment is not possible without it
 	aceptaCondiciones = false;
 	horaCheckin = '16:00';
 	horaCheckout = '11:00';
@@ -55,7 +55,7 @@ export class DisponibilidadComponent implements OnInit {
 		return Math.round((habitacionDescontada + this.precioMascota) * 100) / 100;
 	}
 
-	// True cuando las noches del rango tienen precios distintos: el precio/noche mostrado es una media (~)
+	// True when the nights in the range have different prices: the price per night shown is an average (~)
 	get preciosVariables(): boolean {
 		if (!this.dias || this.dias.length < 2) return false;
 		return this.dias.some((d: any) => d.precio !== this.dias[0].precio);
@@ -69,9 +69,9 @@ export class DisponibilidadComponent implements OnInit {
 		return diasRango.every(d => d.cancelable !== 0);
 	}
 
-	// Reservar con menos margen que la ventana de cancelación deja esa ventana cerrada desde el
-	// primer momento. En ese caso la tarifa flexible no se ofrece: sería cobrar más por un derecho
-	// que no llega a existir. El servidor aplica esta misma regla al crear la reserva.
+	// Booking with less notice than the cancellation window leaves that window closed from the
+	// start. In that case the flexible rate is not offered: it would be charging extra for a right
+	// that never exists. The server applies this same rule when creating the booking.
 	get ventanaCancelacionAbierta(): boolean {
 		const limite = this.fechaLimiteCancelacionDe(this.fechaInicio);
 		if (!limite) return true;
@@ -83,10 +83,10 @@ export class DisponibilidadComponent implements OnInit {
 		return this.todosLosDiasCancelables && this.ventanaCancelacionAbierta;
 	}
 
-	// El descuento de la tarifa no cancelable solo tiene sentido si el rango podría haberse
-	// reservado como cancelable: si algún día no lo admite, no se renuncia a nada y no se
-	// descuenta. Lo consultan tanto el cálculo del precio como las tarjetas, para que la
-	// tarjeta no pueda enseñar un precio distinto del que se cobra.
+	// The non-refundable discount only makes sense if the range could have been
+	// booked as refundable: if some day does not allow it, nothing is given up and nothing is
+	// discounted. Both the price calculation and the cards use it, so that the
+	// card can never show a price different from the one charged.
 	get hayDescuentoNoCancelable(): boolean {
 		return this.tipoTarifa === 'no_cancelable' && this.todosLosDiasCancelables && this.precioHabitacion > 0;
 	}
@@ -177,7 +177,7 @@ export class DisponibilidadComponent implements OnInit {
 			this.enviarReserva();
 		});
 
-		// Vuelta desde Stripe Checkout (?pago=ok | ?pago=cancelado)
+		// Return from Stripe Checkout (?pago=ok | ?pago=cancelado)
 		this.route.queryParams.subscribe(params => {
 			const pago = params['pago'];
 			if (!pago || !isPlatformBrowser(this.platformId)) return;
@@ -193,7 +193,7 @@ export class DisponibilidadComponent implements OnInit {
 					{ duration: 5000, panelClass: ['snackbar-error'] }
 				);
 			}
-			// Limpiar el parámetro de la URL
+			// Remove the parameter from the URL
 			this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
 		});
 	}
@@ -206,7 +206,7 @@ export class DisponibilidadComponent implements OnInit {
 		try {
 			this.layout.captchaRef?.reset();
 		} catch (e) {
-			console.warn('No se pudo reiniciar reCAPTCHA:', e);
+			console.warn('Could not reset reCAPTCHA:', e);
 		}
 	}
 
@@ -291,10 +291,10 @@ export class DisponibilidadComponent implements OnInit {
 
 		this.reservasService.enviarReserva(payload).subscribe({
 			next: (res) => {
-				// El backend devuelve la URL de Stripe Checkout: se redirige al pago
+				// The backend returns the Stripe Checkout URL: redirect to the payment
 				if (res?.url && isPlatformBrowser(this.platformId)) {
-					// sessionStorage sobrevive al viaje a Stripe y vuelve con la misma pestaña,
-					// así que el enlace a la reserva no necesita pasar por la URL
+					// sessionStorage survives the trip to Stripe and comes back with the same tab,
+					// so the link to the booking does not need to go through the URL
 					if (res.token) sessionStorage.setItem('reservaToken', res.token);
 					window.location.href = res.url;
 					return;
@@ -323,8 +323,8 @@ export class DisponibilidadComponent implements OnInit {
 		return dia?.estado === 'disponible';
 	}
 
-	// Último día en que se admitiría la cancelación, incluido. Mismo cálculo que aplica el
-	// servidor en fechaLimiteCancelacion(): entrada menos los días de margen.
+	// Last day (inclusive) on which cancellation would be accepted. Same calculation the
+	// server applies in fechaLimiteCancelacion(): check-in minus the notice days.
 	get fechaLimiteCancelacion(): Date | null {
 		if (this.tipoTarifa !== 'cancelable') return null;
 		return this.fechaLimiteCancelacionDe(this.fechaInicio);
@@ -337,7 +337,7 @@ export class DisponibilidadComponent implements OnInit {
 		return limite;
 	}
 
-	// Lo que se retendría si el huésped cancelara esta reserva
+	// What would be withheld if the guest cancelled this booking
 	get comisionCancelacion(): number {
 		if (this.tipoTarifa !== 'cancelable' || !this.comisionPct) return 0;
 		return Math.round(this.precioTotal * this.comisionPct) / 100;
@@ -348,7 +348,7 @@ export class DisponibilidadComponent implements OnInit {
 		return Math.round((this.fechaFin.getTime() - this.fechaInicio.getTime()) / 86400000);
 	}
 
-	// Un día es check-in válido si las min_noches noches siguientes están disponibles
+	// A day is a valid check-in if the following min_noches nights are available
 	private esCheckInValido(date: Date): boolean {
 		const cursor = new Date(date);
 		for (let i = 0; i < this.minNoches; i++) {
@@ -358,8 +358,8 @@ export class DisponibilidadComponent implements OnInit {
 		return true;
 	}
 
-	// Un día vale como check-out si la noche anterior está libre: el día de salida no se
-	// duerme, así que no necesita estar disponible él mismo.
+	// A day is a valid check-out if the night before is free: nobody sleeps on the
+	// check-out day, so it does not need to be available itself.
 	private esCheckOutPosible(date: Date): boolean {
 		const anterior = new Date(date);
 		anterior.setDate(anterior.getDate() - 1);
@@ -369,8 +369,8 @@ export class DisponibilidadComponent implements OnInit {
 	dateFilter = (date: Date | null): boolean => {
 		if (!date) return false;
 
-		// Seleccionando check-out: exigir estancia mínima y todas las noches intermedias disponibles.
-		// Las fechas anteriores al inicio reinician el rango, así que se validan como check-in.
+		// Selecting check-out: require the minimum stay and every night in between to be available.
+		// Dates before the start reset the range, so they are validated as check-in.
 		if (this.fechaInicio && !this.fechaFin) {
 			if (date <= this.fechaInicio) return this.esCheckInValido(date);
 
@@ -385,9 +385,9 @@ export class DisponibilidadComponent implements OnInit {
 			return true;
 		}
 
-		// Todavía no hay fechas: el calendario usa este mismo filtro para todas las celdas, así que
-		// un día debe quedar activo si puede ser check-in O check-out. Si solo se comprobara el
-		// check-in, los últimos días de un hueco quedaban grises y no se podía salir en ellos.
+		// No dates yet: the calendar uses this same filter for every cell, so
+		// a day must stay active if it can be a check-in OR a check-out. If only
+		// check-in were checked, the last days of a gap were greyed out and could not be used for check-out.
 		return this.esCheckInValido(date) || this.esCheckOutPosible(date);
 	};
 }

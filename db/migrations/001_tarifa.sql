@@ -1,5 +1,5 @@
--- Migración: tarifa cancelable/no cancelable + tabla configuracion
--- Ejecutar en producción: mysql -u mhuser -p mhtorremolinos < migration_tarifa.sql
+-- Migration: refundable/non-refundable rate + configuracion table
+-- Apply with: mysql -u <user> -p mhtorremolinos < db/migrations/001_tarifa.sql
 
 ALTER TABLE `reservas`
   ADD COLUMN `tipo_tarifa` ENUM('cancelable','no_cancelable') NOT NULL DEFAULT 'cancelable' AFTER `precio_total`,

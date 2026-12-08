@@ -35,7 +35,7 @@ export class ImagesListComponent {
         });
       }
       else {
-        console.error('Error al eliminar imagen:', id);
+        console.error('Error deleting image:', id);
       }
     });
   }

@@ -42,10 +42,10 @@ export class LayoutComponent implements OnInit {
 		@Inject(PLATFORM_ID) private platformId: any
 	) {
 		if (isPlatformBrowser(this.platformId)) {
-			// 🔁 Suscribirse al estado global del loader
+			// Subscribe to the global loader state
 			this.loader.cargando$.subscribe(valor => this.cargando = valor);
 
-			// Navegación: mostrar loader brevemente
+			// Navigation: show the loader briefly
 			this.router.events.subscribe(event => {
 				if (event instanceof NavigationStart) {
 					this.loader.mostrar();
@@ -64,34 +64,34 @@ export class LayoutComponent implements OnInit {
 				}
 			});
 		} else {
-			// En el servidor no hay navegacion ni loader que esperar. Dejandolo en true, la
-			// plantilla pintaba el spinner y NUNCA el <router-outlet>, asi que el HTML del SSR
-			// salia sin una sola linea del contenido de la pagina: Google solo veia navbar,
-			// spinner y footer en todas las rutas. En false, el servidor renderiza la pagina.
+			// On the server there is no navigation or loader to wait for. Left as true, the
+			// template rendered the spinner and NEVER the <router-outlet>, so the SSR HTML
+			// came out without a single line of page content: Google only saw the navbar,
+			// spinner and footer on every route. As false, the server renders the page.
 			this.cargando = false;
 		}
 	}
 
 	ngOnInit(): void {
 		if (isPlatformBrowser(this.platformId)) {
-			// Prioridad: idioma elegido manualmente > idioma del navegador > inglés
-			// El SSR ya ha pintado la pagina en espanol y sus traducciones viajan en el HTML,
-			// asi que aqui no hay nada que esconder: si el idioma elegido es otro, el visitante
-			// ve un instante de espanol mientras se descarga su .json y luego cambia.
+			// Priority: manually chosen language > browser language > English
+			// The SSR has already rendered the page in Spanish and its translations travel in the HTML,
+			// so there is nothing to hide here: if the chosen language is another one, the visitor
+			// sees Spanish for an instant while their .json downloads, and then it switches.
 			const lang = localStorage.getItem('lang') || this.detectarIdiomaNavegador();
 			this.translate.use(lang);
 			this.selectedLang = lang;
 		}
 	}
 
-	// Devuelve el idioma soportado que mejor encaja con las preferencias del navegador
+	// Returns the supported language that best matches the browser preferences
 	private detectarIdiomaNavegador(): string {
 		const soportados = ['es', 'en', 'de', 'no'];
 		const candidatos = navigator.languages?.length ? navigator.languages : [navigator.language];
 		for (const candidato of candidatos) {
 			if (!candidato) continue;
 			let base = candidato.toLowerCase().split('-')[0];
-			if (base === 'nb' || base === 'nn') base = 'no'; // variantes escritas del noruego
+			if (base === 'nb' || base === 'nn') base = 'no'; // written variants of Norwegian
 			if (soportados.includes(base)) return base;
 		}
 		return 'en';
@@ -127,7 +127,7 @@ export class LayoutComponent implements OnInit {
 		try {
 			this.captchaRef?.reset();
 		} catch (e) {
-			console.warn('No se pudo reiniciar reCAPTCHA:', e);
+			console.warn('Could not reset reCAPTCHA:', e);
 		}
 	}
 
@@ -136,8 +136,8 @@ export class LayoutComponent implements OnInit {
 		return lang ? lang.bandera : '';
 	}
 
-	// El acceso al panel solo se muestra si ya hay sesión de administrador.
-	// Los visitantes no ven ningún botón de login; los admins entran por /admin.
+	// Access to the panel is only shown if there is already an administrator session.
+	// Visitors see no login button; admins go in through /admin.
 	get esAdmin(): boolean {
 		return this.authService.isLoggedIn() && this.authService.getRol() === 'administrador';
 	}

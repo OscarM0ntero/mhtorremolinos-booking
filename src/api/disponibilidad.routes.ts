@@ -1,4 +1,4 @@
-// Backend de disponibilidad y calendario
+// Availability and calendar backend
 import express from 'express';
 import { pool } from '../db.js';
 import { sincronizarIcalThrottled } from '../icalSync.js';

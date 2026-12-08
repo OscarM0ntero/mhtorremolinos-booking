@@ -1,4 +1,4 @@
-// Backend de contenido/textos
+// Content/texts backend
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { verificarAdmin } from './middleware/verificarAdmin.js';

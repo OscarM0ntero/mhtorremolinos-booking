@@ -1,4 +1,4 @@
-<!-- Componente de la pagina de inicio, el primero que carga en el layout al entrar a la web -->
+<!-- Home page, the first one loaded in the layout when entering the site -->
 <video muted onloadedmetadata="this.muted = true" playsinline autoplay loop preload="auto" class="vid">
   <source src="assets/VIDEO_01_silent.mp4" type="video/mp4" />
 </video>
@@ -6,9 +6,9 @@
 <div class="vid-opacity">
   <div class="hero-cta">
     <button class="book-button" [routerLink]="['reservar']">{{ 'HOME.BOOK' | translate }}</button>
-    <!-- El precio llega crudo de la BD y se pintaba como "90.00" (punto decimal ingles y
-    dos decimales que casi nunca hacen falta). El pipe number lo formatea con el
-    LOCALE_ID 'es' de la app: 90 -> "90", 90.5 -> "90,5". -->
+    <!-- The price comes raw from the DB and was shown as "90.00" (English decimal point and
+    two decimals that are almost never needed). The number pipe formats it with the
+    app's 'es' LOCALE_ID: 90 -> "90", 90.5 -> "90,5". -->
     @if (precioMinimo) {
       <span class="precio-desde">{{ 'HOME.FROM_PRICE' | translate:{ precio: (precioMinimo | number:'1.0-2') } }}</span>
     }
@@ -74,9 +74,9 @@
 @if (resenas.length > 0) {
   <section class="resenas-section">
     <p-carousel [value]="resenas" [numVisible]="3" [numScroll]="1" [circular]="true" [autoplayInterval]="5000" [responsiveOptions]="resenaResponsiveOptions">
-      <!-- #item, no pTemplate="item": el Carousel de PrimeNG 22 busca la plantilla con
-           contentChild("item"), asi que con pTemplate los items salian vacios. La
-           directiva [pTemplate] aun existe, de modo que esto compilaba sin avisar. -->
+      <!-- #item, not pTemplate="item": the PrimeNG 22 Carousel looks the template up with
+           contentChild("item"), so with pTemplate the items came out empty. The
+           [pTemplate] directive still exists, so this compiled without warning. -->
       <ng-template #item let-r>
         <a class="resena-card" [href]="bookingReviewsUrl" target="_blank" rel="noopener" tabindex="-1">
           <div class="resena-header">

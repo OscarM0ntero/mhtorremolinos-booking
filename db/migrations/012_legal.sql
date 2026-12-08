@@ -1,11 +1,11 @@
--- Contenido de la seccion /legal (6 apartados x 4 idiomas).
+-- Content of the /legal section (6 sections x 4 languages).
 --
--- Vive en la tabla 'contenido', no en el codigo, porque es editable desde el panel.
--- mhtorremolinos.sql es anterior a la reescritura legal y aun contiene el texto viejo
--- (mencionaba la senal del 30% ya eliminada), asi que este archivo es la version buena:
--- aplicarlo DESPUES del dump al montar una base nueva.
+-- It lives in the 'contenido' table, not in the code, because it is editable from the admin panel.
+-- The original database dump predates the legal rewrite and still contains the old text
+-- (it mentioned the 30% deposit, since removed), so this file is the right version:
+-- apply it AFTER the dump when building a new database.
 --
--- Re-ejecutable: sobrescribe los textos sin duplicar filas.
+-- Re-runnable: overwrites the texts without duplicating rows.
 
 INSERT INTO contenido (id_contenido, titulo_es, titulo_en, titulo_de, titulo_no, texto_es, texto_en, texto_de, texto_no, pagina)
 VALUES (20, '1. AVISO LEGAL', '1. LEGAL NOTICE', '1. RECHTLICHER HINWEIS', '1. JURIDISK MERKNAD',

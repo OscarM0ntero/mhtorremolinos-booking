@@ -45,7 +45,7 @@ export class ApartmentComponent extends ContenidoBaseComponent {
 	override async ngOnInit(): Promise<void> {
 		await super.ngOnInit();
 
-		// Espera a que images se carguen
+		// Wait for the images to load
 		this.imagenes.loadImages(this.nombrePagina).subscribe((imgs) => {
 			this.images = imgs;
 			this.images1 = this.images.slice(0, 3);

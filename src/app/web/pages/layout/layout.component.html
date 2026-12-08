@@ -1,4 +1,4 @@
-<!-- Componente del layout principal, el cual contiene todas las secciones de los subcomponentes, navbar y footer -->
+<!-- Main layout: contains every section of the subcomponents, the navbar and the footer -->
 <div class="layout">
   <section class="navbar-container">
     <div class="toolbar tablet-hide">
@@ -135,8 +135,8 @@
   </section>
 </div>
 
-<!-- Aviso de cookies: visible hasta que el visitante acepta o rechaza -->
-<!-- ngSkipHydration: su contenido depende de localStorage, que el servidor no ve -->
+<!-- Cookie notice: visible until the visitor accepts or rejects -->
+<!-- ngSkipHydration: its content depends on localStorage, which the server cannot see -->
 <app-cookie-banner ngSkipHydration></app-cookie-banner>
 
 <re-captcha #captchaRef [siteKey]="siteKey" [size]="'invisible'" (resolved)="onCaptchaResuelto($event)">

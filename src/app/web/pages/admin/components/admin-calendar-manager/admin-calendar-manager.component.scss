@@ -89,7 +89,7 @@
 .airbnb .cal-day-number {
 	font-weight: bold;
 	color: var(--color-background);
-	/* Color del número */
+	/* Day number colour */
 }
 
 .cal-month-view .cal-day-cell.cal-weekend .cal-day-number {
@@ -134,7 +134,7 @@
 	background-color: var(--color-airbnb) !important;
 }
 
-/* Para que los días seleccionados se vean */
+/* So that selected days are visible */
 .cal-day-selected {
 	border: 3px solid black;
 }
@@ -175,7 +175,7 @@
 	}
 }
 
-// Indicador de día no cancelable: icono en esquina superior derecha
+// Non-refundable day marker: icon in the top-right corner
 .cal-month-view .day-symbol-icon {
 	position: absolute;
 	top: 2px;

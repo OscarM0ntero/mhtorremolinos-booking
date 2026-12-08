@@ -1,6 +1,6 @@
-// Diálogo de edición de una reserva desde el panel de administración.
-// Solo expone lo que es seguro cambiar: el precio y el estado del pago no se tocan aquí,
-// porque deben reflejar siempre lo ocurrido en Stripe.
+// Dialog to edit a booking from the admin panel.
+// It only exposes what is safe to change: price and payment status are not touched here,
+// because they must always reflect what happened in Stripe.
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Reserva } from '../../../../../../services/reservas.service';

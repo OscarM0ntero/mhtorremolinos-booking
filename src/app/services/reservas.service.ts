@@ -14,33 +14,33 @@ export interface Reserva {
 	precio_total: number;
 	tipo_tarifa: 'cancelable' | 'no_cancelable';
 	descuento_aplicado: number;
-	// Snapshot de configuración en el momento de la reserva
+	// Configuration snapshot at booking time
 	dias_cancelacion: number;
 	precio_mascota_noche: number;
 	fecha_creacion: string;
 	estado_reserva: string;
 	actualizado: string;
-	// Pago con Stripe
+	// Stripe payment
 	estado_pago?: 'pendiente' | 'pagado' | 'reembolsado';
 	importe_pagado?: number;
-	// Gastos de cancelación: el porcentaje queda congelado al reservar, y comision_stripe
-	// guarda lo que Stripe cobró de verdad (solo informativo, no entra en el cálculo)
+	// Cancellation fees: the percentage is frozen when booking, and comision_stripe
+	// stores what Stripe actually charged (informational only, not used in the calculation)
 	comision_cancelacion_pct?: number;
 	comision_stripe?: number;
 	stripe_checkout_session_id?: string;
 	stripe_payment_intent_id?: string;
 	token_acceso?: string;
-	// Momento en que se aceptaron las condiciones. NULL en reservas anteriores a la casilla.
+	// When the terms were accepted. NULL for bookings made before the checkbox existed.
 	condiciones_aceptadas?: string;
-	// Nota privada del administrador (nunca se muestra al huésped)
+	// Private administrator note (never shown to the guest)
 	nota_admin?: string;
-	// Datos del usuario activo (via JOIN, si la cuenta existe)
+	// Data of the active user (via JOIN, if the account exists)
 	nombre?: string;
 	apellidos?: string;
 	email?: string;
 	prefijo?: string;
 	telefono?: string;
-	// Snapshot guardado en el momento de la reserva (persiste aunque se elimine la cuenta)
+	// Snapshot stored at booking time (kept even if the account is deleted)
 	cliente_nombre?: string;
 	cliente_apellidos?: string;
 	cliente_email?: string;

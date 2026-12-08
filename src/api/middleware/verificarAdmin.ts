@@ -1,5 +1,5 @@
-// Exige token válido Y rol de administrador.
-// Usar en cualquier endpoint que modifique el sitio o exponga datos de clientes.
+// Requires a valid token AND the administrator role.
+// Use it on any endpoint that changes the site or exposes customer data.
 import { Request, Response, NextFunction } from 'express';
 import { verificarToken } from './verificarToken.js';
 

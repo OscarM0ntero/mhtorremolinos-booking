@@ -1,4 +1,4 @@
-// Componente base de todos los componentes que permitan cargar imágenes o texto desde la base de datos
+// Base class for every component that loads images or text from the database
 import { OnInit, OnDestroy, Directive, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Subscription } from 'rxjs';
@@ -45,9 +45,9 @@ export abstract class ContenidoBaseComponent implements OnInit, OnDestroy {
       })
     );
 
-    // En el servidor no hay localStorage: se queda con 'es', que es el idioma que
-    // pinta el SSR. Sin esta guarda el ngOnInit lanzaba "localStorage is not defined"
-    // durante el render y la pagina se quedaba a medias.
+    // There is no localStorage on the server: it keeps 'es', the language the SSR
+    // renders. Without this guard ngOnInit threw "localStorage is not defined"
+    // during the render and the page was left half-rendered.
     if (isPlatformBrowser(this.plataforma)) {
       const lang = localStorage.getItem('lang');
       if (lang) this.lang = lang;
@@ -79,6 +79,6 @@ export abstract class ContenidoBaseComponent implements OnInit, OnDestroy {
     };
   }
 
-  // Para que cada hijo implemente cómo usar los datos cargados
+  // Each child implements how to use the loaded data
   protected abstract actualizarContenido(): void;
 }

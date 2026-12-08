@@ -1,6 +1,6 @@
-// Confirmación antes de cambiar el estado de una reserva.
-// El mensaje explica la consecuencia real (reembolso, días liberados...), porque desde
-// aquí se mueve dinero de verdad y antes solo se decía el nombre del estado.
+// Confirmation before changing a booking's state.
+// The message explains the real consequence (refund, released days...), because
+// real money moves from here and before only the state name was shown.
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
