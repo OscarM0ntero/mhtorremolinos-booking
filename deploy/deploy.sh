@@ -64,7 +64,8 @@ healthy() {
 	return 1
 }
 
-log "release $ID (previous: ${PREV:+$(basename "$PREV")}${PREV:-none})"
+PREV_NAME=${PREV:+$(basename "$PREV")}
+log "release $ID (previous: ${PREV_NAME:-none})"
 
 # 1. Copy the release
 mkdir -p "$RELEASES"
