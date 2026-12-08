@@ -1,7 +1,5 @@
-import fetch from 'node-fetch';
-import ical from 'node-ical';
+import ical, { type VEvent } from 'node-ical';
 import { pool } from './db.js';
-import { environment } from './environments/environment.js';
 import { enviarCorreo } from './api/utils/mailer.js';
 import { plantillaEmail } from './api/utils/emailTemplate.js';
 
@@ -21,10 +19,13 @@ export function sincronizarIcalThrottled(): void {
     sincronizarIcal().catch(err => console.error('[iCal] Error en sync bajo demanda:', err));
 }
 
-const icalUrls = [
-    { url: environment.icalBooking, source: 'booking', summaryFilter: 'CLOSED - Not available' },
-    { url: environment.icalAirbnb, source: 'airbnb', summaryFilter: 'Reserved' },
-];
+// The export URLs carry a private token, so they live in the server environment (.env) and never
+// in src/environments, which is bundled into the public browser JavaScript.
+// Read on every sync (not at import time) so dotenv has already loaded them.
+const fuentesIcal = () => [
+    { url: process.env['ICAL_BOOKING_URL'], source: 'booking', summaryFilter: 'CLOSED - Not available' },
+    { url: process.env['ICAL_AIRBNB_URL'], source: 'airbnb', summaryFilter: 'Reserved' },
+].filter((fuente): fuente is { url: string; source: string; summaryFilter: string } => !!fuente.url);
 
 // Pasamos la fecha de UTC a nuestra fecha local
 function toLocalDateString(date: any) {
@@ -42,14 +43,12 @@ async function sincronizarIcal() {
         try {
             await connection.beginTransaction();
 
-            // Poner todo booking/airbnb a disponible antes de actualizar
-            await connection.query(`
-        UPDATE disponibilidad
-        SET estado = 'disponible', fuente = 'local'
-        WHERE fuente IN ('booking', 'airbnb')
-      `);
+            const fuentes = fuentesIcal();
+            if (fuentes.length < 2) {
+                console.warn('[iCal] ICAL_BOOKING_URL and/or ICAL_AIRBNB_URL are not set: that channel is not synced.');
+            }
 
-            for (const { url, source, summaryFilter } of icalUrls) {
+            for (const { url, source, summaryFilter } of fuentes) {
                 console.log(`[iCal] Procesando ${source}...`);
 
                 const res = await fetch(url, {
@@ -68,12 +67,21 @@ async function sincronizarIcal() {
                 const icsText = await res.text();
                 const data = ical.parseICS(icsText);
 
-                const fechasOcupadas = [];
-                for (const k in data) {
-                    const ev = data[k];
-                    if (ev.type === 'VEVENT' && ev.summary === summaryFilter) {
-                        let start = new Date(ev.start);
-                        let end = new Date(ev.end);
+                // Release this channel's previous blocks only once its new calendar has been downloaded
+                // and parsed. If the download fails, the old blocks stay in place instead of the dates
+                // reopening for sale until the next sync.
+                await connection.query(
+                    `UPDATE disponibilidad SET estado = 'disponible', fuente = 'local' WHERE fuente = ?`,
+                    [source]
+                );
+
+                const fechasOcupadas: string[] = [];
+                for (const componente of Object.values(data)) {
+                    if (componente?.type !== 'VEVENT') continue;
+                    const ev = componente as VEvent;
+                    if (ev.summary === summaryFilter && ev.start && ev.end) {
+                        const start = new Date(ev.start);
+                        const end = new Date(ev.end);
 
                         for (let d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
                             const fechaStr = toLocalDateString(d);

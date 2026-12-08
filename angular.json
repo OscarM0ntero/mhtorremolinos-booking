@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "web-apartamento": {
+    "mhtorremolinos-booking": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -24,7 +24,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/web-apartamento",
+            "outputPath": "dist/mhtorremolinos-booking",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -115,10 +115,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "web-apartamento:build:production"
+              "buildTarget": "mhtorremolinos-booking:build:production"
             },
             "development": {
-              "buildTarget": "web-apartamento:build:development"
+              "buildTarget": "mhtorremolinos-booking:build:development"
             }
           },
           "options": {

@@ -52,7 +52,7 @@ const browserDistFolder = resolve(serverDistFolder, '../browser');
 // Antes el render del servidor pedía los .json a https://www.mhtorremolinos.com/assets/i18n/,
 // o sea que el servidor salía a la red pública contra sí mismo en cada página: lento, y si el
 // dominio no respondía el HTML salía sin traducir. Los ficheros están aquí al lado, en
-// dist/web-apartamento/browser/assets/i18n/, así que se leen de disco y se cachean en memoria.
+// dist/mhtorremolinos-booking/browser/assets/i18n/, así que se leen de disco y se cachean en memoria.
 const carpetaTraducciones = path.join(browserDistFolder, 'assets/i18n');
 const traduccionesEnMemoria = new Map<string, Record<string, unknown> | null>();
 

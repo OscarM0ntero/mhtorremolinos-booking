@@ -2,7 +2,7 @@
  * Puente entre el Express de src/server.ts y el TranslateLoader de la aplicación.
  *
  * Durante el SSR las traducciones se leen del disco (en producción están junto al bundle, en
- * dist/web-apartamento/browser/assets/i18n/) en vez de pedirlas por red. El que sabe dónde está
+ * dist/mhtorremolinos-booking/browser/assets/i18n/) en vez de pedirlas por red. El que sabe dónde está
  * esa carpeta es el servidor, y el que necesita el contenido es translate-loader.ts, que también
  * se compila para el navegador y por tanto no puede importar nada de Node. Así que el servidor
  * deja aquí una función lectora al arrancar y el loader la recoge.

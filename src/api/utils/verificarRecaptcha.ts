@@ -1,4 +1,3 @@
-import axios from 'axios';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -11,17 +10,18 @@ export async function verificarRecaptcha(token: string): Promise<boolean> {
     }
 
     try {
-        const respuesta = await axios.post(
-            'https://www.google.com/recaptcha/api/siteverify',
-            new URLSearchParams({
+        const respuesta = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+            method: 'POST',
+            body: new URLSearchParams({
                 secret: RECAPTCHA_SECRET,
                 response: token
-            }),
-            { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
-        );
+            })
+        });
+        if (!respuesta.ok) return false;
 
-        return respuesta.data.success;
-    } catch (err) {
+        const datos = await respuesta.json() as { success?: boolean };
+        return datos.success === true;
+    } catch {
         return false;
     }
 }
