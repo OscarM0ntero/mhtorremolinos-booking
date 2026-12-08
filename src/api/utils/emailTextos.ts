@@ -10,7 +10,7 @@
 export type Idioma = 'es' | 'en' | 'de' | 'no';
 
 interface TextosEmail {
-    // Comunes
+    // Shared
     hola: (nombre: string) => string;
     checkIn: string;
     checkOut: string;

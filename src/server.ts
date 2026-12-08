@@ -99,7 +99,7 @@ app.use('/api/stripe', stripeRouter);
 // Middleware to parse JSON bodies
 app.use(express.json());
 
-// Rutas backend
+// Backend routes
 app.use('/api/contenido', contenidoRouter);
 app.use('/api/disponibilidad', disponibilidadRoutes);
 app.use('/api/login', loginRouter);

@@ -38,7 +38,7 @@
     "mysql2": "^3.14.1",
     "ng-recaptcha-2": "^22.0.1",
     "node-ical": "^0.27.7",
-    "nodemailer": "^7.0.3",
+    "nodemailer": "^10.6.4",
     "primeicons": "^7.0.0",
     "primeng": "^22.1.2",
     "rxjs": "~7.8.0",
@@ -54,7 +54,6 @@
     "@types/jsonwebtoken": "^9.0.9",
     "@types/multer": "^1.4.12",
     "@types/node": "^24.19.2",
-    "@types/nodemailer": "^6.4.17",
     "typescript": "~6.0.3",
     "vitest": "^5.0.0"
   },

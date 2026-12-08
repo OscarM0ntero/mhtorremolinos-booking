@@ -49,7 +49,7 @@ async function sincronizarIcal() {
             }
 
             for (const { url, source, summaryFilter } of fuentes) {
-                console.log(`[iCal] Procesando ${source}...`);
+                console.log(`[iCal] Processing ${source}...`);
 
                 const res = await fetch(url, {
                     headers: {
@@ -90,7 +90,7 @@ async function sincronizarIcal() {
                     }
                 }
 
-                console.log(`[iCal] ${source}: ${fechasOcupadas.length} fechas ocupadas.`);
+                console.log(`[iCal] ${source}: ${fechasOcupadas.length} blocked dates.`);
 
                 if (fechasOcupadas.length > 0) {
                     // Dates that did not exist yet are created with the base price: if they were left NULL
@@ -142,7 +142,7 @@ async function sincronizarIcal() {
             connection.release();
         }
     } catch (error) {
-        console.error('[iCal] Error general:', error);
+        console.error('[iCal] General error:', error);
     }
 }
 
