@@ -24,8 +24,16 @@ import configuracionRouter from './api/configuracion.routes.js';
 import resenasRouter from './api/resenas.routes.js';
 import stripeRouter, { reconciliarReservasPendientes } from './api/stripe.routes.js';
 import { registrarLectorTraducciones } from './app/traducciones-ssr.js';
+import { pool } from './db.js';
 
 const app = express();
+
+// The only proxy in front of this process (cloudflared) connects from localhost. Trusting
+// loopback makes req.ip the visitor's address taken from X-Forwarded-For, so the per-IP rate
+// limits in reservas.routes.ts apply per visitor instead of to everyone at once as 127.0.0.1.
+// A client cannot spoof it: Express walks X-Forwarded-For from the right and stops at the
+// first untrusted hop, which is the address the proxy saw.
+app.set('trust proxy', 'loopback');
 
 // Since Angular 20, @angular/ssr validates the Host header against an allowlist to
 // close an SSRF hole. That list starts EMPTY: without configuring it, *no* request
@@ -110,6 +118,30 @@ app.use('/api/contact', contactRouter);
 app.use('/api/ical', icalRouter);
 app.use('/api/configuracion', configuracionRouter);
 app.use('/api/resenas', resenasRouter);
+
+// Health check for the deploy script and the uptime monitor. It renders nothing and calls
+// nothing external: it only proves that this process answers and reaches the database.
+// `release` is the name of the release folder (deploy/deploy.sh names them
+// <timestamp>-<commit>), so a deploy can confirm that the new build is the one answering.
+// Node resolves the `current` symlink when it loads the server, so this is the real folder.
+const release = path.basename(rootFolder);
+app.get('/api/health', async (_req, res) => {
+	res.set('Cache-Control', 'no-store');
+	let temporizador: NodeJS.Timeout | undefined;
+	try {
+		await Promise.race([
+			pool.query('SELECT 1'),
+			new Promise((_, rechazar) => {
+				temporizador = setTimeout(() => rechazar(new Error('timeout')), 3000);
+			}),
+		]);
+		res.json({ status: 'ok', release });
+	} catch {
+		res.status(503).json({ status: 'error', release });
+	} finally {
+		clearTimeout(temporizador);
+	}
+});
 
 
 

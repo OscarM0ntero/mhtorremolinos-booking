@@ -1,0 +1,69 @@
+# Build on GitHub's runners, deploy on the server.
+#
+# Every push to main is built and, if the build passes, deployed by a self-hosted runner that
+# lives in the server's container (label `mhtorremolinos`). The runner only ever executes the
+# deploy job below, never code from pull requests: this workflow does not run on pull_request.
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits instead of cancelling a deploy halfway.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Assemble the bundle
+        run: |
+          mkdir -p bundle/db
+          cp -a dist/mhtorremolinos-booking bundle/dist
+          cp -a db/migrations bundle/db/
+          cp -a deploy bundle/
+          test -f bundle/dist/server/server.mjs
+          du -sh bundle
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bundle
+          path: bundle/
+          retention-days: 14
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, mhtorremolinos]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: bundle
+          path: ${{ runner.temp }}/bundle
+
+      - name: Deploy
+        run: bash "$RUNNER_TEMP/bundle/deploy/deploy.sh" "$GITHUB_SHA" "$RUNNER_TEMP/bundle"
+
+      - name: Clean up
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/bundle"

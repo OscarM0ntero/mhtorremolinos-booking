@@ -76,6 +76,8 @@ src/
   app/                 Angular application (public site + lazy-loaded admin module)
   assets/i18n/         Translations (es, en, de, no)
 db/migrations/         Ordered SQL migrations
+deploy/                Server-side deploy and migration scripts
+.github/workflows/     Build and deploy pipeline
 .env.example           Every environment variable the server reads
 ```
 
@@ -169,16 +171,38 @@ browsing. reCAPTCHA protects the booking, contact and login forms and is treated
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `014_lavado_cara.sql`). They are applied in order; new changes get the next
-number. Customer data and database dumps are never committed.
+prefix (`001_tarifa.sql` … `014_lavado_cara.sql`); new changes get the next number. Customer data and
+database dumps are never committed.
+
+[`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a
+`schema_migrations` table (with its SHA-256), so each migration runs exactly once per database and a file
+edited after being applied is reported. A database restored from a dump is first marked as up to date
+with `migrate.sh db/migrations baseline <NNN>`.
+
+Deploys apply migrations **before** the new code starts and never revert them, so a migration must work
+with the previous release too: add columns and tables in one deploy, and remove what is no longer used
+in a later one.
 
 ## Deployment
 
-The site is self-hosted. It is being moved to an unprivileged Debian LXC container on a Proxmox VE
-homelab, where Node.js and MariaDB run side by side and Cloudflare Tunnel publishes the site without
-opening any port on the router. Deployments are being automated with GitHub Actions: the build runs in
-the cloud, and a self-hosted runner in the container deploys each release with a health check and
-automatic rollback.
+The site is self-hosted in an unprivileged Debian LXC container on a Proxmox VE homelab, where Node.js
+and MariaDB run side by side. The container's firewall blocks the local network, and Cloudflare Tunnel
+publishes the site without opening any port on the router.
+
+Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+
+1. **Build** on a GitHub-hosted runner: `npm ci`, `npm run build`, and a bundle with the build, the
+   migrations and the deploy scripts.
+2. **Deploy** on a self-hosted runner inside the container, as an unprivileged user that may only restart
+   the site's service. [`deploy/deploy.sh`](deploy/deploy.sh):
+   - copies the build into `releases/<timestamp>-<commit>/`;
+   - if migrations are pending, dumps the database and applies them;
+   - switches the `current` symlink and restarts the systemd service;
+   - waits for `/api/health` to report the **new** release with a working database connection, and for
+     the home page to render;
+   - otherwise switches back to the previous release and fails the workflow.
+
+The server keeps the last five releases. `.env` and `uploads/` live outside them and survive every deploy.
 
 ## About
 
