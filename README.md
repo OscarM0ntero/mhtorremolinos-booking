@@ -171,7 +171,7 @@ browsing. reCAPTCHA protects the booking, contact and login forms and is treated
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `014_lavado_cara.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `015_eventos.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a
