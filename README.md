@@ -98,7 +98,8 @@ to a server running on port 4000 (`proxy.conf.json`).
 ## Booking flow
 
 1. The guest picks dates in the calendar. Unavailable days, and gaps shorter than the configured
-   minimum stay, cannot be selected.
+   minimum stay, cannot be selected. The first bookable check-in is **tomorrow** (Spanish time); the
+   server enforces it on every booking with `primerDiaReservable()` (`src/api/utils/fechas.ts`).
 2. They choose a rate (refundable or non-refundable) and fill in their details.
 3. The server **recalculates the price and re-checks availability**, creates the booking as `Pendiente`
    and redirects to Stripe Checkout. Only card payments are offered, so the charge is authorised
@@ -136,6 +137,7 @@ They run inside the Node server, independently of incoming requests:
 | `sincronizarIcal` | 15 min | Imports the Booking.com and Airbnb calendars. A channel's old blocks are only released once its new calendar has been downloaded and parsed |
 | `reconciliarReservasPendientes` | 15 min | Asks Stripe about bookings still pending: confirms the ones actually paid (recovering lost webhooks) and cancels the ones whose checkout expired |
 | `asegurarCalendario` | 6 h | Makes sure every day exists up to 12 months ahead, filling any gap left while the server was stopped |
+| `mantenerCalendario` | 1 h | Marks confirmed bookings as `Finalizada` once their check-out day arrives, and closes days that can no longer be booked (it replaces the database events of `015_eventos.sql`) |
 
 ## iCal feeds
 

@@ -10,6 +10,7 @@ import { getStripe, BASE_URL } from './stripe.routes.js';
 import { verificarAdmin } from './middleware/verificarAdmin.js';
 import { plantillaEmail, filaEmail, importeEmail, porcentajeEmail } from './utils/emailTemplate.js';
 import { textosEmail } from './utils/emailTextos.js';
+import { inicioReservable } from './utils/fechas.js';
 
 const ESTADOS_RESERVA = ['Pendiente', 'Confirmada', 'Rechazada', 'Cancelada', 'Finalizada'];
 
@@ -342,6 +343,12 @@ router.post('/', async (req, res) => {
         // 2. Availability and rate: checked on the server, the client is never trusted
         const inicioSQL = formatearFechaSQL(fechaInicio);
         const finSQL = formatearFechaSQL(fechaFin);
+
+        // Past days, and today, cannot be booked. This used to rely only on a database event
+        // closing them, so if it did not run, the stored state alone let them through.
+        if (!inicioReservable(inicioSQL)) {
+            return res.status(409).json({ error: 'Las fechas seleccionadas ya no están disponibles' });
+        }
         const [diasRows] = await pool.query(
             `SELECT fecha, precio, estado, cancelable FROM disponibilidad WHERE fecha >= ? AND fecha < ? ORDER BY fecha`,
             [inicioSQL, finSQL]

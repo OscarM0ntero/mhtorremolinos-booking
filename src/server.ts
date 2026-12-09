@@ -10,7 +10,7 @@ import {
 } from '@angular/ssr/node';
 
 import { sincronizarIcal } from './icalSync.js';
-import { asegurarCalendario } from './api/utils/calendario.js';
+import { asegurarCalendario, mantenerCalendario } from './api/utils/calendario.js';
 
 import contenidoRouter from './api/contenido.routes.js';
 import disponibilidadRoutes from './api/disponibilidad.routes.js';
@@ -201,6 +201,12 @@ if (isMainModule(import.meta.url)) {
 	const INTERVALO_CALENDARIO_MS = 6 * 60 * 60 * 1000; // 6 horas
 	asegurarCalendario();
 	setInterval(asegurarCalendario, INTERVALO_CALENDARIO_MS);
+
+	// Calendar upkeep: finishes bookings whose check-out has arrived and closes days that can
+	// no longer be booked. Hourly, so the stored states catch up soon after midnight.
+	const INTERVALO_MANTENIMIENTO_MS = 60 * 60 * 1000; // 1 hora
+	mantenerCalendario();
+	setInterval(mantenerCalendario, INTERVALO_MANTENIMIENTO_MS);
 }
 
 export const reqHandler = createNodeRequestHandler(app);
