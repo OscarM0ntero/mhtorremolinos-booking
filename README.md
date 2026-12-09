@@ -137,7 +137,7 @@ They run inside the Node server, independently of incoming requests:
 | `sincronizarIcal` | 15 min | Imports the Booking.com and Airbnb calendars. A channel's old blocks are only released once its new calendar has been downloaded and parsed |
 | `reconciliarReservasPendientes` | 15 min | Asks Stripe about bookings still pending: confirms the ones actually paid (recovering lost webhooks) and cancels the ones whose checkout expired |
 | `asegurarCalendario` | 6 h | Makes sure every day exists up to 12 months ahead, filling any gap left while the server was stopped |
-| `mantenerCalendario` | 1 h | Marks confirmed bookings as `Finalizada` once their check-out day arrives, and closes days that can no longer be booked (it replaces the database events of `015_eventos.sql`) |
+| `mantenerCalendario` | 1 h | Marks confirmed bookings as `Finalizada` once their check-out day arrives, and closes days that can no longer be booked (it replaced the database events, dropped in `016_drop_eventos.sql`) |
 
 ## iCal feeds
 
@@ -173,7 +173,7 @@ browsing. reCAPTCHA protects the booking, contact and login forms and is treated
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `015_eventos.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `016_drop_eventos.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a
