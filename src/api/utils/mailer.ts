@@ -3,16 +3,18 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const puerto = parseInt(process.env['EMAIL_PORT'] || '587', 10);
+
+// The SMTP server's certificate is verified (Node's default). On 587 STARTTLS is mandatory:
+// without requireTLS, a connection that never upgraded would send the password in clear text.
 export const transporter = nodemailer.createTransport({
     host: process.env['EMAIL_HOST'],
-    port: parseInt(process.env['EMAIL_PORT'] || '587', 10),
-    secure: parseInt(process.env['EMAIL_PORT'] || '587', 10) === 465,
+    port: puerto,
+    secure: puerto === 465,
+    requireTLS: puerto !== 465,
     auth: {
         user: process.env['EMAIL_USER'],
         pass: process.env['EMAIL_PASS']
-    },
-    tls: {
-        rejectUnauthorized: false
     }
 });
 
