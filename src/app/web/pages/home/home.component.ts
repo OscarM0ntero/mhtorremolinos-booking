@@ -28,13 +28,6 @@ export class HomeComponent extends ContenidoBaseComponent {
 	itemPuntuacion = '';
 	precioMinimo: number | null = null;
 
-	resenaResponsiveOptions = [
-		{ breakpoint: '1200px', numVisible: 3, numScroll: 1 },
-		{ breakpoint: '768px', numVisible: 1, numScroll: 1 },
-	];
-
-	bookingReviewsUrl = 'https://www.booking.com/hotel/es/m-amp-h-torremolinos.html?#tab-reviews';
-
 	resenas: Resena[] = [];
 
 	@ViewChild('videoHero') videoHero?: ElementRef<HTMLVideoElement>;
@@ -121,13 +114,6 @@ export class HomeComponent extends ContenidoBaseComponent {
 		this.metaService.updateTag({ property: 'og:image', content: 'https://www.mhtorremolinos.com/assets/favicon.png' });
 		this.metaService.updateTag({ property: 'og:url', content: 'https://www.mhtorremolinos.com' });
 		this.metaService.updateTag({ property: 'og:type', content: 'website' });
-	}
-
-	/* Some reviews come with "-" or "- -" as the negative text: it is Booking filler, not
-	   a comment, but *ngIf accepted it because the string exists. Only text
-	   with at least one letter or number is rendered. */
-	esTextoReal(texto: string | null | undefined): boolean {
-		return !!texto && /[\p{L}\p{N}]/u.test(texto);
 	}
 
 	protected actualizarContenido(): void {
