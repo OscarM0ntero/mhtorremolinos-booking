@@ -191,6 +191,9 @@ The site is self-hosted in an unprivileged Debian LXC container on a Proxmox VE 
 and MariaDB run side by side. The container's firewall blocks the local network, and Cloudflare Tunnel
 publishes the site without opening any port on the router.
 
+Pull requests are built by [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub-hosted runners
+only, which also fails if an existing migration was edited. They never reach the server.
+
 Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
 
 1. **Build** on a GitHub-hosted runner: `npm ci`, `npm run build`, and a bundle with the build, the
