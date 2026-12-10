@@ -83,6 +83,31 @@ registrarLectorTraducciones((idioma) => {
 	return traduccionesEnMemoria.get(idioma) ?? null;
 });
 
+// robots.txt and sitemap.xml. Until now both addresses fell through to the Angular app and
+// answered 200 with the home page as HTML, which crawlers read as an invalid robots.txt.
+const URL_PUBLICA = (process.env['BASE_URL'] || 'https://www.mhtorremolinos.com').replace(/\/+$/, '');
+const PAGINAS_PUBLICAS = ['/', '/apartamento', '/galeria', '/localizacion', '/reservar', '/contacto', '/legal'];
+
+app.get('/robots.txt', (_req, res) => {
+	res.type('text/plain').set('Cache-Control', 'public, max-age=86400').send([
+		'User-agent: *',
+		'Disallow: /admin',
+		'Disallow: /iniciar-sesion',
+		'Disallow: /reserva/',
+		'Disallow: /api/',
+		'',
+		`Sitemap: ${URL_PUBLICA}/sitemap.xml`,
+		'',
+	].join('\n'));
+});
+
+app.get('/sitemap.xml', (_req, res) => {
+	const urls = PAGINAS_PUBLICAS.map(ruta => `  <url><loc>${URL_PUBLICA}${ruta}</loc></url>`).join('\n');
+	res.type('application/xml').set('Cache-Control', 'public, max-age=86400').send(
+		`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+	);
+});
+
 // Resized WebP copies of the uploaded photos: /uploads/w/<width>/<file> (see image-variants.ts).
 // If ImageMagick fails the visitor is sent to the original, so a photo is never missing.
 app.get('/uploads/w/:ancho/:archivo', async (req, res) => {

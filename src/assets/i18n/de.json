@@ -191,9 +191,43 @@
     "COOKIES": {
         "TITLE": "Cookies",
         "TEXT": "Wir verwenden eigene Cookies, die für den Betrieb der Website notwendig sind, sowie Google-Analytics-Cookies, um die Nutzung zu verstehen. Die Analyse-Cookies werden nur aktiviert, wenn Sie zustimmen.",
-        "MORE": "Weitere Informationen",
+        "MORE": "Cookie-Richtlinie",
         "ACCEPT": "Akzeptieren",
         "REJECT": "Ablehnen",
         "CHANGE": "Cookie-Einstellungen ändern"
+    },
+    "SEO": {
+        "HOME": {
+            "TITLE": "Ferienwohnung mit Pool in Torremolinos | M&H Torremolinos",
+            "DESCRIPTION": "Ferienwohnung mit drei Schlafzimmern in Torremolinos, wenige Minuten vom Strand: Pool, WLAN, Haustiere willkommen, bis zu 5 Gäste. Direkt buchen."
+        },
+        "APARTMENT": {
+            "TITLE": "Die Wohnung: 90 m², drei Schlafzimmer und Pool | M&H Torremolinos",
+            "DESCRIPTION": "Erdgeschoss mit eigenem Eingang und direktem Zugang zum Pool: drei Schlafzimmer, zwei Bäder, Wohnzimmer, Esszimmer und eine voll ausgestattete Küche."
+        },
+        "GALLERY": {
+            "TITLE": "Fotos der Wohnung | M&H Torremolinos",
+            "DESCRIPTION": "Fotos von Wohnzimmer, Schlafzimmern, Bädern, Küche und Pool von M&H Torremolinos, einer Ferienwohnung in Torremolinos."
+        },
+        "LOCATION": {
+            "TITLE": "Lage am Park La Batería | M&H Torremolinos",
+            "DESCRIPTION": "Im Südwesten von Torremolinos, am Park La Batería und wenige Minuten vom Strand. Karte mit Strand, Zug, Supermärkten und Restaurants."
+        },
+        "BOOKING": {
+            "TITLE": "Buchen: Verfügbarkeit und Preise | M&H Torremolinos",
+            "DESCRIPTION": "Prüfen Sie Verfügbarkeit und Preis für Ihre Daten und buchen Sie die Wohnung M&H Torremolinos direkt mit sicherer Zahlung."
+        },
+        "CONTACT": {
+            "TITLE": "Kontakt | M&H Torremolinos",
+            "DESCRIPTION": "Haben Sie eine Frage zur Wohnung oder zu Ihrer Buchung? Schreiben Sie uns, wir antworten so schnell wie möglich."
+        },
+        "LEGAL": {
+            "TITLE": "Impressum, Datenschutz und Cookies | M&H Torremolinos",
+            "DESCRIPTION": "Impressum, Datenschutzerklärung und Cookie-Richtlinie von M&H Torremolinos."
+        },
+        "NOT_FOUND": {
+            "TITLE": "Seite nicht gefunden | M&H Torremolinos",
+            "DESCRIPTION": "Die gesuchte Seite existiert nicht oder ist umgezogen."
+        }
     }
 }

@@ -191,9 +191,43 @@
     "COOKIES": {
         "TITLE": "Cookies",
         "TEXT": "Usamos cookies propias necesarias para el funcionamiento de la web y cookies de Google Analytics para saber cómo se usa. Las de análisis solo se activan si las aceptas.",
-        "MORE": "Más información",
+        "MORE": "Política de cookies",
         "ACCEPT": "Aceptar",
         "REJECT": "Rechazar",
         "CHANGE": "Cambiar mis preferencias de cookies"
+    },
+    "SEO": {
+        "HOME": {
+            "TITLE": "Apartamento con piscina en Torremolinos | M&H Torremolinos",
+            "DESCRIPTION": "Apartamento turístico de tres dormitorios en Torremolinos, a pocos minutos de la playa: piscina, WiFi, mascotas admitidas y hasta 5 huéspedes. Reserva directa."
+        },
+        "APARTMENT": {
+            "TITLE": "El apartamento: 90 m², tres dormitorios y piscina | M&H Torremolinos",
+            "DESCRIPTION": "Planta baja con entrada independiente y acceso directo a la piscina: tres dormitorios, dos baños, salón, comedor y cocina equipada."
+        },
+        "GALLERY": {
+            "TITLE": "Fotos del apartamento | M&H Torremolinos",
+            "DESCRIPTION": "Fotos del salón, los dormitorios, los baños, la cocina y la piscina de M&H Torremolinos, apartamento turístico en Torremolinos."
+        },
+        "LOCATION": {
+            "TITLE": "Ubicación, junto al Parque La Batería | M&H Torremolinos",
+            "DESCRIPTION": "En la zona suroeste de Torremolinos, junto al Parque La Batería y a pocos minutos de la playa. Mapa con la playa, el tren, supermercados y restaurantes."
+        },
+        "BOOKING": {
+            "TITLE": "Reservar: disponibilidad y precios | M&H Torremolinos",
+            "DESCRIPTION": "Consulta la disponibilidad y el precio de tus fechas y reserva directamente el apartamento M&H Torremolinos con pago seguro."
+        },
+        "CONTACT": {
+            "TITLE": "Contacto | M&H Torremolinos",
+            "DESCRIPTION": "¿Tienes alguna pregunta sobre el apartamento o tu reserva? Escríbenos y te responderemos lo antes posible."
+        },
+        "LEGAL": {
+            "TITLE": "Aviso legal, privacidad y cookies | M&H Torremolinos",
+            "DESCRIPTION": "Aviso legal, política de privacidad y política de cookies de M&H Torremolinos."
+        },
+        "NOT_FOUND": {
+            "TITLE": "Página no encontrada | M&H Torremolinos",
+            "DESCRIPTION": "La página que buscas no existe o ha cambiado de dirección."
+        }
     }
 }
