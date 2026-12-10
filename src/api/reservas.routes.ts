@@ -12,6 +12,7 @@ import { plantillaEmail, filaEmail, importeEmail, porcentajeEmail } from './util
 import { textosEmail } from './utils/emailTextos.js';
 import { inicioReservable } from './utils/fechas.js';
 import { urlSitio } from './utils/urlSitio.js';
+import { MAX_HUESPEDES } from '../app/shared/capacidad.js';
 
 const ESTADOS_RESERVA = ['Pendiente', 'Confirmada', 'Rechazada', 'Cancelada', 'Finalizada'];
 
@@ -328,6 +329,12 @@ router.post('/', async (req, res) => {
     const IDIOMAS = ['es', 'en', 'de', 'no'];
     const clienteIdioma = IDIOMAS.includes(idioma) ? idioma : 'en';
 
+    // The form only offers 1 to MAX_HUESPEDES, but a request sent by hand could ask for more
+    const numeroHuespedes = Number(huespedes);
+    if (!Number.isInteger(numeroHuespedes) || numeroHuespedes < 1 || numeroHuespedes > MAX_HUESPEDES) {
+        return res.status(400).json({ error: 'Número de huéspedes no válido' });
+    }
+
     const fechaInicioFmt = formatearFecha(fechaInicio);
     const fechaFinFmt = formatearFecha(fechaFin);
     const esNoCancelable = tipo_tarifa === 'no_cancelable';
@@ -403,7 +410,7 @@ router.post('/', async (req, res) => {
                 precio_mascota_noche, estado_pago, token_acceso, condiciones_aceptadas)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, NOW())`,
             [null, nombre, apellidos, email, prefijo, telefono, clienteIdioma,
-             fechaInicio, fechaFin, huespedes, conBebe ? 1 : 0, conMascota ? 1 : 0, nota || null,
+             fechaInicio, fechaFin, numeroHuespedes, conBebe ? 1 : 0, conMascota ? 1 : 0, nota || null,
              precio_total, tarifaFinal, descuentoPct, comisionPct, diasCancelacion,
              precioMascotaNoche, tokenAcceso]
         ) as any[];
@@ -433,7 +440,7 @@ router.post('/', async (req, res) => {
                     unit_amount: Math.round(precio_total * 100),
                     product_data: {
                         name: `M&H Torremolinos · ${fechaInicioFmt} → ${fechaFinFmt}`,
-                        description: `${noches} noches · ${huespedes} huéspedes · Tarifa ${tarifaFinal === 'no_cancelable' ? 'No cancelable' : 'Cancelable'}`
+                        description: `${noches} noches · ${numeroHuespedes} huéspedes · Tarifa ${tarifaFinal === 'no_cancelable' ? 'No cancelable' : 'Cancelable'}`
                     }
                 }
             }],

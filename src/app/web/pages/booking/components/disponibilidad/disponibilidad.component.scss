@@ -42,10 +42,6 @@
     text-align: left;
 }
 
-.campo-huespedes {
-    max-width: 280px;
-}
-
 /* Always-open calendar */
 .calendario-reserva {
     background: #fff;
@@ -109,14 +105,6 @@
     color: var(--color-primary);
     text-decoration: underline;
     cursor: pointer;
-}
-
-.booking-checkboxes {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 15px;
-    margin-bottom: 6px;
 }
 
 .fields-grid {

@@ -9,6 +9,7 @@ import { IDIOMA_PRINCIPAL, esIdioma, quitarPrefijo } from '../../../idiomas';
 import { RecaptchaComponent } from 'ng-recaptcha-2';
 import { environment } from '../../../../environments/environment';
 import { Subject } from 'rxjs';
+import { ConsentimientoService } from '../../../services/consentimiento.service';
 
 @Component({
 	selector: 'app-layout',
@@ -46,6 +47,7 @@ export class LayoutComponent implements OnInit {
 		private loader: LoaderService,
 		seo: SeoService,
 		public idioma: IdiomaService,
+		public consentimiento: ConsentimientoService,
 		route: ActivatedRoute,
 		@Inject(PLATFORM_ID) private platformId: any
 	) {

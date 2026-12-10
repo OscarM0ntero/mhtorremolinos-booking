@@ -1,0 +1,76 @@
+/* Guests, baby and pet counters of app-disponibilidad (a second stylesheet so each file
+   stays under the component style budget) */
+.ocupantes {
+    background: #fff;
+    border: 1px solid #e2ded4;
+    border-radius: 12px;
+    padding: 4px 18px 12px;
+    margin-bottom: 14px;
+}
+
+.ocupante {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee9de;
+}
+
+.ocupante-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    strong {
+        font-size: 16px;
+        color: var(--color-primary);
+    }
+
+    span {
+        font-size: 13.5px;
+        color: #5c5c5c;
+    }
+}
+
+.contador {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+
+    button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid #b3ab99;
+        background: #fff;
+        color: var(--color-primary);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            border-color: var(--color-primary);
+            background: var(--color-accent);
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+    }
+
+    output {
+        min-width: 16px;
+        text-align: center;
+        font-size: 17px;
+        font-weight: 600;
+    }
+}
+
+.capacidad {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    color: #5c5c5c;
+}
