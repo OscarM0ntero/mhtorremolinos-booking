@@ -27,7 +27,7 @@ interface TextosEmail {
     confirmadaIntro: string;
     pagado: string;
     politicaNoCancelable: string;
-    politicaCancelable: (dias: number) => string;
+    politicaCancelable: (fecha: string, pct: string) => string;
     hastaPronto: string;
 
     // Date conflict
@@ -49,6 +49,32 @@ interface TextosEmail {
     asuntoDatos: string;
     datosIntro: string;
     total: string;
+
+    // Booking details and arrival
+    numReserva: string;
+    noches: string;
+    bebeCuna: string;
+    mascota: string;
+    si: string;
+    alojamiento: (noches: number) => string;
+    descuentoNoCancelable: (pct: string) => string;
+    suplementoMascota: (noches: number, precio: string) => string;
+    ivaExento: string;
+    direccion: string;
+    verMapa: string;
+    llegadaTexto: string;
+    calendarioAdjunto: string;
+    dudasGeneral: string;
+
+    // Cancellation by the owner (full refund)
+    asuntoCanceladaTitular: string;
+    canceladaTitularTexto: string;
+
+    // Contact form acknowledgement
+    asuntoContacto: string;
+    contactoTitulo: string;
+    contactoTexto: string;
+    contactoNoResponder: string;
 }
 
 const es: TextosEmail = {
@@ -66,7 +92,7 @@ const es: TextosEmail = {
     confirmadaIntro: 'gracias por tu pago. Estaremos encantados de recibirte.',
     pagado: 'Pagado',
     politicaNoCancelable: '⚠ Tarifa no cancelable: esta reserva no admite cancelación ni reembolso.',
-    politicaCancelable: d => `✓ Cancelable hasta ${d} días antes de la entrada: se devuelve el importe menos los gastos de cancelación.`,
+    politicaCancelable: (f, p) => `✓ Cancelable hasta el ${f} incluido: se devuelve lo pagado menos un ${p}% de gastos de cancelación.`,
     hastaPronto: '¡Te esperamos!',
     asuntoConflicto: 'No hemos podido completar tu reserva — M&H Torremolinos',
     conflictoTexto: (i, f) => `Lamentablemente, las fechas que elegiste (${i} → ${f}) fueron reservadas por otro huésped mientras se procesaba tu pago.`,
@@ -81,7 +107,27 @@ const es: TextosEmail = {
     esperamosVerte: 'Esperamos poder recibirte en otra ocasión.',
     asuntoDatos: 'Tu reserva — M&H Torremolinos',
     datosIntro: 'estos son los datos de tu reserva con nosotros.',
-    total: 'Total'
+    total: 'Total',
+    numReserva: 'Nº de reserva',
+    noches: 'Noches',
+    bebeCuna: 'Bebé (cuna)',
+    mascota: 'Mascota',
+    si: 'Sí',
+    alojamiento: n => `Alojamiento (${n} noches)`,
+    descuentoNoCancelable: p => `Descuento tarifa no cancelable (${p}%)`,
+    suplementoMascota: (n, p) => `Mascota (${n} × ${p})`,
+    ivaExento: 'IVA (exento)',
+    direccion: 'Dirección',
+    verMapa: 'Ver en Google Maps',
+    llegadaTexto: 'Unos días antes de tu llegada te enviaremos un enlace para completar en línea el registro de viajeros, obligatorio en España, a través de Hola Huésped.',
+    calendarioAdjunto: 'Te adjuntamos la estancia en un archivo de calendario (.ics) para añadirla a tu agenda.',
+    dudasGeneral: 'Si tienes cualquier duda, escríbenos a',
+    asuntoCanceladaTitular: 'Hemos tenido que cancelar tu reserva — M&H Torremolinos',
+    canceladaTitularTexto: 'Lamentamos comunicarte que hemos tenido que cancelar tu reserva. Te devolvemos el importe íntegro y, si te podemos ayudar a encontrar otro alojamiento, escríbenos.',
+    asuntoContacto: 'Hemos recibido tu mensaje — M&H Torremolinos',
+    contactoTitulo: 'Gracias por escribirnos',
+    contactoTexto: 'Hemos recibido tu mensaje y te responderemos lo antes posible.',
+    contactoNoResponder: 'Si quieres añadir algo, puedes responder a este correo.'
 };
 
 const en: TextosEmail = {
@@ -99,7 +145,7 @@ const en: TextosEmail = {
     confirmadaIntro: 'thank you for your payment — we are delighted to welcome you.',
     pagado: 'Paid',
     politicaNoCancelable: '⚠ Non-refundable rate: this booking cannot be cancelled or refunded.',
-    politicaCancelable: d => `✓ Cancellable up to ${d} days before check-in: refunded minus the cancellation fee.`,
+    politicaCancelable: (f, p) => `✓ Cancellable until ${f} inclusive: the amount paid is refunded minus a ${p}% cancellation fee.`,
     hastaPronto: 'We look forward to seeing you soon!',
     asuntoConflicto: 'Booking could not be completed — M&H Torremolinos',
     conflictoTexto: (i, f) => `Unfortunately, the dates you selected (${i} → ${f}) were booked by another guest while your payment was being processed.`,
@@ -114,7 +160,27 @@ const en: TextosEmail = {
     esperamosVerte: 'We hope to welcome you another time.',
     asuntoDatos: 'Your booking — M&H Torremolinos',
     datosIntro: 'here are the details of your booking with us.',
-    total: 'Total'
+    total: 'Total',
+    numReserva: 'Booking reference',
+    noches: 'Nights',
+    bebeCuna: 'Baby (cot)',
+    mascota: 'Pet',
+    si: 'Yes',
+    alojamiento: n => `Accommodation (${n} nights)`,
+    descuentoNoCancelable: p => `Non-refundable rate discount (${p}%)`,
+    suplementoMascota: (n, p) => `Pet (${n} × ${p})`,
+    ivaExento: 'VAT (exempt)',
+    direccion: 'Address',
+    verMapa: 'View on Google Maps',
+    llegadaTexto: 'A few days before your arrival we will send you a link to complete the guest registration online, which is required in Spain, through Hola Huésped.',
+    calendarioAdjunto: 'Your stay is attached as a calendar file (.ics) so you can add it to your calendar.',
+    dudasGeneral: 'If you have any questions, contact us at',
+    asuntoCanceladaTitular: 'We have had to cancel your booking — M&H Torremolinos',
+    canceladaTitularTexto: 'We are sorry to let you know that we have had to cancel your booking. We are refunding the full amount and, if we can help you find other accommodation, please write to us.',
+    asuntoContacto: 'We have received your message — M&H Torremolinos',
+    contactoTitulo: 'Thank you for writing to us',
+    contactoTexto: 'We have received your message and will reply as soon as possible.',
+    contactoNoResponder: 'If you want to add anything, just reply to this email.'
 };
 
 const de: TextosEmail = {
@@ -132,7 +198,7 @@ const de: TextosEmail = {
     confirmadaIntro: 'vielen Dank für Ihre Zahlung. Wir freuen uns auf Sie.',
     pagado: 'Bezahlt',
     politicaNoCancelable: '⚠ Nicht stornierbarer Tarif: Diese Buchung kann weder storniert noch erstattet werden.',
-    politicaCancelable: d => `✓ Stornierbar bis ${d} Tage vor der Anreise: Erstattung abzüglich der Stornogebühr.`,
+    politicaCancelable: (f, p) => `✓ Stornierbar bis einschließlich ${f}: Erstattung des gezahlten Betrags abzüglich ${p} % Stornogebühr.`,
     hastaPronto: 'Wir freuen uns auf Ihren Besuch!',
     asuntoConflicto: 'Ihre Buchung konnte nicht abgeschlossen werden — M&H Torremolinos',
     conflictoTexto: (i, f) => `Leider wurden die von Ihnen gewählten Daten (${i} → ${f}) von einem anderen Gast gebucht, während Ihre Zahlung verarbeitet wurde.`,
@@ -147,7 +213,27 @@ const de: TextosEmail = {
     esperamosVerte: 'Wir hoffen, Sie ein anderes Mal begrüßen zu dürfen.',
     asuntoDatos: 'Ihre Buchung — M&H Torremolinos',
     datosIntro: 'hier sind die Daten Ihrer Buchung bei uns.',
-    total: 'Gesamt'
+    total: 'Gesamt',
+    numReserva: 'Buchungsnummer',
+    noches: 'Nächte',
+    bebeCuna: 'Baby (Kinderbett)',
+    mascota: 'Haustier',
+    si: 'Ja',
+    alojamiento: n => `Unterkunft (${n} Nächte)`,
+    descuentoNoCancelable: p => `Rabatt nicht stornierbarer Tarif (${p} %)`,
+    suplementoMascota: (n, p) => `Haustier (${n} × ${p})`,
+    ivaExento: 'MwSt. (befreit)',
+    direccion: 'Adresse',
+    verMapa: 'In Google Maps ansehen',
+    llegadaTexto: 'Einige Tage vor Ihrer Ankunft senden wir Ihnen einen Link, um die in Spanien vorgeschriebene Gästeregistrierung online über Hola Huésped auszufüllen.',
+    calendarioAdjunto: 'Ihr Aufenthalt ist als Kalenderdatei (.ics) angehängt, damit Sie ihn in Ihren Kalender übernehmen können.',
+    dudasGeneral: 'Bei Fragen schreiben Sie uns an',
+    asuntoCanceladaTitular: 'Wir mussten Ihre Buchung stornieren — M&H Torremolinos',
+    canceladaTitularTexto: 'Leider müssen wir Ihnen mitteilen, dass wir Ihre Buchung stornieren mussten. Wir erstatten Ihnen den vollen Betrag. Wenn wir Ihnen bei der Suche nach einer anderen Unterkunft helfen können, schreiben Sie uns.',
+    asuntoContacto: 'Wir haben Ihre Nachricht erhalten — M&H Torremolinos',
+    contactoTitulo: 'Vielen Dank für Ihre Nachricht',
+    contactoTexto: 'Wir haben Ihre Nachricht erhalten und antworten Ihnen so bald wie möglich.',
+    contactoNoResponder: 'Wenn Sie etwas ergänzen möchten, antworten Sie einfach auf diese E-Mail.'
 };
 
 const no: TextosEmail = {
@@ -165,7 +251,7 @@ const no: TextosEmail = {
     confirmadaIntro: 'takk for betalingen. Vi gleder oss til å ta imot deg.',
     pagado: 'Betalt',
     politicaNoCancelable: '⚠ Ikke-refunderbar pris: denne bestillingen kan ikke kanselleres eller refunderes.',
-    politicaCancelable: d => `✓ Kan kanselleres inntil ${d} dager før ankomst: refusjon minus avbestillingsgebyret.`,
+    politicaCancelable: (f, p) => `✓ Kan kanselleres til og med ${f}: det innbetalte beløpet refunderes minus ${p} % avbestillingsgebyr.`,
     hastaPronto: 'Vi gleder oss til å se deg!',
     asuntoConflicto: 'Vi kunne ikke fullføre bestillingen din — M&H Torremolinos',
     conflictoTexto: (i, f) => `Dessverre ble datoene du valgte (${i} → ${f}) bestilt av en annen gjest mens betalingen din ble behandlet.`,
@@ -180,7 +266,27 @@ const no: TextosEmail = {
     esperamosVerte: 'Vi håper å kunne ta imot deg en annen gang.',
     asuntoDatos: 'Bestillingen din — M&H Torremolinos',
     datosIntro: 'her er detaljene for bestillingen din hos oss.',
-    total: 'Totalt'
+    total: 'Totalt',
+    numReserva: 'Bestillingsnummer',
+    noches: 'Netter',
+    bebeCuna: 'Baby (barneseng)',
+    mascota: 'Kjæledyr',
+    si: 'Ja',
+    alojamiento: n => `Overnatting (${n} netter)`,
+    descuentoNoCancelable: p => `Rabatt ikke-refunderbar pris (${p} %)`,
+    suplementoMascota: (n, p) => `Kjæledyr (${n} × ${p})`,
+    ivaExento: 'MVA (fritatt)',
+    direccion: 'Adresse',
+    verMapa: 'Se i Google Maps',
+    llegadaTexto: 'Noen dager før ankomst sender vi deg en lenke for å fylle ut gjesteregistreringen på nett, som er påbudt i Spania, via Hola Huésped.',
+    calendarioAdjunto: 'Oppholdet er vedlagt som en kalenderfil (.ics), slik at du kan legge det inn i kalenderen din.',
+    dudasGeneral: 'Har du spørsmål, skriv til oss på',
+    asuntoCanceladaTitular: 'Vi har dessverre måttet kansellere bestillingen din — M&H Torremolinos',
+    canceladaTitularTexto: 'Vi beklager å måtte meddele at vi har måttet kansellere bestillingen din. Vi refunderer hele beløpet, og skriv gjerne til oss hvis vi kan hjelpe deg å finne et annet overnattingssted.',
+    asuntoContacto: 'Vi har mottatt meldingen din — M&H Torremolinos',
+    contactoTitulo: 'Takk for at du skrev til oss',
+    contactoTexto: 'Vi har mottatt meldingen din og svarer så snart som mulig.',
+    contactoNoResponder: 'Vil du legge til noe, kan du svare på denne e-posten.'
 };
 
 const IDIOMAS: Record<Idioma, TextosEmail> = { es, en, de, no };

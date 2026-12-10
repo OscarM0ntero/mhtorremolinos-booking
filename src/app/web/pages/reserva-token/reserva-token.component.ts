@@ -25,6 +25,8 @@ export class ReservaTokenComponent implements OnInit {
 	cancelando = false;
 	horaCheckin = '16:00';
 	horaCheckout = '11:00';
+	readonly direccion = 'Calle Loma de los Riscos 117, 29620 Torremolinos, Málaga';
+	readonly urlMapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(this.direccion);
 
 	constructor(
 		private route: ActivatedRoute,
@@ -71,6 +73,23 @@ export class ReservaTokenComponent implements OnInit {
 		const ini = new Date(this.reserva.fecha_inicio).getTime();
 		const fin = new Date(this.reserva.fecha_fin).getTime();
 		return Math.round((fin - ini) / 86400000);
+	}
+
+	get urlCalendario(): string {
+		return `/api/reservas/token/${encodeURIComponent(this.token)}/calendario.ics`;
+	}
+
+	// Email to ask for a change, with the booking code and dates already written
+	get mailtoCambio(): string {
+		const r = this.reserva;
+		if (!r) return 'mailto:info@mhtorremolinos.com';
+		const asunto = this.translate.instant('MANAGE.CHANGE-SUBJECT', { code: r.codigo || '' }).trim();
+		const fecha = (f: string) => {
+			const d = new Date(f);
+			return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+		};
+		const cuerpo = `${r.codigo || ''}\n${fecha(r.fecha_inicio)} → ${fecha(r.fecha_fin)}\n\n`;
+		return `mailto:info@mhtorremolinos.com?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
 	}
 
 	get claseEstado(): string {

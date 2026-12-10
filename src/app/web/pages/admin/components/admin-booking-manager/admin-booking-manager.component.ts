@@ -223,7 +223,7 @@ export class AdminBookingManagerComponent implements OnInit {
 
 	// Only the state changes that make sense from the current state are offered.
 	// It must match the backend's TRANSICIONES table, which is the source of truth.
-	accionesEstado(r: Reserva): { estado: string; etiqueta: string; icono: string; peligro: boolean }[] {
+	accionesEstado(r: Reserva): { estado: string; etiqueta: string; icono: string; peligro: boolean; motivo?: 'cliente' | 'titular' }[] {
 		const estanciaTerminada = new Date(r.fecha_fin) < new Date();
 
 		// Pendiente = unfinished payment. It is cleaned up automatically (expired Stripe session +
@@ -233,7 +233,12 @@ export class AdminBookingManagerComponent implements OnInit {
 		}
 
 		if (r.estado_reserva === 'Confirmada') {
-			const acciones = [{ estado: 'Cancelada', etiqueta: 'Cancelar', icono: 'cancel', peligro: true }];
+			// Two ways to cancel: at the guest's request (the cancellation fees in the terms apply) or
+			// by the owner (double booking, damage...: section 5 of the terms promises a full refund)
+			const acciones: { estado: string; etiqueta: string; icono: string; peligro: boolean; motivo?: 'cliente' | 'titular' }[] = [
+				{ estado: 'Cancelada', etiqueta: 'Cancelar (lo pide el huésped)', icono: 'cancel', peligro: true, motivo: 'cliente' },
+				{ estado: 'Cancelada', etiqueta: 'Cancelar por nuestra parte', icono: 'event_busy', peligro: true, motivo: 'titular' }
+			];
 			if (estanciaTerminada) {
 				acciones.unshift({ estado: 'Finalizada', etiqueta: 'Marcar finalizada', icono: 'task_alt', peligro: false });
 			}
@@ -244,10 +249,13 @@ export class AdminBookingManagerComponent implements OnInit {
 		return [];
 	}
 
-	cambiarEstado(reserva: Reserva, destino: string): void {
-		const importe = Number(reserva.importe_pagado || reserva.precio_total).toFixed(2);
+	cambiarEstado(reserva: Reserva, destino: string, motivo?: 'cliente' | 'titular'): void {
+		const pagado = Number(reserva.importe_pagado || reserva.precio_total) || 0;
 		const hayQueReembolsar = reserva.estado_pago === 'pagado'
 			&& ['Cancelada', 'Rechazada'].includes(destino);
+		// What the server will refund: everything when we cancel, minus the booking's fee when the guest asks
+		const gastos = motivo === 'titular' ? 0 : this.gastosRetenidos(reserva);
+		const importe = (Math.round((pagado - gastos) * 100) / 100).toFixed(2);
 
 		const textos: Record<string, { titulo: string; mensaje: string }> = {
 			'Confirmada': {
@@ -258,10 +266,15 @@ export class AdminBookingManagerComponent implements OnInit {
 				titulo: '¿Marcar como finalizada?',
 				mensaje: 'La estancia pasa al histórico. Los días siguen bloqueados y no se envía ningún email.'
 			},
-			'Cancelada': {
-				titulo: '¿Cancelar la reserva?',
-				mensaje: 'Los días volverán a estar disponibles y se avisará al huésped por email.'
-			},
+			'Cancelada': motivo === 'titular'
+				? {
+					titulo: '¿Cancelar la reserva por nuestra parte?',
+					mensaje: 'Úsalo cuando la cancelación es cosa nuestra (doble reserva, avería…). Se devuelve el importe íntegro, los días vuelven a estar disponibles y el huésped recibe un correo de disculpa.'
+				}
+				: {
+					titulo: '¿Cancelar la reserva a petición del huésped?',
+					mensaje: `Los días volverán a estar disponibles y se avisará al huésped por email.${gastos > 0 ? ` Se retienen ${gastos.toFixed(2)} € de gastos de cancelación.` : ''}`
+				},
 			'Rechazada': {
 				titulo: '¿Rechazar la reserva?',
 				mensaje: 'Los días volverán a estar disponibles y se avisará al huésped por email.'
@@ -282,7 +295,7 @@ export class AdminBookingManagerComponent implements OnInit {
 
 		ref.afterClosed().subscribe(confirmado => {
 			if (!confirmado) return;
-			this.reservasService.actualizarEstadoReserva(reserva.id_reserva, destino).subscribe({
+			this.reservasService.actualizarEstadoReserva(reserva.id_reserva, destino, motivo).subscribe({
 				next: () => {
 					this.aviso(hayQueReembolsar ? `Reserva cancelada y ${importe} € reembolsados` : 'Estado actualizado', true);
 					this.cargarReservas();

@@ -43,7 +43,7 @@
     <!-- Card header -->
     <div class="card-header">
       <div class="card-header-left">
-        <span class="booking-id">#{{ r.id_reserva }}</span>
+        <span class="booking-id">@if (r.codigo) {MH-{{ r.codigo }} · }#{{ r.id_reserva }}</span>
         <span class="booking-dates">
           {{ r.fecha_inicio | date:'dd MMM yyyy' }} → {{ r.fecha_fin | date:'dd MMM yyyy' }}
           <span class="nights-badge">{{ calcularNoches(r.fecha_inicio, r.fecha_fin) }} noches</span>
@@ -187,7 +187,7 @@
     <div class="card-estado-acciones">
       @for (a of accionesEstado(r); track a) {
         <button mat-stroked-button
-          [class.btn-peligro]="a.peligro" (click)="cambiarEstado(r, a.estado)">
+          [class.btn-peligro]="a.peligro" (click)="cambiarEstado(r, a.estado, a.motivo)">
           <mat-icon>{{ a.icono }}</mat-icon> {{ a.etiqueta }}
         </button>
       }

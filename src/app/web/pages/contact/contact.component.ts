@@ -81,7 +81,9 @@ export class ContactComponent extends ContenidoBaseComponent implements OnInit {
 			email: this.form.email,
 			telefono: `${this.form.prefijo} ${this.form.telefono}`,
 			mensaje: this.form.mensaje,
-			recaptcha: this.tokenCaptcha
+			recaptcha: this.tokenCaptcha,
+			// The acknowledgement email goes out in the language the visitor is browsing in
+			idioma: this.translate.currentLang()
 		};
 
 		this.contactService.enviarMensaje(data).subscribe({

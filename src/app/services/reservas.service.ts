@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 export interface Reserva {
 	id_reserva: number;
+	codigo?: string | null;
 	id_usuario: number;
 	fecha_inicio: string;
 	fecha_fin: string;
@@ -69,8 +70,9 @@ export class ReservasService {
 		return this.http.post('/api/reservas', payload);
 	}
 
-	actualizarEstadoReserva(id: number, estado: string): Observable<any> {
-		return this.http.put(`/api/reservas/${id}/estado`, { estado });
+	/** motivo, for cancellations: 'cliente' (fees apply) or 'titular' (full refund) */
+	actualizarEstadoReserva(id: number, estado: string, motivo?: 'cliente' | 'titular'): Observable<any> {
+		return this.http.put(`/api/reservas/${id}/estado`, { estado, motivo });
 	}
 
 	actualizarReserva(id: number, datos: any): Observable<any> {
