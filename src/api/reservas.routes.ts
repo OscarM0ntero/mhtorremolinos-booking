@@ -11,6 +11,7 @@ import { verificarAdmin } from './middleware/verificarAdmin.js';
 import { plantillaEmail, filaEmail, importeEmail, porcentajeEmail } from './utils/emailTemplate.js';
 import { textosEmail } from './utils/emailTextos.js';
 import { inicioReservable } from './utils/fechas.js';
+import { urlSitio } from './utils/urlSitio.js';
 
 const ESTADOS_RESERVA = ['Pendiente', 'Confirmada', 'Rechazada', 'Cancelada', 'Finalizada'];
 
@@ -442,8 +443,8 @@ router.post('/', async (req, res) => {
             invoice_creation: { enabled: true },
             metadata: { id_reserva: String(idReserva) },
             expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
-            success_url: `${BASE_URL}/reservar?pago=ok`,
-            cancel_url: `${BASE_URL}/reservar?pago=cancelado`
+            success_url: urlSitio(BASE_URL, '/reservar?pago=ok', clienteIdioma),
+            cancel_url: urlSitio(BASE_URL, '/reservar?pago=cancelado', clienteIdioma)
         });
 
         await pool.query(
@@ -560,7 +561,7 @@ router.post('/:id/reenviar-confirmacion', verificarAdmin, async (req, res) => {
                 ${filaEmail(t.total, importeEmail(r.precio_total, r.cliente_idioma))}
             </table>
             <div style="text-align:center;margin:28px 0 8px;">
-              <a href="${BASE_URL}/reserva/${r.token_acceso}" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">${t.verReserva}</a>
+              <a href="${urlSitio(BASE_URL, `/reserva/${r.token_acceso}`, r.cliente_idioma)}" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">${t.verReserva}</a>
               <p style="margin:10px 0 0;font-size:12px;color:#999;">${t.guardaEmail}</p>
             </div>
         `));
@@ -695,7 +696,7 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
                     ${filaEmail(tc.checkOut, fechaFinFmt)}
                 </table>
                 <div style="text-align:center;margin:28px 0 8px;">
-                  <a href="${BASE_URL}/reserva/${reserva.token_acceso}" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">${tc.verReserva}</a>
+                  <a href="${urlSitio(BASE_URL, `/reserva/${reserva.token_acceso}`, reserva.cliente_idioma)}" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">${tc.verReserva}</a>
                   <p style="margin:10px 0 0;font-size:12px;color:#999;">${tc.guardaEmail}</p>
                 </div>
                 <p style="font-size:14px;color:#555;margin:24px 0 0;">${tc.dudas} <a href="mailto:info@mhtorremolinos.com" style="color:#3F4B3A;">info@mhtorremolinos.com</a>. <em>${tc.hastaPronto}</em></p>

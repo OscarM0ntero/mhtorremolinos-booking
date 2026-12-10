@@ -6,7 +6,7 @@
       <h3>{{ 'COOKIES.TITLE' | translate }}</h3>
       <p>
         {{ 'COOKIES.TEXT' | translate }}
-        <a routerLink="/legal" fragment="cookies">{{ 'COOKIES.MORE' | translate }}</a>
+        <a [routerLink]="idioma.ruta('/legal')" fragment="cookies">{{ 'COOKIES.MORE' | translate }}</a>
       </p>
     </div>
     <div class="cookie-botones">

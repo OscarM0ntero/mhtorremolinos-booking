@@ -25,8 +25,9 @@ run the whole business from their own back office.
   rate allows, cancel it and be refunded automatically.
 - **Two rates per stay**: refundable (minus a disclosed cancellation fee) and a cheaper non-refundable one.
 - **Back office** for the calendar and prices, bookings, users, texts, images, reviews and settings.
-- **Server-side rendering** in four languages (Spanish, English, German, Norwegian), picked from the
-  visitor's browser, with translations read from disk during SSR.
+- **Server-side rendering** in four languages (Spanish, English, German, Norwegian), each at its own
+  address (`/apartamento`, `/en/apartamento`, `/de/…`, `/no/…`) with `hreflang`, and translations read
+  from disk during SSR.
 - **Transactional emails** in the guest's language, sharing a single HTML template.
 - **Privacy by design**: Google Analytics loads only after consent, and card details never reach the server.
 
@@ -77,6 +78,14 @@ translation files, on the server and on every navigation or language change. The
 `/reserva/<token>` pages are `noindex` and have no canonical URL, and unknown addresses answer with a real
 404. The server also answers `/robots.txt` and `/sitemap.xml` itself, built from `BASE_URL`; a new public
 page has to be added to `PAGINAS_PUBLICAS` in `src/server.ts` to appear in the sitemap.
+
+The language is part of the address: Spanish has no prefix and the others go under `/en`, `/de` and
+`/no` (`src/app/idiomas.ts`, shared by the app and the server). A matcher in `app-routing.module.ts`
+consumes the prefix and the layout applies it, so every page is rendered on the server in its language.
+On a Spanish address the server sends a visitor to the same page in their language when the `idioma`
+cookie (set by the language selector) or the browser's `Accept-Language` asks for English, German or
+Norwegian; crawlers are never redirected. Links in e-mails and the pages Stripe returns to use the
+guest's language. Absolute links inside the app go through `IdiomaService.ruta()`.
 
 ## Project structure
 

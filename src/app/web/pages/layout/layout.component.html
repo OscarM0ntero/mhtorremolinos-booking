@@ -24,7 +24,7 @@
     </button>
 
     <div class="navbar-section left desktop-only">
-      <a class="nav-item" [routerLink]="['']" routerLinkActive="active-nav"
+      <a class="nav-item" [routerLink]="idioma.ruta('/')" routerLinkActive="active-nav"
         [routerLinkActiveOptions]="{ exact: true }">
         {{ 'NAVBAR.HOME' | translate }}
       </a>
@@ -36,7 +36,7 @@
       </a>
     </div>
 
-    <div class="navbar-section center" [routerLink]="['']" (click)="closeMobileMenu()">
+    <div class="navbar-section center" [routerLink]="idioma.ruta('/')" (click)="closeMobileMenu()">
       <img class="logo" src="assets/logo.png" alt="M&H Logo" />
     </div>
 
@@ -58,7 +58,7 @@
     <div style="width: 30%;" (click)="closeMobileMenu()"></div>
 
     <nav class="mobile-menu">
-      <a class="nav-item" [routerLink]="['']" routerLinkActive="active-nav-mobile"
+      <a class="nav-item" [routerLink]="idioma.ruta('/')" routerLinkActive="active-nav-mobile"
         [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">{{ 'NAVBAR.HOME' | translate
       }}</a>
       <a class="nav-item" [routerLink]="['apartamento']" routerLinkActive="active-nav-mobile"

@@ -7,6 +7,7 @@ import { RouterModule } from '@angular/router';
 
 import { MaterialModule } from '../../../../../../material/material.module';
 import { TranslatePipe } from '@ngx-translate/core';
+import { IdiomaService } from '../../../../../../services/idioma.service';
 
 @Component({
 	selector: 'app-pago-completado',
@@ -18,7 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
         <mat-dialog-actions class="pc-acciones">
           @if (data?.token) {
             <a mat-raised-button class="pc-principal"
-              [routerLink]="['/reserva', data.token]" mat-dialog-close>
+              [routerLink]="idioma.ruta('/reserva/' + data.token)" mat-dialog-close>
               {{ 'BOOKING.VIEW-BOOKING' | translate }}
             </a>
           }
@@ -88,5 +89,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 	imports: [MaterialModule, TranslatePipe, RouterModule]
 })
 export class PagoCompletadoComponent {
-	constructor(@Inject(MAT_DIALOG_DATA) public data: { token: string | null }) { }
+	constructor(
+		@Inject(MAT_DIALOG_DATA) public data: { token: string | null },
+		public idioma: IdiomaService
+	) { }
 }

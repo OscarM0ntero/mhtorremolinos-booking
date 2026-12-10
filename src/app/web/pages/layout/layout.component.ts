@@ -1,10 +1,11 @@
 import { Component, PLATFORM_ID, Inject, ViewEncapsulation, ViewChild, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router, NavigationStart, NavigationEnd, NavigationCancel, NavigationError } from '@angular/router';
+import { Router, ActivatedRoute, NavigationStart, NavigationEnd, NavigationCancel, NavigationError } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
-import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../services/auth.service';
 import { LoaderService } from '../../../services/loader.service';
 import { SeoService } from '../../../services/seo.service';
+import { IdiomaService } from '../../../services/idioma.service';
+import { IDIOMA_PRINCIPAL, esIdioma, quitarPrefijo } from '../../../idiomas';
 import { RecaptchaComponent } from 'ng-recaptcha-2';
 import { environment } from '../../../../environments/environment';
 import { Subject } from 'rxjs';
@@ -41,15 +42,26 @@ export class LayoutComponent implements OnInit {
 
 	constructor(
 		private router: Router,
-		private translate: TranslateService,
 		private authService: AuthService,
 		private loader: LoaderService,
 		seo: SeoService,
+		public idioma: IdiomaService,
+		route: ActivatedRoute,
 		@Inject(PLATFORM_ID) private platformId: any
 	) {
 		// Title, description and canonical URL of each page. Started here, while the first
 		// navigation is still activating, so it also catches that navigation's end.
 		seo.iniciar();
+
+		// The language comes from the address ("/de/..." is German, no prefix is Spanish). The
+		// parameter is set by the language matcher of app-routing.module.ts, the parent of this
+		// route. It emits at once, also on the server, so the page is rendered in its language.
+		(route.parent ?? route).paramMap.subscribe(parametros => {
+			const codigo = parametros.get('idioma');
+			const idioma = esIdioma(codigo) ? codigo : IDIOMA_PRINCIPAL;
+			this.idioma.aplicar(idioma);
+			this.selectedLang = idioma;
+		});
 
 		// Both on the server and in the browser, so the server-rendered HTML already
 		// matches (no widget outside the pages that need it)
@@ -91,38 +103,29 @@ export class LayoutComponent implements OnInit {
 
 	ngOnInit(): void {
 		if (isPlatformBrowser(this.platformId)) {
-			// Priority: manually chosen language > browser language > English
-			// The SSR has already rendered the page in Spanish and its translations travel in the HTML,
-			// so there is nothing to hide here: if the chosen language is another one, the visitor
-			// sees Spanish for an instant while their .json downloads, and then it switches.
-			const lang = localStorage.getItem('lang') || this.detectarIdiomaNavegador();
-			this.translate.use(lang);
-			this.selectedLang = lang;
+			// Visitors who picked a language before the addresses had one kept it in
+			// localStorage. It is moved to the cookie the server reads and, if they landed on a
+			// Spanish address, they are taken to the same page in their language once.
+			const anterior = localStorage.getItem('lang');
+			if (anterior !== null) {
+				localStorage.removeItem('lang');
+				if (esIdioma(anterior) && !this.idioma.recordado()) {
+					this.idioma.recordar(anterior);
+					if (this.idioma.actual() === IDIOMA_PRINCIPAL && anterior !== IDIOMA_PRINCIPAL) {
+						this.idioma.cambiar(anterior);
+					}
+				}
+			}
 		}
 	}
 
 	private usaCaptcha(url: string): boolean {
-		return this.rutasConCaptcha.some(r => url.includes(r));
+		const ruta = quitarPrefijo(url);
+		return this.rutasConCaptcha.some(r => ruta.startsWith(r));
 	}
-
-	// Returns the supported language that best matches the browser preferences
-	private detectarIdiomaNavegador(): string {
-		const soportados = ['es', 'en', 'de', 'no'];
-		const candidatos = navigator.languages?.length ? navigator.languages : [navigator.language];
-		for (const candidato of candidatos) {
-			if (!candidato) continue;
-			let base = candidato.toLowerCase().split('-')[0];
-			if (base === 'nb' || base === 'nn') base = 'no'; // written variants of Norwegian
-			if (soportados.includes(base)) return base;
-		}
-		return 'en';
-	}
-
 
 	cambiarIdioma(lang: string): void {
-		this.selectedLang = lang;
-		localStorage.setItem('lang', lang);
-		this.translate.use(lang);
+		if (esIdioma(lang)) this.idioma.cambiar(lang);
 	}
 
 	toggleMobileMenu() {

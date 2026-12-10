@@ -27,6 +27,7 @@ import { ApartmentComponent } from './pages/apartment/apartment.component';
 import { LegalComponent } from './pages/legal/legal.component';
 import { GridOverlayComponent } from './pages/home/components/grid-overlay/grid-overlay.component';
 import { SeoService } from '../services/seo.service';
+import { IdiomaService } from '../services/idioma.service';
 import { ResenasCarruselComponent } from './pages/home/components/resenas-carrusel/resenas-carrusel.component';
 import { DisponibilidadComponent } from './pages/booking/components/disponibilidad/disponibilidad.component';
 import { RecoverPasswordComponent } from './pages/login/recover-password/recover-password.component';
@@ -86,6 +87,7 @@ registerLocaleData(localeEs);
         ...provideCargadorTraducciones(),
         { provide: MAT_DATE_LOCALE, useValue: 'es-ES' },
         SeoService,
+        IdiomaService,
     ]
 })
 export class WebModule { }

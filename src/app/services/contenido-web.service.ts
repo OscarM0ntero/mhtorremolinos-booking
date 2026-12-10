@@ -1,11 +1,11 @@
-import { Injectable, OnInit } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ContenidoService, Contenido } from './contenido.service';
 import { TranslateService } from '@ngx-translate/core';
 
 @Injectable({
 	providedIn: 'root'
 })
-export class ContenidoWebService implements OnInit {
+export class ContenidoWebService {
 
 	private contenidosPorPagina = new Map<string, Contenido[]>();
 
@@ -16,11 +16,6 @@ export class ContenidoWebService implements OnInit {
 		private translate: TranslateService
 	) { }
 
-	ngOnInit(): void {
-		const lang = localStorage.getItem('lang');
-		if (lang)
-			this.lang = lang;
-	}
 
 	async cargarContenidoPagina(pagina: string, forzar = false): Promise<void> {
 		if (forzar || !this.contenidosPorPagina.has(pagina)) {

@@ -26,6 +26,7 @@ import stripeRouter, { reconciliarReservasPendientes } from './api/stripe.routes
 import { registrarLectorTraducciones } from './app/traducciones-ssr.js';
 import { pool } from './db.js';
 import { obtenerVariante } from './api/utils/image-variants.js';
+import { COOKIE_IDIOMA, IDIOMAS, IDIOMA_PRINCIPAL, Idioma, conPrefijo, esIdioma, idiomaDeRuta } from './app/idiomas.js';
 
 const app = express();
 
@@ -88,12 +89,14 @@ registrarLectorTraducciones((idioma) => {
 const URL_PUBLICA = (process.env['BASE_URL'] || 'https://www.mhtorremolinos.com').replace(/\/+$/, '');
 const PAGINAS_PUBLICAS = ['/', '/apartamento', '/galeria', '/localizacion', '/reservar', '/contacto', '/legal'];
 
+// Pages that are not to be listed, in every language
+const PRIVADAS = ['/admin', '/iniciar-sesion', '/reserva/'];
+
 app.get('/robots.txt', (_req, res) => {
+	const bloqueadas = IDIOMAS.flatMap(idioma => PRIVADAS.map(ruta => `Disallow: ${conPrefijo(ruta, idioma)}`));
 	res.type('text/plain').set('Cache-Control', 'public, max-age=86400').send([
 		'User-agent: *',
-		'Disallow: /admin',
-		'Disallow: /iniciar-sesion',
-		'Disallow: /reserva/',
+		...bloqueadas,
 		'Disallow: /api/',
 		'',
 		`Sitemap: ${URL_PUBLICA}/sitemap.xml`,
@@ -101,10 +104,19 @@ app.get('/robots.txt', (_req, res) => {
 	].join('\n'));
 });
 
+// Every public page in every language, each entry listing its translations (hreflang)
 app.get('/sitemap.xml', (_req, res) => {
-	const urls = PAGINAS_PUBLICAS.map(ruta => `  <url><loc>${URL_PUBLICA}${ruta}</loc></url>`).join('\n');
+	const urls = PAGINAS_PUBLICAS.flatMap(ruta => {
+		const alternativas = [
+			...IDIOMAS.map(idioma => `    <xhtml:link rel="alternate" hreflang="${idioma}" href="${URL_PUBLICA}${conPrefijo(ruta, idioma)}"/>`),
+			`    <xhtml:link rel="alternate" hreflang="x-default" href="${URL_PUBLICA}${ruta}"/>`,
+		].join('\n');
+		return IDIOMAS.map(idioma => `  <url>\n    <loc>${URL_PUBLICA}${conPrefijo(ruta, idioma)}</loc>\n${alternativas}\n  </url>`);
+	}).join('\n');
 	res.type('application/xml').set('Cache-Control', 'public, max-age=86400').send(
-		`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+		'<?xml version="1.0" encoding="UTF-8"?>\n' +
+		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+		`${urls}\n</urlset>\n`
 	);
 });
 
@@ -215,6 +227,51 @@ app.use(express.static(browserDistFolder, {
 app.use((req, res, next) => {
 	console.log('[SSR] Request:', req.url);
 	next();
+});
+
+// Language of the Spanish (unprefixed) addresses. A visitor who chose a language in the selector
+// (cookie) or whose browser prefers English, German or Norwegian is sent to the same page in
+// that language, as the site did before in the browser. Crawlers send no language preference and
+// are excluded anyway, so search engines index the Spanish pages at their own address and find
+// the others through hreflang. "/es/..." is not an address of the site: it goes to "/...".
+const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|preview|lighthouse/i;
+
+function idiomaPreferido(cabecera: string | undefined): Idioma | null {
+	if (!cabecera) return null;
+	const preferencias = cabecera.split(',').map(parte => {
+		const [codigo, ...params] = parte.trim().toLowerCase().split(';');
+		const q = Number(params.find(p => p.trim().startsWith('q='))?.split('=')[1] ?? 1);
+		let base = codigo.split('-')[0];
+		if (base === 'nb' || base === 'nn') base = 'no'; // written variants of Norwegian
+		return { base, q: Number.isFinite(q) ? q : 0 };
+	}).filter(p => p.base && p.q > 0).sort((a, b) => b.q - a.q);
+	if (preferencias.length === 0) return null;
+	// Any other language gets English, as the site did before
+	return preferencias.map(p => p.base).find(esIdioma) ?? 'en';
+}
+
+function cookieIdioma(cabecera: string | undefined): Idioma | null {
+	const valor = cabecera?.split(';').map(c => c.trim()).find(c => c.startsWith(COOKIE_IDIOMA + '='))?.split('=')[1];
+	return esIdioma(valor) ? valor : null;
+}
+
+app.use((req, res, next) => {
+	if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+	const ruta = req.path;
+	if (ruta === '/es' || ruta.startsWith('/es/')) {
+		const consulta = req.originalUrl.slice(req.path.length);
+		return res.redirect(301, (ruta.slice(3) || '/') + consulta);
+	}
+	if (idiomaDeRuta(ruta) !== IDIOMA_PRINCIPAL) return next();
+
+	// The answer to a Spanish address depends on these two headers
+	res.vary('Cookie');
+	res.vary('Accept-Language');
+	if (BOTS.test(req.get('user-agent') ?? '')) return next();
+	const idioma = cookieIdioma(req.get('cookie')) ?? idiomaPreferido(req.get('accept-language'));
+	if (!idioma || idioma === IDIOMA_PRINCIPAL) return next();
+	res.set('Cache-Control', 'no-store');
+	res.redirect(302, conPrefijo(req.originalUrl, idioma));
 });
 
 // SSR handler

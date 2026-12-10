@@ -14,6 +14,7 @@ import { LayoutComponent } from '../../../layout/layout.component';
 import { PREFIJOS_TELEFONO } from '../../../../../shared/prefijos';
 import { ReservasService } from '../../../../../services/reservas.service';
 import { ConfiguracionService } from '../../../../../services/configuracion.service';
+import { IdiomaService } from '../../../../../services/idioma.service';
 
 @Component({
 	selector: 'app-disponibilidad',
@@ -129,6 +130,7 @@ export class DisponibilidadComponent implements OnInit {
 		private router: Router,
 		private snackBar: MatSnackBar,
 		private translate: TranslateService,
+		public idioma: IdiomaService,
 		@Inject(PLATFORM_ID) private platformId: Object
 	) { }
 

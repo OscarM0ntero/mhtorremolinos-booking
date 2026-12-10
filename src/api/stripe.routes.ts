@@ -6,6 +6,7 @@ import { pool } from '../db.js';
 import { enviarCorreo } from './utils/mailer.js';
 import { plantillaEmail, filaEmail, importeEmail } from './utils/emailTemplate.js';
 import { textosEmail } from './utils/emailTextos.js';
+import { urlSitio } from './utils/urlSitio.js';
 
 const router = express.Router();
 
@@ -191,7 +192,7 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
             <h2 style="margin:0 0 8px;font-family:Georgia,serif;color:#3F4B3A;font-size:20px;">${t.hola(nombre)}</h2>
             <p style="margin:0 0 16px;color:#555;font-size:15px;">${t.conflictoTexto(fechaInicioFmt, fechaFinFmt)}</p>
             <p style="margin:0 0 16px;color:#555;font-size:15px;">${t.conflictoReembolso(importePagado.toFixed(2))}</p>
-            <p style="margin:0;color:#555;font-size:15px;">${t.conflictoOtrasFechas} <a href="${BASE_URL}/reservar" style="color:#3F4B3A;">mhtorremolinos.com</a>.</p>
+            <p style="margin:0;color:#555;font-size:15px;">${t.conflictoOtrasFechas} <a href="${urlSitio(BASE_URL, '/reservar', reserva.cliente_idioma)}" style="color:#3F4B3A;">mhtorremolinos.com</a>.</p>
         `));
 
         for (const admin of adminEmails) {
@@ -246,7 +247,7 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
         </table>
         ${politicaCancelacion}
         <div style="text-align:center;margin:28px 0 8px;">
-          <a href="${BASE_URL}/reserva/${reserva.token_acceso}" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">${t.verReserva}</a>
+          <a href="${urlSitio(BASE_URL, `/reserva/${reserva.token_acceso}`, reserva.cliente_idioma)}" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">${t.verReserva}</a>
           <p style="margin:10px 0 0;font-size:12px;color:#999;">${t.guardaEmail}</p>
         </div>
         <p style="font-size:14px;color:#555;margin:24px 0 0;">${t.dudas} <a href="mailto:info@mhtorremolinos.com" style="color:#3F4B3A;">info@mhtorremolinos.com</a>. <em>${t.hastaPronto}</em></p>
