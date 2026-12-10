@@ -40,7 +40,7 @@ run the whole business from their own back office.
 | Payments | Stripe Checkout + webhooks + refunds |
 | Channel sync | iCal import (`node-ical`) and export |
 | Email | Nodemailer over SMTP |
-| Images | ImageMagick for WebP thumbnails |
+| Images | ImageMagick for WebP thumbnails and resized copies |
 | Anti-spam | Google reCAPTCHA |
 
 ## Architecture
@@ -64,6 +64,12 @@ flowchart LR
 
 A single Node process serves the API (`/api/*`), the uploaded images (`/uploads`), the static browser
 bundle and the server-rendered pages. It also runs the background jobs described below.
+
+The public pages do not show the uploaded originals (phone photos of 4–8 MB). They ask for
+`/uploads/w/<width>/<file>` through `srcset`, and the server answers with a WebP copy of that width
+(400, 800, 1200, 1600 or 2400 px), made with ImageMagick the first time it is requested and kept in
+`uploads/variantes/`. Deleting a photo from the admin deletes its copies too. `IMAGEMAGICK_BIN` sets the
+ImageMagick command (`convert` by default; `magick` for ImageMagick 7).
 
 ## Project structure
 

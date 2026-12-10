@@ -1,22 +1,17 @@
-<!-- "The apartment" section: key information about it and some images in sliders -->
-<p-galleria [value]="images1" numVisible="1" [circular]="true" [showIndicators]="false"
-    [showItemNavigatorsOnHover]="true" [shouldStopAutoplayByClick]="false" [showItemNavigators]="true" [autoPlay]="true"
-    [transitionInterval]="3000" [showThumbnails]="false"
-    [containerStyle]="{ 'display': 'flex','width': '100%', 'border': '0', 'height': '300px', 'align-items': 'center' }"
-    baseZIndex="1" class="mobile-hide">
-    <ng-template #item let-item>
-        <img [src]="item.url" style="width: 100%; display: block;" />
-    </ng-template>
-</p-galleria>
-<p-galleria [value]="images1" numVisible="1" [circular]="true" [showIndicators]="false"
-    [showItemNavigatorsOnHover]="true" [shouldStopAutoplayByClick]="false" [showItemNavigators]="true" [autoPlay]="true"
-    [transitionInterval]="3000" [showThumbnails]="false"
-    [containerStyle]="{ 'display': 'flex','width': '100%', 'border': '0', 'height': '200px', 'align-items': 'center' }"
-    baseZIndex="1" class="mobile-show" style="display: none;">
-    <ng-template #item let-item>
-        <img [src]="item.url" style="width: 100%; display: block;" />
-    </ng-template>
-</p-galleria>
+<!-- "The apartment" section: key information about it and some images in sliders.
+Each slider used to exist twice (a 300px one for desktop and a hidden 200px one for phones),
+showing the 4-8 MB originals; now there is one per block, its height set in CSS, and the
+browser picks a resized copy that fits the screen. -->
+<div class="slider-apartamento">
+    <p-galleria [value]="images1" numVisible="1" [circular]="true" [showIndicators]="false"
+        [showItemNavigatorsOnHover]="true" [shouldStopAutoplayByClick]="false" [showItemNavigators]="true" [autoPlay]="true"
+        [transitionInterval]="3000" [showThumbnails]="false" baseZIndex="1">
+        <ng-template #item let-item>
+            <img class="slider-img" [src]="item.src" [attr.srcset]="item.srcset" sizes="100vw" [alt]="item.alt"
+                decoding="async" />
+        </ng-template>
+    </p-galleria>
+</div>
 
 <div class="spacer-big"></div>
 @if (itemApartamento) {
@@ -51,24 +46,16 @@
     </section>
 }
 
-<p-galleria [value]="images2" numVisible="1" [circular]="true" [showIndicators]="false"
-    [showItemNavigatorsOnHover]="true" [shouldStopAutoplayByClick]="false" [showItemNavigators]="true" [autoPlay]="true"
-    [transitionInterval]="3000" [showThumbnails]="false"
-    [containerStyle]="{ 'display': 'flex','width': '100%', 'border': '0', 'height': '300px', 'align-items': 'center' }"
-    baseZIndex="1" class="mobile-hide">
-    <ng-template #item let-item>
-        <img [src]="item.url" style="width: 100%; display: block;" />
-    </ng-template>
-</p-galleria>
-<p-galleria [value]="images2" numVisible="1" [circular]="true" [showIndicators]="false"
-    [showItemNavigatorsOnHover]="true" [shouldStopAutoplayByClick]="false" [showItemNavigators]="true" [autoPlay]="true"
-    [transitionInterval]="3000" [showThumbnails]="false"
-    [containerStyle]="{ 'display': 'flex','width': '100%', 'border': '0', 'height': '200px', 'align-items': 'center' }"
-    baseZIndex="1" class="mobile-show" style="display: none;">
-    <ng-template #item let-item>
-        <img [src]="item.url" style="width: 100%; display: block;" />
-    </ng-template>
-</p-galleria>
+<div class="slider-apartamento">
+    <p-galleria [value]="images2" numVisible="1" [circular]="true" [showIndicators]="false"
+        [showItemNavigatorsOnHover]="true" [shouldStopAutoplayByClick]="false" [showItemNavigators]="true" [autoPlay]="true"
+        [transitionInterval]="3000" [showThumbnails]="false" baseZIndex="1">
+        <ng-template #item let-item>
+            <img class="slider-img" [src]="item.src" [attr.srcset]="item.srcset" sizes="100vw" [alt]="item.alt"
+                loading="lazy" decoding="async" />
+        </ng-template>
+    </p-galleria>
+</div>
 
 <div class="spacer-big"></div>
 

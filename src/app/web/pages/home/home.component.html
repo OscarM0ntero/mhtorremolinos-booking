@@ -57,8 +57,10 @@ picking the size for the screen, and it fades in over the poster once it is actu
 @if (images.length >= 5) {
   <section class="intro-section">
     <div class="intro-imgs">
-      <img [src]="images[3].url" alt="Foto Intro 1" class="main" loading="lazy" decoding="async">
-      <img [src]="images[4].url_thumbnail" alt="Foto Intro 2" class="secondary" loading="lazy" decoding="async">
+      <img [src]="images[3].src" [attr.srcset]="images[3].srcset" sizes="(max-width: 1024px) 100vw, 440px"
+        [alt]="images[3].alt" class="main" loading="lazy" decoding="async">
+      <img [src]="images[4].src" [attr.srcset]="images[4].srcset" sizes="(max-width: 1024px) 48vw, 320px"
+        [alt]="images[4].alt" class="secondary" loading="lazy" decoding="async">
     </div>
     @if (itemApartado1) {
       <div class="intro-content">
@@ -117,7 +119,8 @@ picking the size for the screen, and it fades in over the poster once it is actu
 <div class="spacer-big tablet-hide"></div>
 
 @if (images.length >= 6) {
-  <app-grid-overlay [contenido]="itemApartado2" [imagen]="images[5].url"></app-grid-overlay>
+  <app-grid-overlay [contenido]="itemApartado2" [imagen]="images[5].src" [srcset]="images[5].srcset"
+    [alt]="images[5].alt"></app-grid-overlay>
 }
 
 <div class="spacer-big tablet-show"></div>

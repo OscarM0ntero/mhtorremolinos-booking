@@ -8,7 +8,8 @@
       <div [innerHTML]="contenido.texto"></div>
     </div>
     <div class="grid-image">
-      <img [src]="imagen" alt="" loading="lazy" decoding="async">
+      <img [src]="imagen" [attr.srcset]="srcset" sizes="(max-width: 1024px) 100vw, 65vw" [alt]="alt"
+        loading="lazy" decoding="async">
     </div>
     <div class="spacer-big tablet-show" style="order: 2"></div>
     <div class="spacer tablet-show" style="order: 4"></div>
