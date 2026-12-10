@@ -14,7 +14,12 @@
         "LEGAL": "Rechtlicher Hinweis",
         "PRIVACY": "Datenschutzrichtlinie",
         "COOKIES": "Cookies",
-        "CREATED": "Erstellt von"
+        "CREATED": "Erstellt von",
+        "REGISTRY": "Touristische Registrierungsnummer"
+    },
+    "REVIEWS": {
+        "TITLE": "Gästebewertungen auf Booking.com",
+        "ALL": "Alle Bewertungen auf Booking.com ansehen"
     },
     "HOME": {
         "BOOK": "JETZT BUCHEN",

@@ -14,7 +14,12 @@
         "LEGAL": "Legal Notice",
         "PRIVACY": "Privacy Policy",
         "COOKIES": "Cookies",
-        "CREATED": "Created by"
+        "CREATED": "Created by",
+        "REGISTRY": "Tourist registration number"
+    },
+    "REVIEWS": {
+        "TITLE": "Guest reviews on Booking.com",
+        "ALL": "See all reviews on Booking.com"
     },
     "HOME": {
         "BOOK": "BOOK NOW",

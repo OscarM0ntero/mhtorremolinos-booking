@@ -113,17 +113,21 @@
 	font-size: 19px;
 }
 
+/* The current page was marked by writing its name in the light green (--color-secondary),
+   which on the white bar has a contrast of 2:1 and was hard to read. The name keeps the
+   dark green and the bar under it says which page is open (no bold here: it would widen
+   the word and shift the rest of the menu on every page change). */
 .nav-item.active-nav {
 	border-bottom: 3px solid var(--color-primary);
-	color: var(--color-secondary);
 	border-radius: 20px 20px 0 0;
 	padding-bottom: 4px;
 
 }
 
 .nav-item.active-nav-mobile {
-	color: var(--color-secondary);
-	text-decoration: underline var(--color-primary);
+	font-weight: 700;
+	text-decoration: underline 3px var(--color-secondary);
+	text-underline-offset: 6px;
 }
 
 .logo {
@@ -219,7 +223,9 @@ mat-select.lang-select .mat-mdc-select-arrow-wrapper {
 	z-index: 100;
 	align-items: center;
 	justify-content: center;
-	height: 100px;
+	gap: 4px;
+	min-height: 100px;
+	box-sizing: border-box;
 	font-weight: bold;
 	background-color: var(--color-primary);
 	color: var(--color-neutral);
@@ -255,6 +261,13 @@ mat-select.lang-select .mat-mdc-select-arrow-wrapper {
 	text-align: center;
 }
 
+/* The tourist registration number has to appear wherever the flat is advertised, so it is
+   in the footer of every page and not only in the legal notice. */
+.registro {
+	font-weight: normal;
+	font-size: 14px;
+}
+
 a {
 	color: var(--color-text);
 	text-decoration: none;
@@ -275,7 +288,26 @@ a:hover {
 	}
 }
 
-@media (min-width: 769px) and (max-width: 1024px) {}
+/* Between 1025px and about 1180px the two halves of the menu kept their fixed minimum widths
+   (390px and 362px) plus the logo, so the bar was wider than the window and the page
+   scrolled sideways (1083px of page at 1040px). The links get a bit smaller instead. */
+@media (min-width: 1025px) and (max-width: 1180px) {
+	.navbar-section {
+		margin-left: 8px;
+		margin-right: 8px;
+	}
+
+	.right,
+	.left {
+		min-width: 0;
+	}
+
+	.nav-item {
+		padding-left: 6px;
+		padding-right: 6px;
+		font-size: 17px;
+	}
+}
 
 @media (max-width: 1024px) {
 

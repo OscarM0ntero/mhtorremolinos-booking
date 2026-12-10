@@ -1,0 +1,200 @@
+/* Before: narrow cards (about 150px of text at 1440px) in italics at 13-15px on the
+   tertiary green, the country and the negative text faded to a contrast of 2.8:1, and the
+   section kept the 20% side margins, so on a 1920px screen the three cards used less than
+   half of the width. Now the section is up to 1240px wide, the cards are light with full
+   contrast text at 16px, and the dots under the carousel say there are more. */
+.resenas {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    p-carousel {
+        display: block;
+        width: 100%;
+    }
+
+    /* PrimeNG stretches every slot to the height of the longest review; with the slot as
+       flex the card fills it and all cards end up the same height. */
+    ::ng-deep .p-carousel-item {
+        display: flex;
+    }
+
+    /* The default arrows are 14px and light grey: they cannot be seen on the cream background. */
+    ::ng-deep .p-carousel-prev-button,
+    ::ng-deep .p-carousel-next-button {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        color: var(--color-primary);
+        background-color: #fff;
+        border: 1px solid rgba(63, 75, 58, 0.18);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:hover {
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+        }
+    }
+
+    ::ng-deep .p-carousel-indicator-list {
+        padding: 12px 0 0;
+        gap: 4px;
+    }
+
+    /* Each dot keeps a 24px hit area; only the visible dot is small. */
+    ::ng-deep .p-carousel-indicator-button {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: transparent;
+
+        &::after {
+            content: '';
+            display: block;
+            width: 9px;
+            height: 9px;
+            margin: auto;
+            border-radius: 50%;
+            background-color: rgba(63, 75, 58, 0.3);
+        }
+    }
+
+    ::ng-deep .p-carousel-indicator-active .p-carousel-indicator-button::after {
+        background-color: var(--color-primary);
+    }
+}
+
+.tarjeta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 8px 10px;
+    padding: 24px 26px;
+    border-radius: 14px;
+    background-color: #fff;
+    border: 1px solid rgba(63, 75, 58, 0.1);
+    box-shadow: 0 2px 12px rgba(63, 75, 58, 0.06);
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+        box-shadow: 0 8px 24px rgba(63, 75, 58, 0.14);
+        transform: translateY(-2px);
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+.cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.comillas {
+    font-family: 'Della Respira', Georgia, serif;
+    font-size: 64px;
+    line-height: 0.8;
+    height: 32px;
+    color: var(--color-secondary);
+}
+
+.nota {
+    background-color: var(--color-primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: 17px;
+    border-radius: 8px 8px 8px 0;
+    padding: 5px 10px;
+}
+
+.titulo {
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.35;
+}
+
+.positivo {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.negativo {
+    font-size: 15px;
+    line-height: 1.55;
+    padding-top: 12px;
+    border-top: 1px solid rgba(63, 75, 58, 0.12);
+}
+
+.autor {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 6px;
+
+    img {
+        border-radius: 3px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    div {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+.nombre {
+    font-weight: 700;
+    font-size: 16px;
+}
+
+.origen {
+    font-size: 14px;
+}
+
+.todas {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 6px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    .material-symbols-outlined {
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 768px) {
+    .resenas {
+        padding: 0 8px;
+
+        /* On phones the arrows take a third of the width; the dots and swiping are enough. */
+        ::ng-deep .p-carousel-prev-button,
+        ::ng-deep .p-carousel-next-button {
+            display: none;
+        }
+    }
+
+    .tarjeta {
+        margin: 8px 6px;
+        padding: 20px;
+    }
+}

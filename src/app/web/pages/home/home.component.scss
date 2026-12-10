@@ -174,214 +174,45 @@ p {
     }
 }
 
+/* "Relájate. Disfruta.": two columns of the same width. The small photo used to be placed at
+   left: 46% of a column that narrows with the window while the text stayed put, so below
+   about 1366px it covered the first letters of every line (95px at 1100px). Now both photos
+   are sized as a share of their own column and the small one is anchored to its right edge,
+   so it can never leave the column, whatever the width. */
 .intro-section {
-    display: flex;
-    flex-direction: row;
-    max-width: 1200px;
-
-    margin-left: var(--desktop-margin);
-    margin-right: var(--desktop-margin-thin);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(32px, 5vw, 80px);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 var(--tiny-margin);
 
     .intro-imgs {
-        flex: 1;
-        width: 50%;
         position: relative;
 
-        .main {
-            position: relative;
+        img {
             display: block;
-            max-height: min(550px, 60vh);
-            aspect-ratio: 4 / 5;
             object-fit: cover;
+        }
+
+        .main {
+            width: 72%;
+            aspect-ratio: 4 / 5;
         }
 
         .secondary {
             position: absolute;
-            display: block;
+            right: 0;
             top: 25%;
-            left: 46%;
-            max-height: min(360px, 39vh);
-            height: auto;
+            width: 44%;
             aspect-ratio: 7 / 8;
-            object-fit: cover;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
         }
     }
 
-    .intro-content {
-        display: flex;
-        flex-direction: column;
-        text-align: left;
-        padding-left: 50px;
-        width: 45%;
-    }
-}
-
-.grid-overlay {
-    display: grid;
-    grid-template-columns:
-        2fr repeat(24, 1fr) 2fr;
-    grid-template-rows: repeat(24, 1fr);
-    row-gap: 11px;
-    column-gap: 11px;
-    position: relative;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.grid-overlay div {
-    min-width: 10px;
-    height: 10px;
-    border: 1px solid rgba(0, 0, 255, 0.2);
-}
-
-.divider {
-    display: flex;
-    justify-content: space-between;
-    gap: 2%;
-    align-items: center;
-    width: 100%;
-    flex-direction: row;
-}
-
-.empty-space {
-    flex: 1;
-    min-width: 49%;
-    align-self: stretch;
-}
-
-.resenas-section {
-    margin: 0 var(--desktop-margin);
-
-    /* PrimeNG stretches every carousel slot to the height of the longest review,
-       but the card kept its natural height: the cream background showed underneath
-       and some cards looked a different colour from others. With the slot as
-       flex the card fills the whole height and the three end up equal. */
-    ::ng-deep .p-carousel-item {
-        display: flex;
-    }
-
-    /* The default arrows are 14px and light grey: they cannot be seen on the cream background. */
-    ::ng-deep .p-carousel-prev-button .p-button,
-    ::ng-deep .p-carousel-next-button .p-button {
-        width: 44px;
-        height: 44px;
-        color: var(--color-primary);
-        background-color: rgba(255, 255, 255, 0.75);
-        border: 1px solid rgba(63, 75, 58, 0.18);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        transition: background-color 0.2s ease, box-shadow 0.2s ease;
-
-        svg {
-            width: 18px;
-            height: 18px;
-        }
-
-        &:hover {
-            background-color: #fff;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-        }
-    }
-
-    .resena-card {
-        flex: 1;
-        background-color: var(--color-tertiary);
-        border-radius: 16px;
-        padding: 28px;
-        margin: 8px 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        min-height: 180px;
-        text-decoration: none;
-        cursor: pointer;
-        transition: box-shadow 0.2s ease;
-
-        &:hover {
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-        }
-    }
-
-    .resena-flag {
-        width: 20px;
-        height: 15px;
-        object-fit: cover;
-        border-radius: 2px;
-        vertical-align: middle;
-        margin-right: 4px;
-    }
-
-    .resena-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-    }
-
-    .resena-meta {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .resena-nombre {
-        font-weight: 700;
-        font-size: 16px;
-        color: var(--color-primary);
-    }
-
-    .resena-pais {
-        font-size: 13px;
-        color: var(--color-primary);
-        opacity: 0.7;
-    }
-
-    .resena-score {
-        background-color: var(--color-primary);
-        color: var(--color-neutral);
-        font-weight: 700;
-        font-size: 18px;
-        border-radius: 8px;
-        padding: 6px 12px;
-        flex-shrink: 0;
-    }
-
-    .resena-titulo {
-        font-size: 15px;
-        font-weight: 700;
-        color: var(--color-primary);
-        margin: 0;
-    }
-
-    .resena-positivo {
-        font-size: 15px;
-        line-height: 1.6;
-        color: var(--color-primary);
-        margin: 0;
-        font-style: italic;
-    }
-
-    .resena-negativo {
-        font-size: 14px;
-        line-height: 1.5;
-        color: var(--color-primary);
-        opacity: 0.6;
-        margin: 0;
-        font-style: italic;
-    }
-}
-
-@media (max-width: 768px) {
-    .resenas-section {
-        margin: 0 var(--tiny-margin);
-
-        ::ng-deep .p-carousel-items-container {
-            .resena-card {
-                margin: 8px 4px;
-            }
-        }
+    .intro-content h2 {
+        margin-top: 0;
     }
 }
 
@@ -442,47 +273,30 @@ p {
     .intro-section {
         display: flex;
         flex-direction: column;
-
-
-        margin: 0 var(--phone-margin);
+        padding: 0;
 
         .intro-imgs {
-            width: calc(100vw - 2*var(--tiny-margin));
-            margin: 0 var(--tiny-margin);
-            justify-content: center;
+            width: 90%;
+            margin: 0 auto;
 
             .main {
-                position: relative;
-                display: block;
-                max-height: none;
                 width: 100%;
-                aspect-ratio: 4 / 5;
-                object-fit: cover;
-                z-index: 1 !important;
             }
 
             .secondary {
                 position: relative;
-                display: block;
                 top: -50px;
-                left: 0;
+                right: auto;
                 width: 48%;
-                height: auto;
-                margin: auto;
-                aspect-ratio: 7 / 8;
-                object-fit: cover;
-                z-index: 2 !important;
+                margin: 0 auto;
             }
         }
 
         .intro-content {
-            display: flex;
-            flex-direction: column;
-            padding: var(--tiny-margin);
-            z-index: 3 !important;
+            padding: 0 var(--tiny-margin);
             width: 100%;
+            box-sizing: border-box;
         }
+
     }
 }
-
-@media (min-width: 1025px) {}

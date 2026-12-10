@@ -64,7 +64,6 @@ picking the size for the screen, and it fades in over the poster once it is actu
     </div>
     @if (itemApartado1) {
       <div class="intro-content">
-        <div class="spacer-big tablet-hide"></div>
         <h2>{{ itemApartado1.titulo }}</h2>
         <div class="spacer"></div>
         <div [innerHTML]="itemApartado1.texto"></div>
@@ -83,36 +82,7 @@ picking the size for the screen, and it fades in over the poster once it is actu
 <div class="spacer-big"></div>
 
 @if (resenas.length > 0) {
-  <section class="resenas-section">
-    <p-carousel [value]="resenas" [numVisible]="3" [numScroll]="1" [circular]="true" [autoplayInterval]="5000" [responsiveOptions]="resenaResponsiveOptions">
-      <!-- #item, not pTemplate="item": the PrimeNG 22 Carousel looks the template up with
-           contentChild("item"), so with pTemplate the items came out empty. The
-           [pTemplate] directive still exists, so this compiled without warning. -->
-      <ng-template #item let-r>
-        <a class="resena-card" [href]="bookingReviewsUrl" target="_blank" rel="noopener" tabindex="-1">
-          <div class="resena-header">
-            <div class="resena-meta">
-              <span class="resena-nombre">{{ r.nombre }}</span>
-              <span class="resena-pais">
-                <img [src]="'https://flagcdn.com/w20/' + r.iso + '.png'" [alt]="r.pais" class="resena-flag" loading="lazy" width="20" height="15">
-                {{ r.pais }}
-              </span>
-            </div>
-            <div class="resena-score">{{ r.puntuacion }}</div>
-          </div>
-          @if (esTextoReal(r.titulo)) {
-            <p class="resena-titulo"><strong>{{ r.titulo }}</strong></p>
-          }
-          @if (esTextoReal(r.texto_positivo)) {
-            <p class="resena-positivo">"{{ r.texto_positivo }}"</p>
-          }
-          @if (esTextoReal(r.texto_negativo)) {
-            <p class="resena-negativo">"{{ r.texto_negativo }}"</p>
-          }
-        </a>
-      </ng-template>
-    </p-carousel>
-  </section>
+  <app-resenas-carrusel [resenas]="resenas"></app-resenas-carrusel>
 }
 
 <div class="spacer-big"></div>

@@ -1,0 +1,35 @@
+<section class="resenas" [attr.aria-label]="'REVIEWS.TITLE' | translate">
+  <!-- #item, not pTemplate="item": the PrimeNG 22 Carousel looks the template up with
+       contentChild("item"), so with pTemplate the items came out empty. -->
+  <p-carousel [value]="resenas" [numVisible]="3" [numScroll]="1" [circular]="resenas.length > 3"
+    [responsiveOptions]="opciones">
+    <ng-template #item let-r>
+      <a class="tarjeta" [href]="urlBooking" target="_blank" rel="noopener" tabindex="-1">
+        <div class="cabecera">
+          <span class="comillas" aria-hidden="true">&ldquo;</span>
+          <span class="nota">{{ r.puntuacion | number:'1.0-1' }}</span>
+        </div>
+        @if (esTextoReal(r.titulo)) {
+          <p class="titulo">{{ r.titulo }}</p>
+        }
+        @if (esTextoReal(r.texto_positivo)) {
+          <p class="positivo">{{ r.texto_positivo }}</p>
+        }
+        @if (esTextoReal(r.texto_negativo)) {
+          <p class="negativo">{{ r.texto_negativo }}</p>
+        }
+        <div class="autor">
+          <img [src]="'https://flagcdn.com/w40/' + r.iso + '.png'" alt="" width="24" height="18" loading="lazy">
+          <div>
+            <span class="nombre">{{ r.nombre }}</span>
+            <span class="origen">{{ nombrePais(r) }}@if (fechaEstancia(r.fecha_estancia); as fecha) { · {{ fecha }}}</span>
+          </div>
+        </div>
+      </a>
+    </ng-template>
+  </p-carousel>
+  <a class="todas" [href]="urlBooking" target="_blank" rel="noopener">
+    {{ 'REVIEWS.ALL' | translate }}
+    <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+  </a>
+</section>

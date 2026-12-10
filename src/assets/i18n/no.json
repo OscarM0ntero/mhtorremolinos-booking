@@ -14,7 +14,12 @@
         "LEGAL": "Juridisk Merknad",
         "PRIVACY": "Personvernerklæring",
         "COOKIES": "Informasjonskapsler",
-        "CREATED": "Laget av"
+        "CREATED": "Laget av",
+        "REGISTRY": "Turistregistreringsnummer"
+    },
+    "REVIEWS": {
+        "TITLE": "Gjesteomtaler på Booking.com",
+        "ALL": "Se alle omtalene på Booking.com"
     },
     "HOME": {
         "BOOK": "BESTILL NÅ",
