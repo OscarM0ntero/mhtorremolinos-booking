@@ -119,10 +119,13 @@ to a server running on port 4000 (`proxy.conf.json`).
 
 ## Booking flow
 
-1. The guest picks dates in the calendar. Unavailable days, and gaps shorter than the configured
+1. The guest picks dates in the calendar, which is always open on the booking page and starts on the
+   first month with a free day. Unavailable days, and gaps shorter than the configured
    minimum stay, cannot be selected. The first bookable check-in is **tomorrow** (Spanish time); the
    server enforces it on every booking with `primerDiaReservable()` (`src/api/utils/fechas.ts`).
-2. They choose a rate (refundable or non-refundable) and fill in their details.
+2. They choose a rate (refundable or non-refundable), fill in their details and accept the booking
+   terms, all on one page next to a summary with the price. The pay button stays enabled and, if
+   something is missing, lists it with a link to each field.
 3. The server **recalculates the price and re-checks availability**, creates the booking as `Pendiente`
    and redirects to Stripe Checkout. Only card payments are offered, so the charge is authorised
    immediately; deferred methods such as Klarna or SEPA direct debit are deliberately not accepted.

@@ -92,7 +92,18 @@
         "RATE-WINDOW-CLOSED": "Fleksibel pris er ikke tilgjengelig: det er mindre enn {{days}} dager til ankomst.",
         "VIEW-BOOKING": "Se bestillingen min",
         "ACCEPT-TERMS": "Jeg har lest og godtar",
-        "TERMS-LINK": "vilkårene for bestilling"
+        "TERMS-LINK": "vilkårene for bestilling",
+        "CHOOSE-CHECKIN": "Velg ankomstdag",
+        "CHOOSE-CHECKOUT": "Velg nå avreisedag",
+        "CHANGE-DATES": "Endre",
+        "LEGEND-FREE": "Ledig",
+        "LEGEND-BUSY": "Ikke ledig",
+        "CRIB-SHORT": "med barneseng",
+        "MISSING": "For å bestille mangler fortsatt:",
+        "MISSING-DATES": "Ledige datoer",
+        "MISSING-EMAIL": "En gyldig e-postadresse",
+        "MISSING-TERMS": "Å godta bestillingsvilkårene",
+        "REVIEW-AND-PAY": "Se over og betal"
     },
     "CONTACT": {
         "TITLE": "Kontaktskjema",

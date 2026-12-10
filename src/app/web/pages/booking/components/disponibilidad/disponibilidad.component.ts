@@ -1,11 +1,15 @@
-import { Component, OnInit, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, PLATFORM_ID } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { DisponibilidadService } from '../../../../../services/disponibilidad.service';
-import { MatCalendarCellClassFunction } from '@angular/material/datepicker';
+import {
+	DateRange, DefaultMatCalendarRangeStrategy, MAT_DATE_RANGE_SELECTION_STRATEGY, MatCalendar, MatCalendarCellClassFunction
+} from '@angular/material/datepicker';
+import { DateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { LoaderService } from '../../../../../services/loader.service';
 import { PagoCompletadoComponent } from './dialogs/pago-completado.component';
@@ -22,7 +26,9 @@ import { IdiomaService } from '../../../../../services/idioma.service';
 	templateUrl: './disponibilidad.component.html',
 	styleUrls: ['./disponibilidad.component.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
-	encapsulation: ViewEncapsulation.None
+	encapsulation: ViewEncapsulation.None,
+	// Range preview while choosing the check-out in the always-open calendar
+	providers: [{ provide: MAT_DATE_RANGE_SELECTION_STRATEGY, useClass: DefaultMatCalendarRangeStrategy }]
 })
 export class DisponibilidadComponent implements OnInit {
 	tokenCaptcha: string = '';
@@ -37,7 +43,14 @@ export class DisponibilidadComponent implements OnInit {
 	precioBase = 0;
 	precioTotal = 0;
 	numeroNoches = 0;
-	mostrarResumen = false;
+
+	@ViewChild('calendario') calendario?: MatCalendar<Date>;
+	rangoSeleccionado: DateRange<Date> | null = null;
+	inicioCalendario: Date | null = null;
+	readonly hoy = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+	// Set on the first press of the pay button: from then on the list of what is missing is shown
+	intentoPagar = false;
+	private formatosFecha = new Map<string, Intl.DateTimeFormat>();
 
 	tipoTarifa: 'cancelable' | 'no_cancelable' = 'no_cancelable';
 	descuentoNoCancelable = 10;
@@ -131,6 +144,7 @@ export class DisponibilidadComponent implements OnInit {
 		private snackBar: MatSnackBar,
 		private translate: TranslateService,
 		public idioma: IdiomaService,
+		private dateAdapter: DateAdapter<Date>,
 		@Inject(PLATFORM_ID) private platformId: Object
 	) { }
 
@@ -142,7 +156,22 @@ export class DisponibilidadComponent implements OnInit {
 				precio: Number(d.precio),
 				cancelable: d.cancelable ?? 1
 			}));
+			// The calendar is already on screen: open it on the first month with a free day (a fully
+			// booked month looked like there was nothing to book) and redraw it with the free and taken days
+			const hoy = this.formatearFechaLocal(this.hoy);
+			const primerLibre = this.disponibilidad.find(d => d.estado === 'disponible' && d.fecha >= hoy);
+			if (primerLibre && !this.fechaInicio) {
+				const [y, m] = primerLibre.fecha.split('-').map(Number);
+				// startAt covers data that arrives before the calendar exists; activeDate, after
+				this.inicioCalendario = new Date(y, m - 1, 1);
+				if (this.calendario) this.calendario.activeDate = this.inicioCalendario;
+			}
+			this.calendario?.updateTodaysDate();
 		});
+
+		// Month and day names of the calendar in the language of the page
+		this.ponerIdiomaCalendario();
+		this.translate.onLangChange.subscribe(() => this.ponerIdiomaCalendario());
 
 		this.configuracionService.getValor('descuento_no_cancelable').subscribe({
 			next: (cfg) => { this.descuentoNoCancelable = parseFloat(cfg.valor) || 10; },
@@ -198,6 +227,87 @@ export class DisponibilidadComponent implements OnInit {
 			// Remove the parameter from the URL
 			this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
 		});
+	}
+
+	private idiomaIntl(): string {
+		const idioma = this.translate.currentLang() || 'es';
+		return idioma === 'no' ? 'nb' : idioma; // Intl knows Norwegian as 'nb'
+	}
+
+	private ponerIdiomaCalendario(): void {
+		this.dateAdapter.setLocale(this.idiomaIntl());
+		this.calendario?.updateTodaysDate();
+	}
+
+	/** Dates in the visitor's language; the date pipe only has the Spanish locale data. */
+	fechaTexto(fecha: Date | string | null, opciones: Intl.DateTimeFormatOptions): string {
+		if (!fecha) return '';
+		const valor = typeof fecha === 'string' ? new Date(fecha + 'T00:00:00') : fecha;
+		const clave = this.idiomaIntl() + JSON.stringify(opciones);
+		let formato = this.formatosFecha.get(clave);
+		if (!formato) {
+			formato = new Intl.DateTimeFormat(this.idiomaIntl(), opciones);
+			this.formatosFecha.set(clave, formato);
+		}
+		return formato.format(valor);
+	}
+
+	/* Calendar always open. First click: check-in. Second click after it: check-out. A click on
+	   an earlier day, or once both are set, starts a new range. */
+	alElegirDia(dia: Date | null): void {
+		if (!dia) return;
+		if (!this.fechaInicio || this.fechaFin || dia <= this.fechaInicio) {
+			this.fechaInicio = dia;
+			this.fechaFin = null;
+		} else {
+			this.fechaFin = dia;
+		}
+		this.rangoSeleccionado = new DateRange(this.fechaInicio, this.fechaFin);
+		this.onRangoChange();
+		// The days that can be chosen depend on the check-in just picked
+		this.calendario?.updateTodaysDate();
+	}
+
+	borrarFechas(): void {
+		this.fechaInicio = null;
+		this.fechaFin = null;
+		this.rangoSeleccionado = null;
+		this.onRangoChange();
+		this.calendario?.updateTodaysDate();
+	}
+
+	/** What is still missing before paying, with the element to take the visitor to. */
+	pendientes(formulario: NgForm): { clave: string; campo: string }[] {
+		const lista: { clave: string; campo: string }[] = [];
+		const invalido = (nombre: string) => !!formulario.controls[nombre]?.invalid;
+		if (!this.fechaInicio || !this.fechaFin || this.precioTotal <= 0) lista.push({ clave: 'BOOKING.MISSING-DATES', campo: 'booking-fechas' });
+		if (invalido('nombre')) lista.push({ clave: 'BOOKING.NAME', campo: 'booking-nombre' });
+		if (invalido('apellidos')) lista.push({ clave: 'BOOKING.LAST-NAME', campo: 'booking-apellidos' });
+		if (invalido('email')) lista.push({ clave: 'BOOKING.MISSING-EMAIL', campo: 'booking-email' });
+		if (invalido('telefono') || invalido('prefijo')) lista.push({ clave: 'BOOKING.PHONE', campo: 'booking-telefono' });
+		if (!this.aceptaCondiciones) lista.push({ clave: 'BOOKING.MISSING-TERMS', campo: 'booking-condiciones' });
+		return lista;
+	}
+
+	/** Pay button: with everything filled in, the (invisible) reCAPTCHA and then Stripe. */
+	pagar(formulario: NgForm): void {
+		this.intentoPagar = true;
+		formulario.form.markAllAsTouched();
+		const faltan = this.pendientes(formulario);
+		if (faltan.length === 0) {
+			this.verificarCaptcha();
+		} else if (faltan.length === 1) {
+			this.irA(faltan[0].campo);
+		}
+	}
+
+	irA(id: string): void {
+		if (!isPlatformBrowser(this.platformId)) return;
+		const elemento = document.getElementById(id);
+		if (!elemento) return;
+		elemento.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		const enfocable = elemento.matches('input, textarea, button') ? elemento : elemento.querySelector<HTMLElement>('input, textarea, button');
+		enfocable?.focus({ preventScroll: true });
 	}
 
 	verificarCaptcha(): void {

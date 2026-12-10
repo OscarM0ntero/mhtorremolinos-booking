@@ -92,7 +92,18 @@
         "RATE-WINDOW-CLOSED": "Der flexible Tarif ist nicht verfügbar: bis zur Anreise sind es weniger als {{days}} Tage.",
         "VIEW-BOOKING": "Meine Buchung ansehen",
         "ACCEPT-TERMS": "Ich habe gelesen und akzeptiere die",
-        "TERMS-LINK": "Buchungsbedingungen"
+        "TERMS-LINK": "Buchungsbedingungen",
+        "CHOOSE-CHECKIN": "Wählen Sie den Anreisetag",
+        "CHOOSE-CHECKOUT": "Wählen Sie jetzt den Abreisetag",
+        "CHANGE-DATES": "Ändern",
+        "LEGEND-FREE": "Verfügbar",
+        "LEGEND-BUSY": "Nicht verfügbar",
+        "CRIB-SHORT": "mit Kinderbett",
+        "MISSING": "Zum Buchen fehlt noch:",
+        "MISSING-DATES": "Verfügbare Daten",
+        "MISSING-EMAIL": "Eine gültige E-Mail-Adresse",
+        "MISSING-TERMS": "Die Buchungsbedingungen akzeptieren",
+        "REVIEW-AND-PAY": "Prüfen und bezahlen"
     },
     "CONTACT": {
         "TITLE": "Kontaktformular",
