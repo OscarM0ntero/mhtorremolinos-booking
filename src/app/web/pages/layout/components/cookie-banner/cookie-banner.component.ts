@@ -6,6 +6,7 @@
 import { Component, OnInit, Inject, PLATFORM_ID, ChangeDetectionStrategy } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ConsentimientoService } from '../../../../../services/consentimiento.service';
+import { IdiomaService } from '../../../../../services/idioma.service';
 
 @Component({
 	selector: 'app-cookie-banner',
@@ -19,6 +20,7 @@ export class CookieBannerComponent implements OnInit {
 
 	constructor(
 		private consentimiento: ConsentimientoService,
+		public idioma: IdiomaService,
 		@Inject(PLATFORM_ID) private platformId: Object
 	) { }
 

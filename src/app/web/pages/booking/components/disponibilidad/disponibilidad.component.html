@@ -403,7 +403,7 @@
                     <mat-checkbox [(ngModel)]="aceptaCondiciones" name="aceptaCondiciones">
                       {{ 'BOOKING.ACCEPT-TERMS' | translate }}
                     </mat-checkbox>
-                    <a href="/legal#booking" target="_blank" rel="noopener">{{ 'BOOKING.TERMS-LINK' | translate }}</a>
+                    <a [href]="idioma.ruta('/legal') + '#booking'" target="_blank" rel="noopener">{{ 'BOOKING.TERMS-LINK' | translate }}</a>
                   </div>
                   <div class="summary-actions">
                     <button mat-stroked-button type="button" (click)="mostrarResumen = false" class="submitButton">

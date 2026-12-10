@@ -3,6 +3,7 @@ import { Title, Meta } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { filter, merge, take } from 'rxjs';
+import { IDIOMAS, IDIOMA_PRINCIPAL, conPrefijo, quitarPrefijo } from '../idiomas';
 
 /** Public address of the site; canonical and og:url are built from it. */
 export const URL_SITIO = 'https://www.mhtorremolinos.com';
@@ -76,6 +77,24 @@ export class SeoService {
 		this.ponerCanonica(canonica);
 		if (canonica) this.meta.updateTag({ property: 'og:url', content: canonica });
 		else this.meta.removeTag('property="og:url"');
+		this.ponerAlternativas(privada ? null : quitarPrefijo(this.rutaLimpia()));
+	}
+
+	/* hreflang: tells search engines that "/galeria", "/en/galeria", "/de/galeria" and
+	   "/no/galeria" are the same page in four languages, so each searcher is shown theirs.
+	   x-default is the Spanish address, the one the server sends on by browser language. */
+	private ponerAlternativas(ruta: string | null): void {
+		this.document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(e => e.remove());
+		if (!ruta) return;
+		const enlaces: [string, string][] = IDIOMAS.map(i => [i, URL_SITIO + conPrefijo(ruta, i)]);
+		enlaces.push(['x-default', URL_SITIO + conPrefijo(ruta, IDIOMA_PRINCIPAL)]);
+		for (const [hreflang, href] of enlaces) {
+			const enlace = this.document.createElement('link');
+			enlace.setAttribute('rel', 'alternate');
+			enlace.setAttribute('hreflang', hreflang);
+			enlace.setAttribute('href', href);
+			this.document.head.appendChild(enlace);
+		}
 	}
 
 	// Deepest route with a `seo` value; routes without one inherit their parent's

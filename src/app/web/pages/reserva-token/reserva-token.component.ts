@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { LoaderService } from '../../../services/loader.service';
+import { IdiomaService } from '../../../services/idioma.service';
 import { ConfirmarCancelacionComponent } from './confirmar-cancelacion.component';
 
 @Component({
@@ -31,7 +32,8 @@ export class ReservaTokenComponent implements OnInit {
 		private dialog: MatDialog,
 		private snackBar: MatSnackBar,
 		private translate: TranslateService,
-		private loader: LoaderService
+		private loader: LoaderService,
+		public idioma: IdiomaService
 	) { }
 
 	ngOnInit(): void {

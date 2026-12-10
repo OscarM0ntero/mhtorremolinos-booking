@@ -1,6 +1,5 @@
 // Base class for every component that loads images or text from the database
-import { OnInit, OnDestroy, Directive, PLATFORM_ID, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { OnInit, OnDestroy, Directive } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ContenidoWebService } from '../services/contenido-web.service';
 import { Contenido, ContenidoService } from '../services/contenido.service';
@@ -15,7 +14,6 @@ export abstract class ContenidoBaseComponent implements OnInit, OnDestroy {
   lang: string = 'es';
 
   private subs: Subscription[] = [];
-  private readonly plataforma = inject(PLATFORM_ID);
 
   constructor(
     private readonly contenido: ContenidoService,
@@ -44,14 +42,6 @@ export abstract class ContenidoBaseComponent implements OnInit, OnDestroy {
         }
       })
     );
-
-    // There is no localStorage on the server: it keeps 'es', the language the SSR
-    // renders. Without this guard ngOnInit threw "localStorage is not defined"
-    // during the render and the page was left half-rendered.
-    if (isPlatformBrowser(this.plataforma)) {
-      const lang = localStorage.getItem('lang');
-      if (lang) this.lang = lang;
-    }
   }
 
   ngOnDestroy(): void {
