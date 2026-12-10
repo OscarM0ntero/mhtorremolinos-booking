@@ -26,6 +26,10 @@ export class LayoutComponent implements OnInit {
 	mobileMenuOpen = false;
 	selectedLang = 'es';
 	cargando = true;
+	// The reCAPTCHA widget, and with it Google's script (~360 KB and third-party cookies),
+	// only exists on the pages whose forms use it
+	necesitaCaptcha = false;
+	private readonly rutasConCaptcha = ['/reservar', '/contacto', '/iniciar-sesion'];
 
 	idiomas = [
 		{ codigo: 'es', nombre: 'Español', bandera: 'assets/flags/spain.png' },
@@ -41,6 +45,15 @@ export class LayoutComponent implements OnInit {
 		private loader: LoaderService,
 		@Inject(PLATFORM_ID) private platformId: any
 	) {
+		// Both on the server and in the browser, so the server-rendered HTML already
+		// matches (no widget outside the pages that need it)
+		this.necesitaCaptcha = this.usaCaptcha(this.router.url);
+		this.router.events.subscribe(event => {
+			if (event instanceof NavigationEnd) {
+				this.necesitaCaptcha = this.usaCaptcha(event.urlAfterRedirects);
+			}
+		});
+
 		if (isPlatformBrowser(this.platformId)) {
 			// Subscribe to the global loader state
 			this.loader.cargando$.subscribe(valor => this.cargando = valor);
@@ -58,9 +71,7 @@ export class LayoutComponent implements OnInit {
 					setTimeout(() => this.loader.ocultar(), 100);
 				}
 				if (event instanceof NavigationEnd) {
-					const url = event.urlAfterRedirects;
-					const mostrar = ['/reservar', '/contacto', '/iniciar-sesion'].some(r => url.includes(r));
-					document.body.classList.toggle('show-recaptcha', mostrar);
+					document.body.classList.toggle('show-recaptcha', this.necesitaCaptcha);
 				}
 			});
 		} else {
@@ -82,6 +93,10 @@ export class LayoutComponent implements OnInit {
 			this.translate.use(lang);
 			this.selectedLang = lang;
 		}
+	}
+
+	private usaCaptcha(url: string): boolean {
+		return this.rutasConCaptcha.some(r => url.includes(r));
 	}
 
 	// Returns the supported language that best matches the browser preferences

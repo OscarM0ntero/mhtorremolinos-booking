@@ -1,19 +1,28 @@
 <!-- Home page, the first one loaded in the layout when entering the site -->
-<video muted onloadedmetadata="this.muted = true" playsinline autoplay loop preload="auto" class="vid">
-  <source src="assets/VIDEO_01_silent.mp4" type="video/mp4" />
-</video>
+<!-- Hero. Everything in it is in the server-rendered HTML and painted at once: the poster
+(the first frame of the video, so the change is invisible), the veil and the button. The
+video has no source in that HTML: the browser gives it one after start-up (iniciarVideoHero),
+picking the size for the screen, and it fades in over the poster once it is actually playing. -->
+<section class="hero">
+  <img class="hero-poster" src="assets/hero/hero-poster-1280.webp"
+    srcset="assets/hero/hero-poster-640.webp 640w, assets/hero/hero-poster-1280.webp 1280w, assets/hero/hero-poster-1920.webp 1920w"
+    sizes="100vw" width="1920" height="1080" alt="" fetchpriority="high" />
+  <video #videoHero class="hero-video" [class.visible]="videoReproduciendo" muted playsinline loop
+    preload="none" aria-hidden="true" (playing)="videoReproduciendo = true"></video>
 
-<div class="vid-opacity">
   <div class="hero-cta">
     <button class="book-button" [routerLink]="['reservar']">{{ 'HOME.BOOK' | translate }}</button>
     <!-- The price comes raw from the DB and was shown as "90.00" (English decimal point and
     two decimals that are almost never needed). The number pipe formats it with the
-    app's 'es' LOCALE_ID: 90 -> "90", 90.5 -> "90,5". -->
-    @if (precioMinimo) {
-      <span class="precio-desde">{{ 'HOME.FROM_PRICE' | translate:{ precio: (precioMinimo | number:'1.0-2') } }}</span>
-    }
+    app's 'es' LOCALE_ID: 90 -> "90", 90.5 -> "90,5".
+    The line is always there, empty until the price arrives, so the button does not move. -->
+    <span class="precio-desde">
+      @if (precioMinimo) {
+        {{ 'HOME.FROM_PRICE' | translate:{ precio: (precioMinimo | number:'1.0-2') } }}
+      }
+    </span>
   </div>
-</div>
+</section>
 
 <div class="spacer"></div>
 
@@ -48,8 +57,8 @@
 @if (images.length >= 5) {
   <section class="intro-section">
     <div class="intro-imgs">
-      <img [src]="images[3].url" alt="Foto Intro 1" class="main">
-      <img [src]="images[4].url_thumbnail" alt="Foto Intro 2" class="secondary">
+      <img [src]="images[3].url" alt="Foto Intro 1" class="main" loading="lazy" decoding="async">
+      <img [src]="images[4].url_thumbnail" alt="Foto Intro 2" class="secondary" loading="lazy" decoding="async">
     </div>
     @if (itemApartado1) {
       <div class="intro-content">
@@ -83,7 +92,7 @@
             <div class="resena-meta">
               <span class="resena-nombre">{{ r.nombre }}</span>
               <span class="resena-pais">
-                <img [src]="'https://flagcdn.com/w20/' + r.iso + '.png'" [alt]="r.pais" class="resena-flag">
+                <img [src]="'https://flagcdn.com/w20/' + r.iso + '.png'" [alt]="r.pais" class="resena-flag" loading="lazy" width="20" height="15">
                 {{ r.pais }}
               </span>
             </div>

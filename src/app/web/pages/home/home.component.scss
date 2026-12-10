@@ -11,51 +11,68 @@ p {
     text-align: left;
 }
 
-.vid {
-    width: 100%;
-    height: calc(100vh - var(--navbar-height));
-    object-fit: cover;
-    z-index: 1;
-}
-
-.vid-opacity {
-    position: absolute;
+/* Hero: poster, video, veil and call to action stacked in one box. Nothing in it has an
+   entrance animation any more: the button used to fade in at 0.3s, the price at 0.45s and
+   the veil over 6s, on top of a background that stayed empty until the video arrived, so the
+   pieces showed up one by one. On top of that, this component skips hydration, so the
+   browser rebuilds it once it starts and every animation started again: the button showed,
+   vanished and faded in a second time. Now the first paint already has the final picture
+   and the rebuild changes nothing visible.
+   svh: on phones 100vh includes the address bar and pushed the bottom of the hero off screen. */
+.hero {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
-    top: var(--navbar-height);
-    left: 0;
     width: 100%;
     height: calc(100vh - var(--navbar-height));
-    z-index: 2;
+    height: calc(100svh - var(--navbar-height));
+    min-height: 320px;
+    overflow: hidden;
+    /* Close to the average colour of the poster */
+    background-color: #8d8478;
 }
 
-/* The dark veil lives in a pseudo-element and is animated through opacity, not
-   background-color: opacity is composited by the GPU, so the fade is smooth
-   even with a video repainting frame by frame underneath.
-   It used to animate background-color with a 3s delay and the default ease curve:
-   nothing happened for 3s and then 80% of the darkening came in 1.5s, which is
-   what felt like an abrupt change. Now the curve is linear and spreads the
-   darkening evenly over 6s. */
-.vid-opacity::before {
+/* A 40×22 px copy of the poster (306 bytes) travels inside the page's own CSS, so the hero
+   shows a blurred version of the picture on the very first paint, while the real poster is
+   still downloading, instead of an empty or flat background. */
+.hero::before {
     content: '';
     position: absolute;
     inset: 0;
-    background-color: #000;
-    opacity: 0;
-    animation: fadeBg 6s linear 0.5s forwards;
-    pointer-events: none;
+    background: center / cover no-repeat url('data:image/webp;base64,UklGRioBAABXRUJQVlA4IB4BAADQBgCdASooABYAPu1ws1KppiSipWmZMB2JYwC/Oy3zqQxpAy03kZLLCBgsxu6hEk2LMB9jWmTGLIDAlEJHKgAA/tNzkGHpJgzD+xqzzsG2EwNgo6NjXYQX3X14orzBCEyqPjyY8uOA3cRlFij3oQmQxVKnvxq7+bsspuwtMNKLSpl7vQdwc/E6viCGb0a9B9RzpNfDA1e5OtGdO7bPqhw4IbTAnvcf5z+HjwKyJovJhH408w2P/QgoKx5FtX50G33sspJwZ25ocKUeA/Hs8Dofm4bjB0xX/os7A2sMy+seaIUAiunyULDnchfx1K5vIX3QR8U5c34veG9y0g0WI33NEg1/Jh8FQyc18r21/oBCsQUTFtJyRvDuyusrrwAA');
+    filter: blur(18px);
+    transform: scale(1.08);
 }
 
-// Fade animation of the home video
-@keyframes fadeBg {
-    from {
-        opacity: 0;
-    }
+.hero-poster,
+.hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 
-    to {
-        opacity: 0.4;
+/* The video sits on top of the poster, invisible until it is really playing. Since the
+   poster is its first frame, the fade only shows the image starting to move. */
+.hero-video {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+
+    &.visible {
+        opacity: 1;
     }
+}
+
+/* Constant dark veil, from the first paint. It used to grow from 0 to 0.4 over 6s, so the
+   picture kept changing for several seconds after the button was already there. */
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.28);
+    pointer-events: none;
 }
 
 .hero-cta {
@@ -68,11 +85,9 @@ p {
     text-align: center;
 }
 
-/* Local scrim. The global veil (.vid-opacity::before) fades in gradually from
-   transparent, so during the first seconds there is no contrast at all and the
-   white text gets lost over the bright frames of the video. This very blurred
-   dark ellipse lives only behind the CTA block: it gives contrast from the first
-   frame without touching the veil fade or darkening the whole video. */
+/* Local scrim: a very blurred dark ellipse only behind the CTA block. With the light veil
+   above it is what keeps the white text readable over the bright window of the video
+   without darkening the whole picture. */
 .hero-cta::before {
     content: '';
     position: absolute;
@@ -94,8 +109,8 @@ p {
     font-weight: 500;
     letter-spacing: 0.04em;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-    opacity: 0;
-    animation: fadeInButton 0.8s ease 0.45s forwards;
+    /* Same height empty or full, so nothing moves when the price arrives */
+    min-height: 1.4em;
 }
 
 /* The light green got lost over the video (bright, very detailed background).
@@ -107,13 +122,9 @@ p {
     border: none;
     border-radius: 8px;
     background-color: var(--color-primary);
-    opacity: 0;
     color: #fff;
     font-weight: 600;
     letter-spacing: 0.06em;
-    /* The main CTA cannot be invisible while the visitor decides whether to
-       stay: it used to take 7s to be fully visible (2s delay + 5s fade). */
-    animation: fadeInButton 0.8s ease 0.3s forwards;
     cursor: pointer;
     text-decoration: none;
     font-size: 16px;
@@ -126,17 +137,6 @@ p {
     background-color: #4d5c46;
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-}
-
-// Animation of the booking button and price
-@keyframes fadeInButton {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
 }
 
 .capacity-section {

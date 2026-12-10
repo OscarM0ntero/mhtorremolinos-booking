@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, ViewChild, afterNextRender } from '@angular/core';
 import { ContenidoWebService } from '../../../services/contenido-web.service';
 import { TranslateService } from '@ngx-translate/core';
 import { ContenidoBaseComponent } from '../../../shared/contenido-base.component';
@@ -37,6 +37,10 @@ export class HomeComponent extends ContenidoBaseComponent {
 
 	resenas: Resena[] = [];
 
+	@ViewChild('videoHero') videoHero?: ElementRef<HTMLVideoElement>;
+	videoReproduciendo = false;
+	private observadorVideo?: IntersectionObserver;
+
 	constructor(
 		contenido: ContenidoService,
 		contenidoWeb: ContenidoWebService,
@@ -48,6 +52,50 @@ export class HomeComponent extends ContenidoBaseComponent {
 		private resenasService: ResenasService
 	) {
 		super(contenido, contenidoWeb, imagenes, translate, 'home');
+		// Browser only: afterNextRender never runs during the server render
+		afterNextRender(() => this.iniciarVideoHero());
+	}
+
+	/* The hero video gets its source here, in the browser, rather than in the HTML:
+	   - the poster (its first frame) is already on screen, so there is no rush, and the
+	     video no longer competes with the page's own files while it loads;
+	   - a phone gets the 720p file (2.7 MB) and only large screens the 1080p one (5 MB);
+	   - nothing is downloaded for visitors who ask for reduced motion or to save data:
+	     they keep the poster. */
+	private iniciarVideoHero(): void {
+		const video = this.videoHero?.nativeElement;
+		if (!video) return;
+
+		const conexion = (navigator as any).connection;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		if (conexion?.saveData || /(^|-)2g$/.test(conexion?.effectiveType ?? '')) return;
+
+		const pixelesAncho = (video.clientWidth || window.innerWidth) * (window.devicePixelRatio || 1);
+		video.src = `assets/hero/hero-${pixelesAncho > 1300 ? '1080' : '720'}.mp4`;
+		// The muted attribute in the template does not always reach the DOM property, and
+		// browsers only autoplay muted videos
+		video.muted = true;
+		this.reproducirVideo(video);
+
+		// Paused while scrolled out of view: it only costs battery and CPU there
+		if ('IntersectionObserver' in window) {
+			this.observadorVideo = new IntersectionObserver(([entrada]) => {
+				if (entrada.isIntersecting) this.reproducirVideo(video);
+				else video.pause();
+			});
+			this.observadorVideo.observe(video);
+		}
+	}
+
+	private reproducirVideo(video: HTMLVideoElement): void {
+		// play() is rejected if the browser blocks autoplay (iOS Low Power Mode, for
+		// example): the poster simply stays, which is the intended fallback
+		video.play().catch(() => { });
+	}
+
+	override ngOnDestroy(): void {
+		this.observadorVideo?.disconnect();
+		super.ngOnDestroy();
 	}
 
 	override async ngOnInit(): Promise<void> {
