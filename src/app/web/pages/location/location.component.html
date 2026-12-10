@@ -1,12 +1,29 @@
-<!-- Location section -->
-@if (itemUbicacion) {
-  <div class="location-content">
-    <div class="spacer-big"></div>
+<!-- Location section: the text and Oscar's own Google My Maps map (route to the beach, train,
+shops, restaurants). The map is the same as before, but it no longer loads with the page: it
+weighs ~2.4 MB in 78 requests, so it is inserted once the page has loaded and the map's box is
+on screen (or close to it). Meanwhile its box shows a light placeholder of the same size. -->
+<div class="location-content">
+  <div class="spacer-big"></div>
+  @if (itemUbicacion) {
     <h3>{{ itemUbicacion.titulo }}</h3>
     <div [innerHTML]="itemUbicacion.texto"></div>
-    <iframe src="https://www.google.com/maps/d/embed?mid=12V03WS6KgCsFfTmgcsLeh9rgSujDOlk&hl=es&ehbc=2E312F"
-      style="width: 100%; height: 600px; border: 0;">
-    </iframe>
-    <div class="spacer-big"></div>
+  }
+
+  <div class="mapa" #mapa>
+    @if (urlMapa()) {
+      <iframe [src]="urlMapa()" [title]="'LOCATION.MAP_TITLE' | translate" (load)="mapaCargado.set(true)"
+        allowfullscreen></iframe>
+    }
+    @if (!mapaCargado()) {
+      <div class="mapa-espera" aria-hidden="true">
+        <span class="material-symbols-outlined">location_on</span>
+        <span>{{ 'LOCATION.MAP_LOADING' | translate }}</span>
+      </div>
+    }
   </div>
-}
+  <a class="mapa-enlace" [href]="enlaceMapa" target="_blank" rel="noopener">
+    {{ 'LOCATION.OPEN_MAP' | translate }}
+  </a>
+
+  <div class="spacer-big"></div>
+</div>

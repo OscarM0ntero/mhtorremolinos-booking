@@ -23,6 +23,11 @@
         "MORE": "SE MER",
         "FROM_PRICE": "Fra {{precio}}€/natt"
     },
+    "LOCATION": {
+        "MAP_TITLE": "Kart over området rundt M&H Torremolinos",
+        "MAP_LOADING": "Laster inn kartet…",
+        "OPEN_MAP": "Åpne kartet i Google Maps"
+    },
     "BOOKING": {
         "TITLE": "Bestill oppholdet ditt",
         "TITLE2": "Reservasjonsdetaljer",
