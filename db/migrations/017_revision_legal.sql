@@ -4,8 +4,8 @@
 -- 20 Legal notice: drops the sentence that repeated "(persona física)".
 -- 21 Privacy: guest registration through Hola Huésped (data, retention of 3 years under
 --    RD 933/2021, processor), and Cloudflare as processor.
--- 22 Cookies: name, owner and duration of each one, and the new "Cookie settings" link in the
---    footer to change the choice.
+-- 22 Cookies: a table with the name, purpose, owner and duration of each one, and the new
+--    "Cookie settings" link in the footer to change the choice.
 -- 23 Booking terms: capacity of 5 guests plus 1 baby in the cot, one pet (assistance dogs free),
 --    cancellation by the owner without a blanket exclusion of compensation for double bookings,
 --    and online guest registration with Hola Huésped.
@@ -61,7 +61,7 @@ UPDATE contenido SET
      <li><strong>Telefónica Soluciones de Informática y Comunicaciones de España S.A.U.</strong> — Proveedor de correo electrónico: envío de los correos relativos a tu reserva.</li>
      <li><strong>Google Ireland Ltd.</strong> — reCAPTCHA (seguridad de los formularios) y, si lo aceptas, Google Analytics.</li>
      <li><strong>Cloudflare, Inc.</strong> — red de entrega y seguridad por la que pasa el tráfico del sitio (dirección IP y datos técnicos de la conexión).</li>
-     <li><strong>Hola Huésped</strong> — registro en línea de los viajeros y comunicación de sus datos al Ministerio del Interior en nombre del titular.</li>
+     <li><strong>Qukio Labs, S.L. (Hola Huésped)</strong> — registro en línea de los viajeros y comunicación de sus datos al Ministerio del Interior en nombre del titular.</li>
  </ul>
  <p>Además, los datos de viajeros exigidos por la normativa de hospedaje se comunican al <strong>Ministerio del Interior</strong> a través de Hola Huésped, y a la Administración los datos exigidos por la normativa fiscal.</p>
  <p>Algunos de estos proveedores pueden tratar datos fuera del Espacio Económico Europeo. En tal caso, las transferencias se amparan en las <strong>cláusulas contractuales tipo</strong> de la Comisión Europea o en decisiones de adecuación.</p>
@@ -110,7 +110,7 @@ UPDATE contenido SET
      <li><strong>Telefónica Soluciones de Informática y Comunicaciones de España S.A.U.</strong> — Email service provider: sending the emails relating to your booking.</li>
      <li><strong>Google Ireland Ltd.</strong> — reCAPTCHA (form security) and, if you accept, Google Analytics.</li>
      <li><strong>Cloudflare, Inc.</strong> — content delivery and security network the site''s traffic passes through (IP address and technical connection data).</li>
-     <li><strong>Hola Huésped</strong> — online guest registration and submission of the guests'' details to the Spanish Ministry of the Interior on the owner''s behalf.</li>
+     <li><strong>Qukio Labs, S.L. (Hola Huésped)</strong> — online guest registration and submission of the guests'' details to the Spanish Ministry of the Interior on the owner''s behalf.</li>
  </ul>
  <p>In addition, the guest details required by Spanish accommodation regulations are reported to the <strong>Ministry of the Interior</strong> through Hola Huésped, and tax-related data to the tax administration.</p>
  <p>Some of these providers may process data outside the European Economic Area. Where that happens, transfers rely on the European Commission''s <strong>standard contractual clauses</strong> or on adequacy decisions.</p>
@@ -159,7 +159,7 @@ UPDATE contenido SET
      <li><strong>Telefónica Soluciones de Informática y Comunicaciones de España S.A.U.</strong> — E-Mail-Anbieter: Versand der Nachrichten zu Ihrer Buchung.</li>
      <li><strong>Google Ireland Ltd.</strong> — reCAPTCHA (Sicherheit der Formulare) und, sofern Sie zustimmen, Google Analytics.</li>
      <li><strong>Cloudflare, Inc.</strong> — Netzwerk für Auslieferung und Sicherheit, über das der Datenverkehr der Website läuft (IP-Adresse und technische Verbindungsdaten).</li>
-     <li><strong>Hola Huésped</strong> — Online-Gästeregistrierung und Übermittlung der Gästedaten an das spanische Innenministerium im Auftrag der Inhaberin.</li>
+     <li><strong>Qukio Labs, S.L. (Hola Huésped)</strong> — Online-Gästeregistrierung und Übermittlung der Gästedaten an das spanische Innenministerium im Auftrag der Inhaberin.</li>
  </ul>
  <p>Darüber hinaus werden die nach spanischem Beherbergungsrecht erforderlichen Gästedaten über Hola Huésped an das <strong>Innenministerium</strong> und die steuerlich erforderlichen Daten an die Finanzverwaltung übermittelt.</p>
  <p>Einige dieser Anbieter können Daten außerhalb des Europäischen Wirtschaftsraums verarbeiten. In diesem Fall stützen sich die Übermittlungen auf die <strong>Standardvertragsklauseln</strong> der Europäischen Kommission oder auf Angemessenheitsbeschlüsse.</p>
@@ -208,7 +208,7 @@ UPDATE contenido SET
      <li><strong>Telefónica Soluciones de Informática y Comunicaciones de España S.A.U.</strong> — E-postleverandør: utsending av e-poster om bestillingen din.</li>
      <li><strong>Google Ireland Ltd.</strong> — reCAPTCHA (sikkerhet i skjemaene) og, dersom du godtar, Google Analytics.</li>
      <li><strong>Cloudflare, Inc.</strong> — nettverk for levering og sikkerhet som trafikken til nettstedet går gjennom (IP-adresse og tekniske tilkoblingsdata).</li>
-     <li><strong>Hola Huésped</strong> — nettbasert gjesteregistrering og innsending av gjestenes opplysninger til det spanske innenriksdepartementet på vegne av eieren.</li>
+     <li><strong>Qukio Labs, S.L. (Hola Huésped)</strong> — nettbasert gjesteregistrering og innsending av gjestenes opplysninger til det spanske innenriksdepartementet på vegne av eieren.</li>
  </ul>
  <p>I tillegg meldes gjesteopplysningene som kreves etter spansk overnattingsregelverk til <strong>innenriksdepartementet</strong> via Hola Huésped, og skatteopplysninger til skattemyndighetene.</p>
  <p>Enkelte av disse leverandørene kan behandle opplysninger utenfor EØS. I så fall bygger overføringene på Europakommisjonens <strong>standard personvernbestemmelser</strong> eller på tilstrekkelighetsbeslutninger.</p>
@@ -226,17 +226,24 @@ UPDATE contenido SET
     texto_es = '<p>Una cookie es un pequeño archivo que un sitio web guarda en tu dispositivo. Este sitio utiliza las mínimas imprescindibles y, además, cookies de análisis que <strong>solo se activan si las aceptas</strong>.</p>
  
  <p><strong>Cookies necesarias</strong> (no requieren consentimiento)</p>
- <ul>
-     <li><strong>Idioma</strong> (<code>idioma</code>, propia, 1 año): recuerda el idioma que eliges en la web.</li>
-     <li><strong>Preferencia de cookies</strong> (<code>consentimiento_cookies</code>, almacenamiento local del navegador, sin caducidad): guarda si has aceptado o rechazado, para no volver a preguntarte.</li>
-     <li><strong>Sesión de administración</strong> (almacenamiento local del navegador): mantiene identificado al administrador dentro del panel. No se genera en visitas normales.</li>
-     <li><strong>Google reCAPTCHA</strong> (<code>_GRECAPTCHA</code>, de Google, 6 meses): protege los formularios de reserva, contacto e inicio de sesión frente a envíos automatizados. No se emplea para publicidad ni para elaborar perfiles.</li>
- </ul>
+ <div class="tabla-legal"><table>
+     <thead><tr><th>Nombre</th><th>Para qué sirve</th><th>Titular</th><th>Duración</th></tr></thead>
+     <tbody>
+         <tr><td><code>idioma</code></td><td>Recuerda el idioma que eliges en la web.</td><td>Propia</td><td>1 año</td></tr>
+         <tr><td><code>consentimiento_cookies</code><br><small>almacenamiento local</small></td><td>Guarda si has aceptado o rechazado las cookies analíticas, para no volver a preguntarte.</td><td>Propia</td><td>Hasta que cambies tu elección</td></tr>
+         <tr><td><code>token</code><br><small>almacenamiento local</small></td><td>Mantiene identificado al administrador dentro del panel. No se genera en visitas normales.</td><td>Propia</td><td>Hasta cerrar la sesión</td></tr>
+         <tr><td><code>_GRECAPTCHA</code></td><td>Google reCAPTCHA: protege los formularios de reserva, contacto e inicio de sesión frente a envíos automatizados. No se emplea para publicidad ni para elaborar perfiles.</td><td>Google</td><td>6 meses</td></tr>
+     </tbody>
+ </table></div>
  
  <p><strong>Cookies analíticas</strong> (requieren tu consentimiento)</p>
- <ul>
-     <li><strong>Google Analytics</strong> (<code>_ga</code>, <code>_ga_*</code>): permite saber cuántas personas visitan el sitio y qué páginas consultan, de forma agregada, para mejorarlo. Caducan a los dos años como máximo.</li>
- </ul>
+ <div class="tabla-legal"><table>
+     <thead><tr><th>Nombre</th><th>Para qué sirve</th><th>Titular</th><th>Duración</th></tr></thead>
+     <tbody>
+         <tr><td><code>_ga</code></td><td>Google Analytics: distingue de forma anónima a cada visitante para contar las visitas, de forma agregada.</td><td>Google</td><td>2 años</td></tr>
+         <tr><td><code>_ga_*</code></td><td>Google Analytics: mantiene el estado de la visita para saber qué páginas se consultan.</td><td>Google</td><td>2 años</td></tr>
+     </tbody>
+ </table></div>
  <p>Estas cookies <strong>no se cargan hasta que pulsas «Aceptar»</strong> en el aviso que aparece al entrar. Si pulsas «Rechazar», no se instalan y el sitio funciona con normalidad: rechazarlas no limita el acceso a ningún contenido ni impide reservar.</p>
  
  <p><strong>Cómo cambiar tu decisión</strong></p>
@@ -245,17 +252,24 @@ UPDATE contenido SET
     texto_en = '<p>A cookie is a small file that a website stores on your device. This site uses only the strictly necessary ones plus analytics cookies, which are <strong>only enabled if you accept them</strong>.</p>
  
  <p><strong>Necessary cookies</strong> (no consent required)</p>
- <ul>
-     <li><strong>Language</strong> (<code>idioma</code>, first-party, 1 year): remembers the language you choose on the site.</li>
-     <li><strong>Cookie preference</strong> (<code>consentimiento_cookies</code>, browser local storage, no expiry): stores whether you accepted or rejected, so you are not asked again.</li>
-     <li><strong>Administration session</strong> (browser local storage): keeps the administrator signed in within the panel. It is not created during ordinary visits.</li>
-     <li><strong>Google reCAPTCHA</strong> (<code>_GRECAPTCHA</code>, set by Google, 6 months): protects the booking, contact and login forms against automated submissions. It is not used for advertising or profiling.</li>
- </ul>
+ <div class="tabla-legal"><table>
+     <thead><tr><th>Name</th><th>Purpose</th><th>Set by</th><th>Duration</th></tr></thead>
+     <tbody>
+         <tr><td><code>idioma</code></td><td>Remembers the language you choose on the site.</td><td>This site</td><td>1 year</td></tr>
+         <tr><td><code>consentimiento_cookies</code><br><small>local storage</small></td><td>Stores whether you accepted or rejected the analytics cookies, so you are not asked again.</td><td>This site</td><td>Until you change your choice</td></tr>
+         <tr><td><code>token</code><br><small>local storage</small></td><td>Keeps the administrator signed in within the panel. It is not created during ordinary visits.</td><td>This site</td><td>Until signing out</td></tr>
+         <tr><td><code>_GRECAPTCHA</code></td><td>Google reCAPTCHA: protects the booking, contact and login forms against automated submissions. It is not used for advertising or profiling.</td><td>Google</td><td>6 months</td></tr>
+     </tbody>
+ </table></div>
  
  <p><strong>Analytics cookies</strong> (require your consent)</p>
- <ul>
-     <li><strong>Google Analytics</strong> (<code>_ga</code>, <code>_ga_*</code>): tells us, in aggregate, how many people visit the site and which pages they view, so we can improve it. They expire after two years at most.</li>
- </ul>
+ <div class="tabla-legal"><table>
+     <thead><tr><th>Name</th><th>Purpose</th><th>Set by</th><th>Duration</th></tr></thead>
+     <tbody>
+         <tr><td><code>_ga</code></td><td>Google Analytics: tells visitors apart anonymously to count visits, in aggregate.</td><td>Google</td><td>2 years</td></tr>
+         <tr><td><code>_ga_*</code></td><td>Google Analytics: keeps the state of the visit to know which pages are viewed.</td><td>Google</td><td>2 years</td></tr>
+     </tbody>
+ </table></div>
  <p>These cookies <strong>are not loaded until you press "Accept"</strong> in the notice shown when you arrive. If you press "Reject" they are not installed and the site works normally: rejecting them does not restrict access to any content and does not prevent you from booking.</p>
  
  <p><strong>How to change your decision</strong></p>
@@ -264,17 +278,24 @@ UPDATE contenido SET
     texto_de = '<p>Ein Cookie ist eine kleine Datei, die eine Website auf Ihrem Gerät speichert. Diese Website verwendet nur die unbedingt erforderlichen Cookies sowie Analyse-Cookies, die <strong>nur nach Ihrer Zustimmung</strong> aktiviert werden.</p>
  
  <p><strong>Notwendige Cookies</strong> (keine Einwilligung erforderlich)</p>
- <ul>
-     <li><strong>Sprache</strong> (<code>idioma</code>, eigenes Cookie, 1 Jahr): merkt sich die auf der Website gewählte Sprache.</li>
-     <li><strong>Cookie-Einstellung</strong> (<code>consentimiento_cookies</code>, lokaler Speicher des Browsers, ohne Ablauf): speichert, ob Sie zugestimmt oder abgelehnt haben, damit Sie nicht erneut gefragt werden.</li>
-     <li><strong>Verwaltungssitzung</strong> (lokaler Speicher des Browsers): hält die Administratorin im Verwaltungsbereich angemeldet. Bei gewöhnlichen Besuchen wird sie nicht gesetzt.</li>
-     <li><strong>Google reCAPTCHA</strong> (<code>_GRECAPTCHA</code>, von Google, 6 Monate): schützt die Buchungs-, Kontakt- und Anmeldeformulare vor automatisierten Einsendungen. Es wird nicht für Werbung oder Profiling verwendet.</li>
- </ul>
+ <div class="tabla-legal"><table>
+     <thead><tr><th>Name</th><th>Zweck</th><th>Anbieter</th><th>Dauer</th></tr></thead>
+     <tbody>
+         <tr><td><code>idioma</code></td><td>Merkt sich die auf der Website gewählte Sprache.</td><td>Diese Website</td><td>1 Jahr</td></tr>
+         <tr><td><code>consentimiento_cookies</code><br><small>lokaler Speicher</small></td><td>Speichert, ob Sie den Analyse-Cookies zugestimmt oder sie abgelehnt haben, damit Sie nicht erneut gefragt werden.</td><td>Diese Website</td><td>Bis Sie Ihre Wahl ändern</td></tr>
+         <tr><td><code>token</code><br><small>lokaler Speicher</small></td><td>Hält die Administratorin im Verwaltungsbereich angemeldet. Bei gewöhnlichen Besuchen wird er nicht gesetzt.</td><td>Diese Website</td><td>Bis zur Abmeldung</td></tr>
+         <tr><td><code>_GRECAPTCHA</code></td><td>Google reCAPTCHA: schützt die Buchungs-, Kontakt- und Anmeldeformulare vor automatisierten Einsendungen. Es wird nicht für Werbung oder Profiling verwendet.</td><td>Google</td><td>6 Monate</td></tr>
+     </tbody>
+ </table></div>
  
  <p><strong>Analyse-Cookies</strong> (Einwilligung erforderlich)</p>
- <ul>
-     <li><strong>Google Analytics</strong> (<code>_ga</code>, <code>_ga_*</code>): zeigt in aggregierter Form, wie viele Personen die Website besuchen und welche Seiten sie ansehen, damit wir sie verbessern können. Sie laufen nach höchstens zwei Jahren ab.</li>
- </ul>
+ <div class="tabla-legal"><table>
+     <thead><tr><th>Name</th><th>Zweck</th><th>Anbieter</th><th>Dauer</th></tr></thead>
+     <tbody>
+         <tr><td><code>_ga</code></td><td>Google Analytics: unterscheidet Besucher anonym, um Besuche zusammengefasst zu zählen.</td><td>Google</td><td>2 Jahre</td></tr>
+         <tr><td><code>_ga_*</code></td><td>Google Analytics: speichert den Stand des Besuchs, um zu erfahren, welche Seiten aufgerufen werden.</td><td>Google</td><td>2 Jahre</td></tr>
+     </tbody>
+ </table></div>
  <p>Diese Cookies werden <strong>erst geladen, wenn Sie im Hinweis auf „Akzeptieren" klicken</strong>. Wenn Sie „Ablehnen" wählen, werden sie nicht gesetzt und die Website funktioniert normal: Eine Ablehnung schränkt weder den Zugang zu Inhalten ein noch verhindert sie eine Buchung.</p>
  
  <p><strong>Ihre Entscheidung ändern</strong></p>
@@ -283,17 +304,24 @@ UPDATE contenido SET
     texto_no = '<p>En informasjonskapsel er en liten fil som et nettsted lagrer på enheten din. Dette nettstedet bruker kun de strengt nødvendige, i tillegg til analysekapsler som <strong>bare aktiveres hvis du godtar dem</strong>.</p>
  
  <p><strong>Nødvendige informasjonskapsler</strong> (krever ikke samtykke)</p>
- <ul>
-     <li><strong>Språk</strong> (<code>idioma</code>, førstepart, 1 år): husker språket du velger på nettstedet.</li>
-     <li><strong>Samtykkevalg</strong> (<code>consentimiento_cookies</code>, nettleserens lokale lagring, utløper ikke): lagrer om du har godtatt eller avslått, slik at du ikke blir spurt på nytt.</li>
-     <li><strong>Administrasjonsøkt</strong> (nettleserens lokale lagring): holder administratoren innlogget i administrasjonspanelet. Den opprettes ikke ved vanlige besøk.</li>
-     <li><strong>Google reCAPTCHA</strong> (<code>_GRECAPTCHA</code>, fra Google, 6 måneder): beskytter bestillings-, kontakt- og innloggingsskjemaene mot automatiserte innsendinger. Brukes ikke til annonsering eller profilering.</li>
- </ul>
+ <div class="tabla-legal"><table>
+     <thead><tr><th>Navn</th><th>Formål</th><th>Satt av</th><th>Varighet</th></tr></thead>
+     <tbody>
+         <tr><td><code>idioma</code></td><td>Husker språket du velger på nettstedet.</td><td>Dette nettstedet</td><td>1 år</td></tr>
+         <tr><td><code>consentimiento_cookies</code><br><small>lokal lagring</small></td><td>Lagrer om du har godtatt eller avslått analysekapslene, slik at du ikke blir spurt på nytt.</td><td>Dette nettstedet</td><td>Til du endrer valget</td></tr>
+         <tr><td><code>token</code><br><small>lokal lagring</small></td><td>Holder administratoren innlogget i administrasjonspanelet. Den opprettes ikke ved vanlige besøk.</td><td>Dette nettstedet</td><td>Til utlogging</td></tr>
+         <tr><td><code>_GRECAPTCHA</code></td><td>Google reCAPTCHA: beskytter bestillings-, kontakt- og innloggingsskjemaene mot automatiserte innsendinger. Brukes ikke til annonsering eller profilering.</td><td>Google</td><td>6 måneder</td></tr>
+     </tbody>
+ </table></div>
  
  <p><strong>Analysekapsler</strong> (krever ditt samtykke)</p>
- <ul>
-     <li><strong>Google Analytics</strong> (<code>_ga</code>, <code>_ga_*</code>): viser samlet hvor mange som besøker nettstedet og hvilke sider de ser på, slik at vi kan forbedre det. De utløper etter høyst to år.</li>
- </ul>
+ <div class="tabla-legal"><table>
+     <thead><tr><th>Navn</th><th>Formål</th><th>Satt av</th><th>Varighet</th></tr></thead>
+     <tbody>
+         <tr><td><code>_ga</code></td><td>Google Analytics: skiller besøkende anonymt fra hverandre for å telle besøk samlet.</td><td>Google</td><td>2 år</td></tr>
+         <tr><td><code>_ga_*</code></td><td>Google Analytics: holder rede på besøket for å vite hvilke sider som vises.</td><td>Google</td><td>2 år</td></tr>
+     </tbody>
+ </table></div>
  <p>Disse kapslene <strong>lastes ikke før du trykker «Godta»</strong> i varselet som vises når du kommer inn. Trykker du «Avslå», settes de ikke, og nettstedet fungerer som normalt: å avslå begrenser ikke tilgangen til innhold og hindrer deg ikke i å bestille.</p>
  
  <p><strong>Slik endrer du valget ditt</strong></p>

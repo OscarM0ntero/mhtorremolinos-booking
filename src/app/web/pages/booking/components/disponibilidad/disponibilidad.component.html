@@ -225,7 +225,7 @@
           </div>
           <div class="aside-row">
             <span>{{ 'BOOKING.GUESTS2' | translate }}</span>
-            <strong>{{ reserva.huespedes }}@if (reserva.conBebe) { · {{ 'BOOKING.CRIB-SHORT' | translate }}}</strong>
+            <strong>{{ reserva.huespedes }}@if (reserva.conBebe) { · {{ 'BOOKING.SUMMARY-BABY' | translate }}}@if (reserva.conMascota) { · {{ 'BOOKING.SUMMARY-PET' | translate }}}</strong>
           </div>
           <div class="aside-row aside-row--badge">
             <span>{{ 'BOOKING.RATE-TYPE' | translate }}</span>

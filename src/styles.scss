@@ -223,6 +223,70 @@ h1 {
     h3[id] {
         scroll-margin-top: calc(var(--navbar-height) + 20px);
     }
+
+    // Cookie list of the legal texts (stored in the database); scrolls sideways on narrow phones
+    .tabla-legal {
+        overflow-x: auto;
+        margin: 8px 0 18px;
+    }
+
+    table {
+        width: 100%;
+        min-width: 560px;
+        border-collapse: collapse;
+        font-size: 0.85em;
+        line-height: 1.4;
+    }
+
+    th,
+    td {
+        text-align: left;
+        vertical-align: top;
+        padding: 8px 10px;
+        border-bottom: 1px solid #e2ded4;
+    }
+
+    th {
+        color: var(--color-primary);
+        border-bottom-width: 2px;
+    }
+
+    td small {
+        color: #5c5c5c;
+    }
+
+    // Phones: each row becomes a small card (name, purpose, then "owner · duration")
+    @media (max-width: 700px) {
+        table {
+            min-width: 0;
+        }
+
+        thead {
+            display: none;
+        }
+
+        tr {
+            display: block;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2ded4;
+        }
+
+        td {
+            display: block;
+            padding: 2px 0;
+            border: 0;
+        }
+
+        td:nth-child(3),
+        td:nth-child(4) {
+            display: inline;
+            color: #5c5c5c;
+        }
+
+        td:nth-child(3)::after {
+            content: ' · ';
+        }
+    }
 }
 
 .location-content {
