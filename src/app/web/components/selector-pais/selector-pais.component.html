@@ -1,0 +1,34 @@
+<mat-form-field appearance="fill" class="campo-pais">
+  <mat-label>{{ 'BOOKING.COUNTRY-CODE' | translate }}</mat-label>
+  <input matInput type="text" [id]="idCampo" [ngModel]="valor" (ngModelChange)="alEscribir($event)"
+    [ngModelOptions]="{ standalone: true }" [matAutocomplete]="lista" (focus)="alEnfocar($event)" (blur)="alSalir()"
+    autocomplete="off" spellcheck="false" [placeholder]="'BOOKING.COUNTRY-SEARCH' | translate" />
+  <span matSuffix class="flecha-pais" aria-hidden="true"></span>
+  <mat-autocomplete #lista="matAutocomplete" [displayWith]="mostrar" (optionSelected)="elegir($event.option.value)"
+    [panelWidth]="300" class="panel-paises" [autoActiveFirstOption]="!!busqueda">
+    @if (encontradas; as lista) {
+      @for (o of lista; track o.iso) {
+        <mat-option [value]="o" [class.pais-actual]="o.iso === pais?.iso">
+          <span class="pais-nombre">{{ o.nombre }}</span><span class="pais-codigo">{{ o.codigo }}</span>
+        </mat-option>
+      } @empty {
+        <mat-option disabled>{{ 'BOOKING.COUNTRY-NONE' | translate }}</mat-option>
+      }
+    } @else {
+      <mat-optgroup [label]="'BOOKING.COUNTRIES-FREQUENT' | translate">
+        @for (o of habituales; track o.iso) {
+          <mat-option [value]="o" [class.pais-actual]="o.iso === pais?.iso">
+            <span class="pais-nombre">{{ o.nombre }}</span><span class="pais-codigo">{{ o.codigo }}</span>
+          </mat-option>
+        }
+      </mat-optgroup>
+      <mat-optgroup [label]="'BOOKING.COUNTRIES-ALL' | translate">
+        @for (o of todas; track o.iso) {
+          <mat-option [value]="o" [class.pais-actual]="o.iso === pais?.iso">
+            <span class="pais-nombre">{{ o.nombre }}</span><span class="pais-codigo">{{ o.codigo }}</span>
+          </mat-option>
+        }
+      </mat-optgroup>
+    }
+  </mat-autocomplete>
+</mat-form-field>

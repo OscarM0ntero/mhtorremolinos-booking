@@ -34,6 +34,7 @@ import { RecoverPasswordComponent } from './pages/login/recover-password/recover
 import { LoginMenuComponent } from './pages/login/login-menu/login-menu.component';
 import { ReservaTokenComponent } from './pages/reserva-token/reserva-token.component';
 import { CookieBannerComponent } from './pages/layout/components/cookie-banner/cookie-banner.component';
+import { SelectorPaisComponent } from './components/selector-pais/selector-pais.component';
 
 registerLocaleData(localeEs);
 
@@ -56,6 +57,7 @@ registerLocaleData(localeEs);
         LoginMenuComponent,
         ReservaTokenComponent,
         CookieBannerComponent,
+        SelectorPaisComponent,
         // AdminModule and ClientModule are lazy-loaded → not declared here
     ],
     imports: [

@@ -2,7 +2,7 @@
      to them, the price, the terms and the pay button. It used to be two steps, each with a
      disabled button that did not say what was missing. -->
 <!-- No (ngSubmit): Enter in a field must not start the payment -->
-<form #reservaForm="ngForm" class="booking-page outline-form" (submit)="$event.preventDefault()">
+<form #reservaForm="ngForm" class="booking-page outline-form form-claro" (submit)="$event.preventDefault()">
   <header class="booking-header">
     <h1>{{ 'BOOKING.TITLE' | translate }}</h1>
   </header>
@@ -12,10 +12,10 @@
 
       <!-- 1. Stay -->
       <h3 class="booking-section-title">{{ 'BOOKING.TITLE2' | translate }}</h3>
-      <mat-form-field appearance="outline" class="campo-huespedes">
+      <mat-form-field appearance="fill" class="campo-huespedes">
         <mat-label>{{ 'BOOKING.GUEST-NUM' | translate }}</mat-label>
         <mat-select id="booking-huespedes" name="huespedes" [(ngModel)]="reserva.huespedes" required
-          class="guest" [panelClass]="'guest-panel'">
+          class="guest" [panelClass]="'guest-panel'" [errorStateMatcher]="trasIntento">
           @for (i of [1,2,3,4,5]; track i) {
             <mat-option [value]="i">
               {{ i }} {{ i | i18nPlural: pluralMap | translate }}
@@ -31,7 +31,11 @@
           @if (!fechaInicio) {
             {{ 'BOOKING.CHOOSE-CHECKIN' | translate }}
           } @else if (!fechaFin) {
-            {{ 'BOOKING.CHOOSE-CHECKOUT' | translate }}
+            @if (minNoches > 1) {
+              {{ 'BOOKING.CHOOSE-CHECKOUT-MIN' | translate: { n: minNoches } }}
+            } @else {
+              {{ 'BOOKING.CHOOSE-CHECKOUT' | translate }}
+            }
           } @else {
             <strong>{{ fechaTexto(fechaInicio, { day: 'numeric', month: 'short' }) }} → {{ fechaTexto(fechaFin, { day: 'numeric', month: 'short', year: 'numeric' }) }}</strong>
             · {{ numeroNoches }} {{ numeroNoches | i18nPlural: nochesPluralMap | translate }}
@@ -142,46 +146,40 @@
       <!-- 2. Guest -->
       <h3 class="booking-section-title">{{ 'BOOKING.TITLE3' | translate }}</h3>
       <div class="fields-grid">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="fill">
           <mat-label>{{ 'BOOKING.NAME' | translate }}</mat-label>
-          <input matInput id="booking-nombre" name="nombre" [(ngModel)]="reserva.nombre" required autocomplete="given-name" />
+          <input matInput id="booking-nombre" name="nombre" [(ngModel)]="reserva.nombre" required autocomplete="given-name"
+            [errorStateMatcher]="trasIntento" />
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="fill">
           <mat-label>{{ 'BOOKING.LAST-NAME' | translate }}</mat-label>
-          <input matInput id="booking-apellidos" name="apellidos" [(ngModel)]="reserva.apellidos" required autocomplete="family-name" />
+          <input matInput id="booking-apellidos" name="apellidos" [(ngModel)]="reserva.apellidos" required autocomplete="family-name"
+            [errorStateMatcher]="trasIntento" />
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="fill">
           <mat-label>Email</mat-label>
           <input matInput id="booking-email" type="email" name="email" [(ngModel)]="reserva.email"
-            required #emailRef="ngModel" email autocomplete="email" />
-          @if (emailRef.invalid && emailRef.touched) {
-            <mat-error>
-              @if (emailRef.errors?.['required']) {
-                {{ 'BOOKING.EMAIL-WARN1' | translate }}
-              }
-              @if (emailRef.errors?.['email']) {
-                {{ 'BOOKING.EMAIL-WARN2' | translate }}
-              }
-            </mat-error>
-          }
+            required #emailRef="ngModel" email autocomplete="email" [errorStateMatcher]="trasIntento" />
+          <mat-error>
+            @if (emailRef.errors?.['required']) {
+              {{ 'BOOKING.EMAIL-WARN1' | translate }}
+            } @else {
+              {{ 'BOOKING.EMAIL-WARN2' | translate }}
+            }
+          </mat-error>
         </mat-form-field>
         <div class="tlf-container">
-          <mat-form-field appearance="outline" class="pre">
-            <mat-label>+</mat-label>
-            <mat-select id="booking-prefijo" [(ngModel)]="reserva.prefijo" name="prefijo" required>
-              @for (p of prefijos; track p) {
-                <mat-option [value]="p">{{ p }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="tlf">
+          <app-selector-pais class="pre" idCampo="booking-prefijo" [prefijo]="reserva.prefijo"
+            (prefijoChange)="reserva.prefijo = $event; prefijoElegido = true"></app-selector-pais>
+          <mat-form-field appearance="fill" class="tlf">
             <mat-label>{{ 'BOOKING.PHONE' | translate }}</mat-label>
-            <input matInput id="booking-telefono" name="telefono" type="tel" [(ngModel)]="reserva.telefono"
-              required autocomplete="tel-national" />
+            <input matInput id="booking-telefono" name="telefono" type="tel" [ngModel]="reserva.telefono"
+              (ngModelChange)="alCambiarTelefono($event)" required autocomplete="tel-national"
+              [errorStateMatcher]="trasIntento" />
           </mat-form-field>
         </div>
       </div>
-      <mat-form-field appearance="outline" class="note">
+      <mat-form-field appearance="fill" class="note">
         <mat-label>{{ 'BOOKING.NOTE' | translate }}</mat-label>
         <textarea matInput id="booking-nota" name="nota" [(ngModel)]="reserva.nota"
           style="min-height: 110px;"></textarea>
@@ -220,19 +218,26 @@
             }
           </p>
           <div class="aside-divider"></div>
-          <details class="aside-noches">
-            <summary class="aside-row">
-              <span>{{ preciosVariables ? '~' : '' }}{{ precioPorNoche | currency:'EUR':'symbol':'1.2-2':'es-ES' }} × {{ numeroNoches }}
-                {{ numeroNoches | i18nPlural: nochesPluralMap | translate }}</span>
-              <strong>{{ precioHabitacion | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
-            </summary>
-            @for (dia of dias; track dia.fecha) {
-              <div class="aside-row aside-row--noche">
-                <span>{{ fechaTexto(dia.fecha, { weekday: 'short', day: 'numeric', month: 'short' }) }}</span>
-                <span>{{ dia.precio | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</span>
-              </div>
-            }
-          </details>
+          <div class="aside-row">
+            <span>{{ preciosVariables ? '~' : '' }}{{ precioPorNoche | currency:'EUR':'symbol':'1.2-2':'es-ES' }} × {{ numeroNoches }}
+              {{ numeroNoches | i18nPlural: nochesPluralMap | translate }}</span>
+            <strong>{{ precioHabitacion | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+          </div>
+          <button type="button" class="ver-noches" [class.abierto]="verNoches" (click)="verNoches = !verNoches"
+            [attr.aria-expanded]="verNoches" aria-controls="precio-noches">
+            {{ (verNoches ? 'BOOKING.HIDE-NIGHTS' : 'BOOKING.SHOW-NIGHTS') | translate }}
+            <span class="chevron" aria-hidden="true"></span>
+          </button>
+          @if (verNoches) {
+            <div class="lista-noches" id="precio-noches">
+              @for (dia of dias; track dia.fecha) {
+                <div class="aside-row aside-row--noche">
+                  <span>{{ fechaTexto(dia.fecha, { weekday: 'short', day: 'numeric', month: 'short' }) }}</span>
+                  <span>{{ dia.precio | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</span>
+                </div>
+              }
+            </div>
+          }
           @if (reserva.conMascota) {
             <div class="aside-row">
               <span>{{ 'BOOKING.PET2' | translate }} ({{ numeroNoches }} × {{ precioMascotaNoche }} €)</span>
@@ -277,6 +282,11 @@
           {{ 'BOOKING.PAY' | translate }}@if (precioTotal > 0) { · {{ precioTotal | currency:'EUR':'symbol':'1.2-2':'es-ES' }}}
         </button>
 
+        <!-- The floating reCAPTCHA badge covered the summary; Google allows hiding it if this notice is shown -->
+        <p class="aviso-recaptcha">
+          {{ 'BOOKING.RECAPTCHA-1' | translate }}<a [href]="'https://policies.google.com/privacy?hl=' + idioma.actual()" target="_blank" rel="noopener">{{ 'BOOKING.RECAPTCHA-PRIVACY' | translate }}</a>{{ 'BOOKING.RECAPTCHA-2' | translate }}<a [href]="'https://policies.google.com/terms?hl=' + idioma.actual()" target="_blank" rel="noopener">{{ 'BOOKING.RECAPTCHA-TERMS' | translate }}</a>{{ 'BOOKING.RECAPTCHA-3' | translate }}
+        </p>
+
         <!-- What is still missing, instead of a disabled button that does not say why -->
         @if (intentoPagar && pendientes(reservaForm).length > 0) {
           <div class="pendientes" role="alert">
@@ -293,7 +303,7 @@
   </div>
 
   <!-- Phones: the total is always in sight, with a shortcut to the summary and the pay button -->
-  @if (precioTotal > 0) {
+  @if (precioTotal > 0 && !resumenVisible) {
     <div class="barra-movil">
       <div>
         <span class="barra-movil-total">{{ precioTotal | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</span>

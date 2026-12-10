@@ -103,7 +103,20 @@
         "MISSING-DATES": "Ledige datoer",
         "MISSING-EMAIL": "En gyldig e-postadresse",
         "MISSING-TERMS": "Å godta bestillingsvilkårene",
-        "REVIEW-AND-PAY": "Se over og betal"
+        "REVIEW-AND-PAY": "Se over og betal",
+        "COUNTRY-CODE": "Land",
+        "COUNTRY-SEARCH": "Søk etter land eller kode",
+        "COUNTRY-NONE": "Ingen land passer",
+        "COUNTRIES-FREQUENT": "Vanlige",
+        "COUNTRIES-ALL": "Alle land",
+        "CHOOSE-CHECKOUT-MIN": "Velg nå avreisedag (minst {{n}} netter)",
+        "SHOW-NIGHTS": "Se prisen for hver natt",
+        "HIDE-NIGHTS": "Skjul prisen for hver natt",
+        "RECAPTCHA-1": "Beskyttet av reCAPTCHA. Googles ",
+        "RECAPTCHA-PRIVACY": "personvernerklæring",
+        "RECAPTCHA-2": " og ",
+        "RECAPTCHA-TERMS": "vilkår for bruk",
+        "RECAPTCHA-3": " gjelder."
     },
     "CONTACT": {
         "TITLE": "Kontaktskjema",

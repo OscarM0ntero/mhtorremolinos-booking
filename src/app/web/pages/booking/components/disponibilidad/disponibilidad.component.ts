@@ -1,4 +1,6 @@
-import { Component, OnInit, ViewEncapsulation, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import {
+	AfterViewInit, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewEncapsulation, ChangeDetectionStrategy, ViewChild
+} from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { isPlatformBrowser } from '@angular/common';
 import { Inject, PLATFORM_ID } from '@angular/core';
@@ -9,13 +11,13 @@ import { DisponibilidadService } from '../../../../../services/disponibilidad.se
 import {
 	DateRange, DefaultMatCalendarRangeStrategy, MAT_DATE_RANGE_SELECTION_STRATEGY, MatCalendar, MatCalendarCellClassFunction
 } from '@angular/material/datepicker';
-import { DateAdapter } from '@angular/material/core';
+import { DateAdapter, ErrorStateMatcher } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { LoaderService } from '../../../../../services/loader.service';
 import { PagoCompletadoComponent } from './dialogs/pago-completado.component';
 import { environment } from '../../../../../../environments/environment';
 import { LayoutComponent } from '../../../layout/layout.component';
-import { PREFIJOS_TELEFONO } from '../../../../../shared/prefijos';
+import { prefijoPorIdioma, separarPrefijo } from '../../../../../shared/paises-telefono';
 import { ReservasService } from '../../../../../services/reservas.service';
 import { ConfiguracionService } from '../../../../../services/configuracion.service';
 import { IdiomaService } from '../../../../../services/idioma.service';
@@ -30,7 +32,7 @@ import { IdiomaService } from '../../../../../services/idioma.service';
 	// Range preview while choosing the check-out in the always-open calendar
 	providers: [{ provide: MAT_DATE_RANGE_SELECTION_STRATEGY, useClass: DefaultMatCalendarRangeStrategy }]
 })
-export class DisponibilidadComponent implements OnInit {
+export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy {
 	tokenCaptcha: string = '';
 	siteKey = environment.recaptchaSiteKey;
 
@@ -50,6 +52,14 @@ export class DisponibilidadComponent implements OnInit {
 	readonly hoy = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
 	// Set on the first press of the pay button: from then on the list of what is missing is shown
 	intentoPagar = false;
+	// Fields turn red only after the first press of the pay button, not as soon as one is left empty
+	readonly trasIntento: ErrorStateMatcher = { isErrorState: (control) => !!(control?.invalid && this.intentoPagar) };
+	// The visitor chose a country code: changing the page language no longer changes it
+	prefijoElegido = false;
+	verNoches = false;
+	// On phones the bar with the total hides while the summary itself is on screen
+	resumenVisible = false;
+	private observador?: IntersectionObserver;
 	private formatosFecha = new Map<string, Intl.DateTimeFormat>();
 
 	tipoTarifa: 'cancelable' | 'no_cancelable' = 'no_cancelable';
@@ -117,8 +127,6 @@ export class DisponibilidadComponent implements OnInit {
 		nota: ''
 	};
 
-	prefijos = PREFIJOS_TELEFONO;
-
 	dias: any = [];
 	precioPorNoche = 0;
 
@@ -145,6 +153,8 @@ export class DisponibilidadComponent implements OnInit {
 		private translate: TranslateService,
 		public idioma: IdiomaService,
 		private dateAdapter: DateAdapter<Date>,
+		private zona: NgZone,
+		private elemento: ElementRef<HTMLElement>,
 		@Inject(PLATFORM_ID) private platformId: Object
 	) { }
 
@@ -171,7 +181,11 @@ export class DisponibilidadComponent implements OnInit {
 
 		// Month and day names of the calendar in the language of the page
 		this.ponerIdiomaCalendario();
-		this.translate.onLangChange.subscribe(() => this.ponerIdiomaCalendario());
+		this.reserva.prefijo = prefijoPorIdioma(this.translate.currentLang());
+		this.translate.onLangChange.subscribe(() => {
+			this.ponerIdiomaCalendario();
+			if (!this.prefijoElegido && !this.reserva.telefono) this.reserva.prefijo = prefijoPorIdioma(this.translate.currentLang());
+		});
 
 		this.configuracionService.getValor('descuento_no_cancelable').subscribe({
 			next: (cfg) => { this.descuentoNoCancelable = parseFloat(cfg.valor) || 10; },
@@ -227,6 +241,32 @@ export class DisponibilidadComponent implements OnInit {
 			// Remove the parameter from the URL
 			this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
 		});
+	}
+
+	ngAfterViewInit(): void {
+		if (!isPlatformBrowser(this.platformId) || typeof IntersectionObserver === 'undefined') return;
+		const resumen = this.elemento.nativeElement.querySelector('#resumen');
+		if (!resumen) return;
+		this.observador = new IntersectionObserver(([entrada]) => {
+			this.zona.run(() => this.resumenVisible = entrada.isIntersecting);
+		});
+		this.observador.observe(resumen);
+	}
+
+	ngOnDestroy(): void {
+		this.observador?.disconnect();
+	}
+
+	/** A number typed or pasted with its country code ("+47 912 34 567") moves the code to its field. */
+	alCambiarTelefono(texto: string): void {
+		const separado = separarPrefijo(texto ?? '');
+		if (separado) {
+			this.reserva.prefijo = separado.prefijo;
+			this.reserva.telefono = separado.resto;
+			this.prefijoElegido = true;
+		} else {
+			this.reserva.telefono = texto;
+		}
 	}
 
 	private idiomaIntl(): string {
@@ -426,8 +466,25 @@ export class DisponibilidadComponent implements OnInit {
 	dateClass: MatCalendarCellClassFunction<Date> = (date: Date) => {
 		const fechaStr = this.formatearFechaLocal(date);
 		const dia = this.disponibilidad.find(d => d.fecha === fechaStr);
-		return dia?.estado ? `dia-${dia.estado}` : '';
+		const clases = dia?.estado ? [`dia-${dia.estado}`] : [];
+		// Choosing the check-out: free days too close to the check-in for the minimum stay are
+		// only dimmed, not struck through like taken days, which made them look booked
+		if (this.fechaInicio && !this.fechaFin && date > this.fechaInicio) {
+			const noches = Math.round((date.getTime() - this.fechaInicio.getTime()) / 86400000);
+			if (noches < this.minNoches && this.nochesLibres(this.fechaInicio, date)) clases.push('dia-corta');
+		}
+		return clases.join(' ');
 	};
+
+	/** Every night from the check-in up to the day before the given one is free. */
+	private nochesLibres(desde: Date, hasta: Date): boolean {
+		const cursor = new Date(desde);
+		while (cursor < hasta) {
+			if (!this.esDisponible(cursor)) return false;
+			cursor.setDate(cursor.getDate() + 1);
+		}
+		return true;
+	}
 
 	private esDisponible(fecha: Date): boolean {
 		const fechaStr = this.formatearFechaLocal(fecha);

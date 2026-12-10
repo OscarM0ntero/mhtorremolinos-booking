@@ -103,7 +103,20 @@
         "MISSING-DATES": "Fechas disponibles",
         "MISSING-EMAIL": "Un email válido",
         "MISSING-TERMS": "Aceptar las condiciones de reserva",
-        "REVIEW-AND-PAY": "Revisar y pagar"
+        "REVIEW-AND-PAY": "Revisar y pagar",
+        "COUNTRY-CODE": "País",
+        "COUNTRY-SEARCH": "Busca un país o prefijo",
+        "COUNTRY-NONE": "Ningún país coincide",
+        "COUNTRIES-FREQUENT": "Habituales",
+        "COUNTRIES-ALL": "Todos los países",
+        "CHOOSE-CHECKOUT-MIN": "Ahora elige el día de salida (mínimo {{n}} noches)",
+        "SHOW-NIGHTS": "Ver precio de cada noche",
+        "HIDE-NIGHTS": "Ocultar precio de cada noche",
+        "RECAPTCHA-1": "Protegido por reCAPTCHA. Se aplican la ",
+        "RECAPTCHA-PRIVACY": "Política de privacidad",
+        "RECAPTCHA-2": " y las ",
+        "RECAPTCHA-TERMS": "Condiciones del servicio",
+        "RECAPTCHA-3": " de Google."
     },
     "CONTACT": {
         "TITLE": "Formulario de contacto",
