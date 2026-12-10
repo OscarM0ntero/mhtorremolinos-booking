@@ -139,5 +139,9 @@
 <!-- ngSkipHydration: its content depends on localStorage, which the server cannot see -->
 <app-cookie-banner ngSkipHydration></app-cookie-banner>
 
-<re-captcha #captchaRef [siteKey]="siteKey" [size]="'invisible'" (resolved)="onCaptchaResuelto($event)">
-</re-captcha>
+<!-- Only on the pages with a protected form (booking, contact, login): creating the widget
+     is what downloads Google's reCAPTCHA script. -->
+@if (necesitaCaptcha) {
+  <re-captcha #captchaRef [siteKey]="siteKey" [size]="'invisible'" (resolved)="onCaptchaResuelto($event)">
+  </re-captcha>
+}
