@@ -28,6 +28,11 @@
         "MORE": "VER MÁS",
         "FROM_PRICE": "Desde {{precio}}€/noche"
     },
+    "LOCATION": {
+        "MAP_TITLE": "Mapa de la zona de M&H Torremolinos",
+        "MAP_LOADING": "Cargando el mapa…",
+        "OPEN_MAP": "Abrir el mapa en Google Maps"
+    },
     "BOOKING": {
         "TITLE": "Reserva tu estancia",
         "TITLE2": "Datos de reserva",
