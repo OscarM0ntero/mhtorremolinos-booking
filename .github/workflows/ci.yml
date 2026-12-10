@@ -1,0 +1,53 @@
+# Build every pull request before it reaches main.
+#
+# Runs only on GitHub-hosted runners: pull requests never reach the self-hosted runner on the server,
+# which only runs the deploy job in deploy.yml on pushes to main.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Applied migrations are recorded by their SHA-256 on the server, so changing one breaks the
+      # next deploy. New files are fine; anything else under db/migrations is not.
+      - name: Check that existing migrations are unchanged
+        run: |
+          changed=$(git diff --name-status --no-renames "origin/${{ github.base_ref }}...HEAD" -- db/migrations | grep -v '^A' || true)
+          if [ -n "$changed" ]; then
+            echo "::error::Existing migrations must not be edited, renamed or deleted. Add a new one instead."
+            echo "$changed"
+            exit 1
+          fi
+          dupes=$(ls db/migrations | grep -oE '^[0-9]+' | sort | uniq -d)
+          if [ -n "$dupes" ]; then
+            echo "::error::Two migrations share the number: $dupes"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Check the server bundle
+        run: test -f dist/mhtorremolinos-booking/server/server.mjs
