@@ -71,6 +71,13 @@ The public pages do not show the uploaded originals (phone photos of 4–8 MB). 
 `uploads/variantes/`. Deleting a photo from the admin deletes its copies too. `IMAGEMAGICK_BIN` sets the
 ImageMagick command (`convert` by default; `magick` for ImageMagick 7).
 
+Each public route names its page in `data: { seo: ... }` (`web-routing.module.ts`), and `SeoService`
+sets the title, description, canonical URL and social-preview tags from the `SEO` texts of the
+translation files, on the server and on every navigation or language change. The login, admin and
+`/reserva/<token>` pages are `noindex` and have no canonical URL, and unknown addresses answer with a real
+404. The server also answers `/robots.txt` and `/sitemap.xml` itself, built from `BASE_URL`; a new public
+page has to be added to `PAGINAS_PUBLICAS` in `src/server.ts` to appear in the sitemap.
+
 ## Project structure
 
 ```

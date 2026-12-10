@@ -191,9 +191,43 @@
     "COOKIES": {
         "TITLE": "Informasjonskapsler",
         "TEXT": "Vi bruker egne informasjonskapsler som er nødvendige for at nettstedet skal fungere, og Google Analytics for å forstå hvordan det brukes. Analysekapslene aktiveres bare hvis du godtar dem.",
-        "MORE": "Mer informasjon",
+        "MORE": "Retningslinjer for informasjonskapsler",
         "ACCEPT": "Godta",
         "REJECT": "Avslå",
         "CHANGE": "Endre innstillinger for informasjonskapsler"
+    },
+    "SEO": {
+        "HOME": {
+            "TITLE": "Ferieleilighet med basseng i Torremolinos | M&H Torremolinos",
+            "DESCRIPTION": "Ferieleilighet med tre soverom i Torremolinos, noen minutter fra stranden: basseng, WiFi, kjæledyr velkommen og plass til 5 gjester. Bestill direkte."
+        },
+        "APARTMENT": {
+            "TITLE": "Leiligheten: 90 m², tre soverom og basseng | M&H Torremolinos",
+            "DESCRIPTION": "Første etasje med egen inngang og direkte tilgang til bassenget: tre soverom, to bad, stue, spisestue og fullt utstyrt kjøkken."
+        },
+        "GALLERY": {
+            "TITLE": "Bilder av leiligheten | M&H Torremolinos",
+            "DESCRIPTION": "Bilder av stuen, soverommene, badene, kjøkkenet og bassenget i M&H Torremolinos, en ferieleilighet i Torremolinos."
+        },
+        "LOCATION": {
+            "TITLE": "Beliggenhet ved La Batería-parken | M&H Torremolinos",
+            "DESCRIPTION": "Sørvest i Torremolinos, ved La Batería-parken og noen minutter fra stranden. Kart med stranden, toget, supermarkeder og restauranter."
+        },
+        "BOOKING": {
+            "TITLE": "Bestill: ledighet og priser | M&H Torremolinos",
+            "DESCRIPTION": "Se ledighet og pris for dine datoer og bestill leiligheten M&H Torremolinos direkte med sikker betaling."
+        },
+        "CONTACT": {
+            "TITLE": "Kontakt | M&H Torremolinos",
+            "DESCRIPTION": "Har du spørsmål om leiligheten eller bestillingen din? Skriv til oss, så svarer vi så snart som mulig."
+        },
+        "LEGAL": {
+            "TITLE": "Juridisk merknad, personvern og informasjonskapsler | M&H Torremolinos",
+            "DESCRIPTION": "Juridisk merknad, personvernerklæring og retningslinjer for informasjonskapsler for M&H Torremolinos."
+        },
+        "NOT_FOUND": {
+            "TITLE": "Fant ikke siden | M&H Torremolinos",
+            "DESCRIPTION": "Siden du leter etter finnes ikke eller har flyttet."
+        }
     }
 }

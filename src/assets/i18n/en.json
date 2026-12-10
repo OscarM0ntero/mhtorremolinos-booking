@@ -191,9 +191,43 @@
     "COOKIES": {
         "TITLE": "Cookies",
         "TEXT": "We use our own cookies, required for the site to work, and Google Analytics cookies to understand how it is used. The analytics ones are only enabled if you accept them.",
-        "MORE": "More information",
+        "MORE": "Cookie policy",
         "ACCEPT": "Accept",
         "REJECT": "Reject",
         "CHANGE": "Change my cookie preferences"
+    },
+    "SEO": {
+        "HOME": {
+            "TITLE": "Holiday apartment with pool in Torremolinos | M&H Torremolinos",
+            "DESCRIPTION": "Three-bedroom holiday apartment in Torremolinos, a few minutes from the beach: pool, WiFi, pets welcome and up to 5 guests. Book direct."
+        },
+        "APARTMENT": {
+            "TITLE": "The apartment: 90 m², three bedrooms and a pool | M&H Torremolinos",
+            "DESCRIPTION": "Ground floor with its own entrance and direct access to the pool: three bedrooms, two bathrooms, living room, dining room and a fitted kitchen."
+        },
+        "GALLERY": {
+            "TITLE": "Photos of the apartment | M&H Torremolinos",
+            "DESCRIPTION": "Photos of the living room, bedrooms, bathrooms, kitchen and pool of M&H Torremolinos, a holiday apartment in Torremolinos."
+        },
+        "LOCATION": {
+            "TITLE": "Location, next to La Batería park | M&H Torremolinos",
+            "DESCRIPTION": "In the south-west of Torremolinos, next to La Batería park and a few minutes from the beach. Map with the beach, the train, supermarkets and restaurants."
+        },
+        "BOOKING": {
+            "TITLE": "Book: availability and prices | M&H Torremolinos",
+            "DESCRIPTION": "Check availability and the price for your dates and book the M&H Torremolinos apartment directly with secure payment."
+        },
+        "CONTACT": {
+            "TITLE": "Contact | M&H Torremolinos",
+            "DESCRIPTION": "Any question about the apartment or your booking? Write to us and we will reply as soon as possible."
+        },
+        "LEGAL": {
+            "TITLE": "Legal notice, privacy and cookies | M&H Torremolinos",
+            "DESCRIPTION": "Legal notice, privacy policy and cookie policy of M&H Torremolinos."
+        },
+        "NOT_FOUND": {
+            "TITLE": "Page not found | M&H Torremolinos",
+            "DESCRIPTION": "The page you are looking for does not exist or has moved."
+        }
     }
 }

@@ -4,6 +4,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../services/auth.service';
 import { LoaderService } from '../../../services/loader.service';
+import { SeoService } from '../../../services/seo.service';
 import { RecaptchaComponent } from 'ng-recaptcha-2';
 import { environment } from '../../../../environments/environment';
 import { Subject } from 'rxjs';
@@ -43,8 +44,13 @@ export class LayoutComponent implements OnInit {
 		private translate: TranslateService,
 		private authService: AuthService,
 		private loader: LoaderService,
+		seo: SeoService,
 		@Inject(PLATFORM_ID) private platformId: any
 	) {
+		// Title, description and canonical URL of each page. Started here, while the first
+		// navigation is still activating, so it also catches that navigation's end.
+		seo.iniciar();
+
 		// Both on the server and in the browser, so the server-rendered HTML already
 		// matches (no widget outside the pages that need it)
 		this.necesitaCaptcha = this.usaCaptcha(this.router.url);

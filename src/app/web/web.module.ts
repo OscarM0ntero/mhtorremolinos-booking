@@ -26,6 +26,7 @@ import { Error404Component } from './pages/error404/error404.component';
 import { ApartmentComponent } from './pages/apartment/apartment.component';
 import { LegalComponent } from './pages/legal/legal.component';
 import { GridOverlayComponent } from './pages/home/components/grid-overlay/grid-overlay.component';
+import { SeoService } from '../services/seo.service';
 import { ResenasCarruselComponent } from './pages/home/components/resenas-carrusel/resenas-carrusel.component';
 import { DisponibilidadComponent } from './pages/booking/components/disponibilidad/disponibilidad.component';
 import { RecoverPasswordComponent } from './pages/login/recover-password/recover-password.component';
@@ -83,7 +84,8 @@ registerLocaleData(localeEs);
         // right after it: coming later in the array, it wins over the no-op.
         provideTranslateService({ lang: 'es', fallbackLang: 'es' }),
         ...provideCargadorTraducciones(),
-        { provide: MAT_DATE_LOCALE, useValue: 'es-ES' }
+        { provide: MAT_DATE_LOCALE, useValue: 'es-ES' },
+        SeoService,
     ]
 })
 export class WebModule { }
