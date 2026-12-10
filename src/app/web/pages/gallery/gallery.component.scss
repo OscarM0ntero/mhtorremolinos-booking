@@ -2,14 +2,20 @@
     margin: 0 var(--desktop-margin);
 }
 
+/* The template used Tailwind classes (grid-cols-3, gap-4, w-full...) but Tailwind is not
+   installed, so they did nothing: the images had no width until they loaded and the page
+   jumped (CLS 0.2). The grid and its gap now live here, and every cell has a 4:3 box. */
 .grid {
     display: grid;
+    gap: 16px;
 
     img {
-        object-fit: cover;
-        max-width: 100%;
+        display: block;
+        width: 100%;
         height: auto;
         aspect-ratio: 4 / 3;
+        object-fit: cover;
+        cursor: pointer;
     }
 }
 

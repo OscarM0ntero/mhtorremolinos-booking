@@ -19,11 +19,27 @@ export class ImagenesService {
 					id: img.id,
 					url: `/uploads/${img.url}`,
 					url_thumbnail: `/uploads/${img.url_thumbnail || img.url}`,
+					// Resized WebP copies made by the server (/uploads/w/<width>/<file>). The pages
+					// use src + srcset + sizes so the browser downloads only the width it needs,
+					// instead of the 4-8 MB original.
+					src: ImagenesService.variante(img.url, 1200),
+					srcset: ImagenesService.srcset(img.url),
 					alt: img.alt,
 					orden: img.orden
 				}))
 			)
 		);
+	}
+
+	// Widths the server generates (ANCHOS_VARIANTE in src/api/utils/image-variants.ts)
+	static readonly ANCHOS = [400, 800, 1200, 1600, 2400];
+
+	static variante(archivo: string, ancho: number): string {
+		return `/uploads/w/${ancho}/${encodeURIComponent(archivo)}`;
+	}
+
+	static srcset(archivo: string, anchos: number[] = ImagenesService.ANCHOS): string {
+		return anchos.map(a => `${ImagenesService.variante(archivo, a)} ${a}w`).join(', ');
 	}
 
 	deleteImage(id: number): Observable<boolean> {

@@ -10,6 +10,8 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 export class GridOverlayComponent {
 	@Input() contenido?: { titulo: string; texto: string };
 	@Input() imagen?: string;
+	@Input() srcset?: string;
+	@Input() alt = '';
 
 	columns = 26;
 	rows = 24;

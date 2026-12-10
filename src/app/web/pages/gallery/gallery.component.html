@@ -1,26 +1,25 @@
-<!-- Gallery section: shows the apartment images, first as thumbnails so they load faster,
-and clicking an image loads the full-resolution version -->
+<!-- Gallery section: a grid of resized copies (the browser picks 400 or 800 px wide, or more
+on dense screens), and clicking a photo opens it large, also resized instead of the original -->
 <div class="content-gallery">
   <div class="spacer-big"></div>
   @if (this.images && this.images.length > 0) {
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-      @for (image of this.images; track image; let index = $index) {
-        <div class="col-span-1">
-          <div>
-            <img [src]="image.url_thumbnail" [alt]="image.alt" class="cursor-pointer w-full h-auto"
-              (click)="imageClick(index)" />
-            </div>
-          </div>
-        }
-      </div>
-    }
+    <div class="grid">
+      @for (image of this.images; track image.id; let index = $index) {
+        <img [src]="image.src" [attr.srcset]="image.srcset"
+          sizes="(min-width: 1025px) 20vw, (min-width: 769px) 80vw, 100vw" [alt]="image.alt"
+          width="800" height="600" [attr.loading]="index < 3 ? null : 'lazy'" decoding="async"
+          (click)="imageClick(index)" />
+      }
+    </div>
+  }
 
-    <p-galleria [value]="this.images" [(visible)]="displayCustom" [(activeIndex)]="activeIndex"
-      [containerStyle]="{ 'max-width': '40%' }" [numVisible]="7" [circular]="true" [fullScreen]="true"
-      [showItemNavigators]="true" [showThumbnails]="false">
-      <ng-template #item let-item>
-        <img [src]="item.url" style="width: 100%; display: block;" />
-      </ng-template>
-    </p-galleria>
-    <div class="spacer-big"></div>
-  </div>
+  <p-galleria [value]="this.images" [(visible)]="displayCustom" [(activeIndex)]="activeIndex"
+    [containerStyle]="{ 'max-width': '40%' }" [numVisible]="7" [circular]="true" [fullScreen]="true"
+    [showItemNavigators]="true" [showThumbnails]="false">
+    <ng-template #item let-item>
+      <img [src]="item.src" [attr.srcset]="item.srcset" sizes="(min-width: 1024px) 40vw, 100vw" [alt]="item.alt"
+        style="width: 100%; display: block;" />
+    </ng-template>
+  </p-galleria>
+  <div class="spacer-big"></div>
+</div>

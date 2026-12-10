@@ -4,6 +4,7 @@ import multer, { FileFilterCallback } from 'multer';
 import { pool } from '../db.js';
 import path from 'path';
 import { generarThumbnail } from './utils/image-tools.js';
+import { borrarVariantes } from './utils/image-variants.js';
 import fs from 'fs/promises';
 import { verificarAdmin } from './middleware/verificarAdmin.js';
 
@@ -75,6 +76,8 @@ router.delete('/:id', verificarAdmin, async (req, res) => {
         if (url_thumbnail) {
             await fs.unlink(thumbPath);
         }
+
+        await borrarVariantes(url);
     } catch (err) {
         console.error('Error deleting files from disk:', err);
     }

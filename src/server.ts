@@ -25,6 +25,7 @@ import resenasRouter from './api/resenas.routes.js';
 import stripeRouter, { reconciliarReservasPendientes } from './api/stripe.routes.js';
 import { registrarLectorTraducciones } from './app/traducciones-ssr.js';
 import { pool } from './db.js';
+import { obtenerVariante } from './api/utils/image-variants.js';
 
 const app = express();
 
@@ -80,6 +81,28 @@ registrarLectorTraducciones((idioma) => {
 	}
 
 	return traduccionesEnMemoria.get(idioma) ?? null;
+});
+
+// Resized WebP copies of the uploaded photos: /uploads/w/<width>/<file> (see image-variants.ts).
+// If ImageMagick fails the visitor is sent to the original, so a photo is never missing.
+app.get('/uploads/w/:ancho/:archivo', async (req, res) => {
+	const { ancho, archivo } = req.params;
+	try {
+		const variante = await obtenerVariante(archivo, Number(ancho));
+		if (!variante) {
+			res.sendStatus(404);
+			return;
+		}
+		// 30 days, as the originals: a photo replaced under the same name is regenerated,
+		// and a returning visitor picks it up within that time
+		res.set('Cache-Control', 'public, max-age=2592000');
+		res.type('image/webp');
+		res.sendFile(variante);
+	} catch (error) {
+		console.error(`[uploads] Could not resize ${archivo} to ${ancho}px:`, error);
+		res.set('Cache-Control', 'no-store');
+		res.redirect(302, `/uploads/${encodeURIComponent(archivo)}`);
+	}
 });
 
 // If a .jpg/.png thumbnail is requested and a .webp version exists, serve that instead
