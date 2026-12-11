@@ -21,12 +21,13 @@ import { prefijoPorIdioma, separarPrefijo } from '../../../../../shared/paises-t
 import { ReservasService } from '../../../../../services/reservas.service';
 import { ConfiguracionService } from '../../../../../services/configuracion.service';
 import { IdiomaService } from '../../../../../services/idioma.service';
+import { MAX_HUESPEDES } from '../../../../../shared/capacidad';
 
 @Component({
 	selector: 'app-disponibilidad',
 	standalone: false,
 	templateUrl: './disponibilidad.component.html',
-	styleUrls: ['./disponibilidad.component.scss'],
+	styleUrls: ['./disponibilidad.component.scss', './ocupantes.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	encapsulation: ViewEncapsulation.None,
 	// Range preview while choosing the check-out in the always-open calendar
@@ -56,6 +57,8 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 	readonly trasIntento: ErrorStateMatcher = { isErrorState: (control) => !!(control?.invalid && this.intentoPagar) };
 	// The visitor chose a country code: changing the page language no longer changes it
 	prefijoElegido = false;
+	// Guests aged 3 and over; a baby under 3 in the cot is on top. The server checks the same limit.
+	readonly maxHuespedes = MAX_HUESPEDES;
 	verNoches = false;
 	// On phones the bar with the total hides while the summary itself is on screen
 	resumenVisible = false;
@@ -255,6 +258,15 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 
 	ngOnDestroy(): void {
 		this.observador?.disconnect();
+	}
+
+	cambiarHuespedes(delta: number): void {
+		this.reserva.huespedes = Math.min(this.maxHuespedes, Math.max(1, this.reserva.huespedes + delta));
+	}
+
+	cambiarMascota(conMascota: boolean): void {
+		this.reserva.conMascota = conMascota;
+		this.onRangoModelChanged();
 	}
 
 	/** A number typed or pasted with its country code ("+47 912 34 567") moves the code to its field. */

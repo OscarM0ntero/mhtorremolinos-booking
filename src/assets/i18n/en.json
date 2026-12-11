@@ -14,6 +14,7 @@
         "LEGAL": "Legal Notice",
         "PRIVACY": "Privacy Policy",
         "COOKIES": "Cookies",
+        "COOKIE-SETTINGS": "Cookie settings",
         "CREATED": "Created by",
         "REGISTRY": "Tourist registration number"
     },
@@ -106,7 +107,8 @@
         "CHANGE-DATES": "Change",
         "LEGEND-FREE": "Available",
         "LEGEND-BUSY": "Not available",
-        "CRIB-SHORT": "with cot",
+        "SUMMARY-BABY": "1 baby (cot)",
+        "SUMMARY-PET": "1 pet",
         "MISSING": "To book, you still need:",
         "MISSING-DATES": "Available dates",
         "MISSING-EMAIL": "A valid email",
@@ -124,7 +126,16 @@
         "RECAPTCHA-PRIVACY": "Privacy Policy",
         "RECAPTCHA-2": " and ",
         "RECAPTCHA-TERMS": "Terms of Service",
-        "RECAPTCHA-3": " apply."
+        "RECAPTCHA-3": " apply.",
+        "GUESTS-LABEL": "Guests",
+        "GUESTS-HINT": "Aged 3 and over",
+        "BABY-LABEL": "Baby",
+        "BABY-HINT": "Under 3, sleeps in a cot (free)",
+        "PET-LABEL": "Pet",
+        "PET-HINT": "+{{ price }} €/night. Assistance dogs stay at no extra charge",
+        "CAPACITY": "Capacity: {{n}} guests plus 1 baby in a cot. 1 pet allowed.",
+        "LESS": "Remove",
+        "MORE": "Add"
     },
     "CONTACT": {
         "TITLE": "Contact Form",

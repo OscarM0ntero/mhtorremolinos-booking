@@ -12,17 +12,51 @@
 
       <!-- 1. Stay -->
       <h3 class="booking-section-title">{{ 'BOOKING.TITLE2' | translate }}</h3>
-      <mat-form-field appearance="fill" class="campo-huespedes">
-        <mat-label>{{ 'BOOKING.GUEST-NUM' | translate }}</mat-label>
-        <mat-select id="booking-huespedes" name="huespedes" [(ngModel)]="reserva.huespedes" required
-          class="guest" [panelClass]="'guest-panel'" [errorStateMatcher]="trasIntento">
-          @for (i of [1,2,3,4,5]; track i) {
-            <mat-option [value]="i">
-              {{ i }} {{ i | i18nPlural: pluralMap | translate }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+      <!-- Who is coming: the apartment sleeps 5 (one double bed and three singles) plus a baby
+           under 3 in the cot, and takes one pet. A guest select and two checkboxes made it look
+           like 5 was the limit for everyone and did not say that only one pet is allowed. -->
+      <div class="ocupantes" id="booking-ocupantes">
+        <div class="ocupante">
+          <div class="ocupante-texto">
+            <strong>{{ 'BOOKING.GUESTS-LABEL' | translate }}</strong>
+            <span>{{ 'BOOKING.GUESTS-HINT' | translate }}</span>
+          </div>
+          <div class="contador">
+            <button type="button" (click)="cambiarHuespedes(-1)" [disabled]="reserva.huespedes <= 1"
+              [attr.aria-label]="('BOOKING.LESS' | translate) + ': ' + ('BOOKING.GUESTS-LABEL' | translate)">−</button>
+            <output aria-live="polite">{{ reserva.huespedes }}</output>
+            <button type="button" (click)="cambiarHuespedes(1)" [disabled]="reserva.huespedes >= maxHuespedes"
+              [attr.aria-label]="('BOOKING.MORE' | translate) + ': ' + ('BOOKING.GUESTS-LABEL' | translate)">+</button>
+          </div>
+        </div>
+        <div class="ocupante">
+          <div class="ocupante-texto">
+            <strong>{{ 'BOOKING.BABY-LABEL' | translate }}</strong>
+            <span>{{ 'BOOKING.BABY-HINT' | translate }}</span>
+          </div>
+          <div class="contador">
+            <button type="button" (click)="reserva.conBebe = false" [disabled]="!reserva.conBebe"
+              [attr.aria-label]="('BOOKING.LESS' | translate) + ': ' + ('BOOKING.BABY-LABEL' | translate)">−</button>
+            <output aria-live="polite">{{ reserva.conBebe ? 1 : 0 }}</output>
+            <button type="button" (click)="reserva.conBebe = true" [disabled]="reserva.conBebe"
+              [attr.aria-label]="('BOOKING.MORE' | translate) + ': ' + ('BOOKING.BABY-LABEL' | translate)">+</button>
+          </div>
+        </div>
+        <div class="ocupante">
+          <div class="ocupante-texto">
+            <strong>{{ 'BOOKING.PET-LABEL' | translate }}</strong>
+            <span>{{ 'BOOKING.PET-HINT' | translate: { price: precioMascotaNoche } }}</span>
+          </div>
+          <div class="contador">
+            <button type="button" (click)="cambiarMascota(false)" [disabled]="!reserva.conMascota"
+              [attr.aria-label]="('BOOKING.LESS' | translate) + ': ' + ('BOOKING.PET-LABEL' | translate)">−</button>
+            <output aria-live="polite">{{ reserva.conMascota ? 1 : 0 }}</output>
+            <button type="button" (click)="cambiarMascota(true)" [disabled]="reserva.conMascota"
+              [attr.aria-label]="('BOOKING.MORE' | translate) + ': ' + ('BOOKING.PET-LABEL' | translate)">+</button>
+          </div>
+        </div>
+        <p class="capacidad">{{ 'BOOKING.CAPACITY' | translate: { n: maxHuespedes } }}</p>
+      </div>
 
       <!-- The calendar is always open: availability can be seen before choosing anything.
            It used to sit behind a closed date field. -->
@@ -64,16 +98,6 @@
             }
           </p>
         }
-      </div>
-
-      <div class="booking-checkboxes">
-        <mat-checkbox [(ngModel)]="reserva.conBebe" name="conBebe">
-          {{ 'BOOKING.CRIB' | translate }}
-        </mat-checkbox>
-        <mat-checkbox [(ngModel)]="reserva.conMascota" name="conMascota"
-          (ngModelChange)="onRangoModelChanged()">
-          {{ 'BOOKING.PET' | translate: { price: precioMascotaNoche } }}
-        </mat-checkbox>
       </div>
 
       <!-- Rate selector -->
@@ -201,7 +225,7 @@
           </div>
           <div class="aside-row">
             <span>{{ 'BOOKING.GUESTS2' | translate }}</span>
-            <strong>{{ reserva.huespedes }}@if (reserva.conBebe) { · {{ 'BOOKING.CRIB-SHORT' | translate }}}</strong>
+            <strong>{{ reserva.huespedes }}@if (reserva.conBebe) { · {{ 'BOOKING.SUMMARY-BABY' | translate }}}@if (reserva.conMascota) { · {{ 'BOOKING.SUMMARY-PET' | translate }}}</strong>
           </div>
           <div class="aside-row aside-row--badge">
             <span>{{ 'BOOKING.RATE-TYPE' | translate }}</span>

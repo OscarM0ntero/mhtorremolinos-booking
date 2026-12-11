@@ -14,6 +14,7 @@
         "LEGAL": "Juridisk Merknad",
         "PRIVACY": "Personvernerklæring",
         "COOKIES": "Informasjonskapsler",
+        "COOKIE-SETTINGS": "Innstillinger for informasjonskapsler",
         "CREATED": "Laget av",
         "REGISTRY": "Turistregistreringsnummer"
     },
@@ -106,7 +107,8 @@
         "CHANGE-DATES": "Endre",
         "LEGEND-FREE": "Ledig",
         "LEGEND-BUSY": "Ikke ledig",
-        "CRIB-SHORT": "med barneseng",
+        "SUMMARY-BABY": "1 baby (barneseng)",
+        "SUMMARY-PET": "1 kjæledyr",
         "MISSING": "For å bestille mangler fortsatt:",
         "MISSING-DATES": "Ledige datoer",
         "MISSING-EMAIL": "En gyldig e-postadresse",
@@ -124,7 +126,16 @@
         "RECAPTCHA-PRIVACY": "personvernerklæring",
         "RECAPTCHA-2": " og ",
         "RECAPTCHA-TERMS": "vilkår for bruk",
-        "RECAPTCHA-3": " gjelder."
+        "RECAPTCHA-3": " gjelder.",
+        "GUESTS-LABEL": "Gjester",
+        "GUESTS-HINT": "Fra 3 år",
+        "BABY-LABEL": "Baby",
+        "BABY-HINT": "Under 3 år, sover i barneseng (gratis)",
+        "PET-LABEL": "Kjæledyr",
+        "PET-HINT": "+{{ price }} €/natt. Assistansehunder uten tillegg",
+        "CAPACITY": "Kapasitet: {{n}} gjester og 1 baby i barneseng. 1 kjæledyr tillatt.",
+        "LESS": "Færre",
+        "MORE": "Flere"
     },
     "CONTACT": {
         "TITLE": "Kontaktskjema",
