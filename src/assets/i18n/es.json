@@ -14,6 +14,7 @@
         "LEGAL": "Aviso Legal",
         "PRIVACY": "Política de Privacidad",
         "COOKIES": "Cookies",
+        "COOKIE-SETTINGS": "Configurar cookies",
         "CREATED": "Creado por",
         "REGISTRY": "Número de registro turístico"
     },
@@ -103,7 +104,8 @@
         "CHANGE-DATES": "Cambiar",
         "LEGEND-FREE": "Disponible",
         "LEGEND-BUSY": "No disponible",
-        "CRIB-SHORT": "con cuna",
+        "SUMMARY-BABY": "1 bebé (cuna)",
+        "SUMMARY-PET": "1 mascota",
         "MISSING": "Para reservar falta:",
         "MISSING-DATES": "Fechas disponibles",
         "MISSING-EMAIL": "Un email válido",
@@ -121,7 +123,16 @@
         "RECAPTCHA-PRIVACY": "Política de privacidad",
         "RECAPTCHA-2": " y las ",
         "RECAPTCHA-TERMS": "Condiciones del servicio",
-        "RECAPTCHA-3": " de Google."
+        "RECAPTCHA-3": " de Google.",
+        "GUESTS-LABEL": "Huéspedes",
+        "GUESTS-HINT": "A partir de 3 años",
+        "BABY-LABEL": "Bebé",
+        "BABY-HINT": "Menor de 3 años, duerme en cuna (gratis)",
+        "PET-LABEL": "Mascota",
+        "PET-HINT": "+{{ price }} €/noche. Los perros de asistencia no pagan suplemento",
+        "CAPACITY": "Capacidad: {{n}} huéspedes y 1 bebé en cuna. Se admite 1 mascota.",
+        "LESS": "Quitar",
+        "MORE": "Añadir"
     },
     "CONTACT": {
         "TITLE": "Formulario de contacto",

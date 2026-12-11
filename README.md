@@ -194,11 +194,14 @@ Google Analytics is **not** in `index.html`: `ConsentimientoService` injects it 
 visitor accepts the cookie notice, and rejecting deletes any `_ga` cookies already set. Accept and Reject
 have equal prominence and cost one click each, as the Spanish DPA requires, and the notice never blocks
 browsing. reCAPTCHA protects the booking, contact and login forms and is treated as strictly necessary.
+The "Cookie settings" link in the footer clears the stored choice so the notice appears again, which makes
+withdrawing consent as easy as giving it. Fonts (Roboto, Material Icons and Material Symbols) are bundled
+from npm packages and served by the site, so no page asks Google Fonts for anything before consent.
 
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `016_drop_eventos.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `017_revision_legal.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a

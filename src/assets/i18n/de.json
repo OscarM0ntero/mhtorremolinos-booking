@@ -14,6 +14,7 @@
         "LEGAL": "Rechtlicher Hinweis",
         "PRIVACY": "Datenschutzrichtlinie",
         "COOKIES": "Cookies",
+        "COOKIE-SETTINGS": "Cookie-Einstellungen",
         "CREATED": "Erstellt von",
         "REGISTRY": "Touristische Registrierungsnummer"
     },
@@ -103,7 +104,8 @@
         "CHANGE-DATES": "Ändern",
         "LEGEND-FREE": "Verfügbar",
         "LEGEND-BUSY": "Nicht verfügbar",
-        "CRIB-SHORT": "mit Kinderbett",
+        "SUMMARY-BABY": "1 Baby (Kinderbett)",
+        "SUMMARY-PET": "1 Haustier",
         "MISSING": "Zum Buchen fehlt noch:",
         "MISSING-DATES": "Verfügbare Daten",
         "MISSING-EMAIL": "Eine gültige E-Mail-Adresse",
@@ -121,7 +123,16 @@
         "RECAPTCHA-PRIVACY": "Datenschutzerklärung",
         "RECAPTCHA-2": " und ",
         "RECAPTCHA-TERMS": "Nutzungsbedingungen",
-        "RECAPTCHA-3": " von Google."
+        "RECAPTCHA-3": " von Google.",
+        "GUESTS-LABEL": "Gäste",
+        "GUESTS-HINT": "Ab 3 Jahren",
+        "BABY-LABEL": "Baby",
+        "BABY-HINT": "Unter 3 Jahren, schläft im Kinderbett (kostenlos)",
+        "PET-LABEL": "Haustier",
+        "PET-HINT": "+{{ price }} €/Nacht. Assistenzhunde ohne Aufpreis",
+        "CAPACITY": "Kapazität: {{n}} Gäste und 1 Baby im Kinderbett. 1 Haustier erlaubt.",
+        "LESS": "Weniger",
+        "MORE": "Mehr"
     },
     "CONTACT": {
         "TITLE": "Kontaktformular",

@@ -123,7 +123,9 @@
       <p>
         <a class="legal" [routerLink]="['legal']">{{ 'FOOTER.LEGAL' | translate }}</a> |
         <a class="legal" [routerLink]="['legal']" fragment="privacy">{{ 'FOOTER.PRIVACY' | translate }}</a> |
-        <a class="legal" [routerLink]="['legal']" fragment="cookies">{{ 'FOOTER.COOKIES' | translate }}</a>
+        <a class="legal" [routerLink]="['legal']" fragment="cookies">{{ 'FOOTER.COOKIES' | translate }}</a> |
+        <!-- Changing the cookie choice is as easy as making it: the banner opens again -->
+        <button type="button" class="legal boton-cookies" (click)="consentimiento.reabrir()">{{ 'FOOTER.COOKIE-SETTINGS' | translate }}</button>
       </p>
     </div>
 
