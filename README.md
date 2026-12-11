@@ -176,6 +176,12 @@ services stay exempt. The rate is a setting (`iva_porcentaje`), each booking cop
 (`reservas.iva_pct`), and the summary, the emails and the private page show the VAT it contains. Bookings made
 before the rate was recorded show no VAT line.
 
+Each booking records when the guest accepted the terms (`condiciones_aceptadas`) and the wording they read:
+sections 4 and 6 of the legal page, in their language, are stored once per version in `condiciones_versiones`
+(identified by their SHA-256) and the booking points to it (`id_condiciones_version`, migration 022). Editing the
+terms later never changes what a past booking accepted; the panel shows it with "ver texto". Bookings made before
+this change have no stored wording.
+
 Discount codes (`/admin/codigos`, migration `020_codigos_descuento.sql`) take a percentage or a fixed amount off
 the accommodation, never off the pet supplement. They work on both rates; on the non-refundable one they come off
 after that rate's discount, and each code can be kept off it. A code can be limited by the days it can be used,
@@ -238,7 +244,7 @@ from npm packages and served by the site, so no page asks Google Fonts for anyth
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `021_lema_home.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `022_versiones_condiciones.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a

@@ -105,7 +105,13 @@
         <div class="detail-row">
           <span>Condiciones aceptadas</span>
           @if (r.condiciones_aceptadas) {
-            <span>{{ r.condiciones_aceptadas | date:'dd/MM/yyyy HH:mm' }}</span>
+            <span>
+              {{ r.condiciones_aceptadas | date:'dd/MM/yyyy HH:mm' }}
+              <!-- The wording itself, stored with the booking since migration 022 -->
+              @if (r.id_condiciones_version) {
+                · <button type="button" class="ver-condiciones" (click)="verCondiciones(r)">ver texto</button>
+              }
+            </span>
           }
           @if (!r.condiciones_aceptadas) {
             <span class="sin-constancia">sin constancia</span>

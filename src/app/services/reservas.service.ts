@@ -35,6 +35,7 @@ export interface Reserva {
 	token_acceso?: string;
 	// When the terms were accepted. NULL for bookings made before the checkbox existed.
 	condiciones_aceptadas?: string;
+	id_condiciones_version?: number | null;
 	// Private administrator note (never shown to the guest)
 	nota_admin?: string;
 	// Data of the active user (via JOIN, if the account exists)
@@ -91,6 +92,11 @@ export class ReservasService {
 
 	actualizarReserva(id: number, datos: any): Observable<any> {
 		return this.http.put(`/api/reservas/${id}`, datos);
+	}
+
+	// The exact booking terms the guest accepted (admin only)
+	getCondicionesAceptadas(id: number): Observable<{ codigo: string; condiciones_aceptadas: string; idioma: string; texto: string; creada: string }> {
+		return this.http.get<any>(`/api/reservas/${id}/condiciones`);
 	}
 
 	reenviarConfirmacion(id: number): Observable<any> {
