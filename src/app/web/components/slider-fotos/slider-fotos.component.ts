@@ -16,10 +16,10 @@ export interface FotoSlider {
  * photo picked by hand could change a moment later.
  *
  * - Photos cross-fade.
- * - Any change, by hand or automatic, restarts the timer.
- * - It pauses while the pointer is over it, while it has the keyboard focus, while it is off
- *   screen or the tab is hidden, and with the pause button. With "reduce motion" it does not
- *   move on its own at all.
+ * - Any change, by hand or automatic, restarts the timer. Moving the pointer over it does not:
+ *   the photos keep changing, so a pointer resting on the photo does not stop the slideshow.
+ * - It pauses while a keyboard user is on its buttons, while it is off screen or the tab is
+ *   hidden, and with the pause button. With "reduce motion" it does not move on its own at all.
  * - Arrows, dots, the keyboard's left and right keys and a swipe on touch screens.
  * - Only the photo on show and the next one are downloaded; the rest wait their turn.
  */
@@ -43,7 +43,6 @@ export class SliderFotosComponent implements OnChanges, AfterViewInit, OnDestroy
 	cargadas = new Set<number>([0, 1]);
 	pausadoPorUsuario = false;
 
-	private sobre = false;
 	private conFoco = false;
 	private visible = false;
 	private pestanaOculta = false;
@@ -130,19 +129,14 @@ export class SliderFotosComponent implements OnChanges, AfterViewInit, OnDestroy
 		this.programar();
 	}
 
-	alEntrar(): void {
-		this.sobre = true;
-		this.programar();
-	}
-
-	alSalir(): void {
-		this.sobre = false;
-		this.programar();
-	}
-
-	alRecibirFoco(): void {
-		this.conFoco = true;
-		this.programar();
+	alRecibirFoco(evento: FocusEvent): void {
+		// Only keyboard focus pauses it. A mouse click on an arrow also focuses the button, and
+		// that must not stop the slideshow until the visitor clicks somewhere else.
+		const destino = evento.target as HTMLElement | null;
+		if (destino?.matches?.(':focus-visible')) {
+			this.conFoco = true;
+			this.programar();
+		}
 	}
 
 	alPerderFoco(evento: FocusEvent): void {
@@ -198,7 +192,7 @@ export class SliderFotosComponent implements OnChanges, AfterViewInit, OnDestroy
 	private programar(): void {
 		clearTimeout(this.temporizador);
 		this.temporizador = undefined;
-		if (!this.navegador || !this.enMarcha || !this.visible || this.pestanaOculta || this.sobre || this.conFoco) {
+		if (!this.navegador || !this.enMarcha || !this.visible || this.pestanaOculta || this.conFoco) {
 			return;
 		}
 		// The timer runs outside Angular so it does not keep the app "unstable"; the change

@@ -1,5 +1,5 @@
 <div class="slider" role="region" aria-roledescription="carousel" [attr.aria-label]="etiqueta || null"
-    (mouseenter)="alEntrar()" (mouseleave)="alSalir()" (focusin)="alRecibirFoco()" (focusout)="alPerderFoco($event)"
+    (focusin)="alRecibirFoco($event)" (focusout)="alPerderFoco($event)"
     (keydown)="alPulsarTecla($event)" (touchstart)="alEmpezarToque($event)" (touchend)="alTerminarToque($event)">
 
     @for (foto of fotos; track foto.src; let i = $index) {
