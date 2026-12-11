@@ -57,6 +57,17 @@
     border: 1px solid rgba(63, 75, 58, 0.18);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 
+    /* Inline icons: the Material Symbols font weighs 4 MB and the home page does not load it */
+    svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
     &:hover {
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
     }

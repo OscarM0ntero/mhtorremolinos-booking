@@ -3,7 +3,7 @@
   <div class="marco">
     @if (enBucle) {
       <button type="button" class="flecha" (click)="anterior()" [attr.aria-label]="'REVIEWS.PREVIOUS' | translate">
-        <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
       </button>
     }
     <div class="ventana" (mouseenter)="alEntrar()" (mouseleave)="alSalir()" (touchstart)="alEmpezarToque($event)"
@@ -40,7 +40,7 @@
     </div>
     @if (enBucle) {
       <button type="button" class="flecha" (click)="siguiente()" [attr.aria-label]="'REVIEWS.NEXT' | translate">
-        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
       </button>
     }
   </div>
