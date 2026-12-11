@@ -6,19 +6,6 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["start", "--", "--port", "4200"],
       "port": 4200
-    },
-    {
-      "name": "ssr-local",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["dist/mhtorremolinos-booking/server/server.mjs"],
-      "env": { "PORT": "4300" },
-      "port": 4300
-    },
-    {
-      "name": "front-live-api",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["C:/Users/oscar/AppData/Local/Temp/claude/s/145588359305/scratchpad/tools/proxy.mjs", "4100"],
-      "port": 4100
     }
   ]
 }
