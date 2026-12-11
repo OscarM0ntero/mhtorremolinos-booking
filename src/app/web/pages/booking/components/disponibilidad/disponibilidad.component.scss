@@ -1,34 +1,7 @@
-/* Calendar: range and unavailable days */
-.mat-calendar-body-selected,
-.mat-calendar-body-range-start:not(.mat-calendar-body-comparison-identical):before,
-.mat-calendar-body-range-end:not(.mat-calendar-body-comparison-identical):before {
-    background-color: var(--color-primary) !important;
-}
-
-/* Non-selectable days: struck through, not just dimmed. The line goes in an ::after
-   because .mat-calendar-body-cell-content is flex and text-decoration does not reach the text. */
-.mat-calendar-body-disabled>.mat-calendar-body-cell-content:not(.mat-calendar-body-selected):not(.mat-calendar-body-comparison-identical) {
-    position: relative;
-    opacity: 1 !important;
-    color: rgba(0, 0, 0, 0.42) !important;
-    text-decoration: none !important;
-}
-
-.mat-calendar-body-disabled>.mat-calendar-body-cell-content:not(.mat-calendar-body-selected):not(.mat-calendar-body-comparison-identical)::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 20%;
-    right: 20%;
-    height: 1.5px;
-    border-radius: 1px;
-    background-color: currentColor;
-    transform: translateY(-50%);
-    pointer-events: none;
-}
+/* The booking calendar styles live in styles.scss (calendar cells are outside this component) */
 
 /* ============================================================
-   Booking page
+   Booking page: one page, form on the left, summary and payment on the right
    ============================================================ */
 .booking-page {
     display: block;
@@ -38,37 +11,21 @@
     padding: 0 24px;
     box-sizing: border-box;
     font-size: 16px;
-
-    /* Field styles (white outline) live in styles.scss as form.outline-form,
-       shared with the contact form */
+    /* Field styles (white outline) live in styles.scss as form.outline-form */
 }
 
-/* Header with title and step */
 .booking-header {
     text-align: center;
-    margin-bottom: 24px;
+    margin-bottom: 16px;
 
     h1 {
-        margin: 0 0 8px;
-    }
-
-    .booking-step {
-        display: inline-block;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--color-primary);
-        background: var(--color-accent);
-        border-radius: 20px;
-        padding: 4px 14px;
+        margin: 0;
     }
 }
 
-/* Layout: form + side summary */
 .booking-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 380px;
     gap: 40px;
     align-items: start;
 }
@@ -85,26 +42,73 @@
     text-align: left;
 }
 
-.booking-note {
-    font-size: 14px;
-    color: #777;
-    margin: 0 0 10px;
+.campo-huespedes {
+    max-width: 280px;
 }
 
-.fields-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px 20px;
-}
+/* Always-open calendar */
+.calendario-reserva {
+    background: #fff;
+    border: 1px solid #e2ded4;
+    border-radius: 12px;
+    padding: 12px 12px 14px;
+    margin-bottom: 12px;
 
-/* Dates are read-only: the whole field opens the calendar */
-.campo-fechas {
-    cursor: pointer;
-
-    input,
-    .mat-date-range-input-container {
-        cursor: pointer;
+    .mat-calendar {
+        max-width: 420px;
+        margin: 0 auto;
     }
+}
+
+.calendario-guia {
+    text-align: center;
+    font-size: 15px;
+    padding: 4px 8px 0;
+    min-height: 24px;
+}
+
+.calendario-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    font-size: 13px;
+    color: #5c5c5c;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .muestra {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1px solid var(--color-primary);
+
+        &.ocupado {
+            border-color: #aaa;
+            background: linear-gradient(transparent 45%, #888 45%, #888 55%, transparent 55%);
+        }
+    }
+}
+
+.error-fechas {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--color-warn);
+}
+
+.enlace-boton {
+    background: none;
+    border: none;
+    padding: 0 0 0 6px;
+    font: inherit;
+    color: var(--color-primary);
+    text-decoration: underline;
+    cursor: pointer;
 }
 
 .booking-checkboxes {
@@ -115,40 +119,37 @@
     margin-bottom: 6px;
 }
 
+.fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 20px;
+}
+
+/* min-width: 0 lets the phone field shrink: on phones the prefix and the number used to
+   overflow the column */
 .tlf-container {
     display: flex;
     gap: 10px;
+    min-width: 0;
 
     .pre {
-        width: 105px !important;
+        width: 128px;
         flex-shrink: 0;
     }
 
     .tlf {
         flex: 1;
+        min-width: 0;
+    }
+
+    .mat-mdc-form-field-infix {
+        width: auto;
+        min-width: 0;
     }
 }
 
 .note {
     width: 100%;
-}
-
-/* Continue button + validation hint */
-.booking-cta {
-    margin-top: 8px;
-    text-align: center;
-
-    .submitButton {
-        width: 100%;
-        height: 48px;
-        font-size: 16px !important;
-    }
-
-    .form-hint {
-        margin: 10px 0 0;
-        font-size: 13px;
-        color: #999;
-    }
 }
 
 /* ============================================================
@@ -170,6 +171,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
     padding: 16px;
     border: 2px solid var(--color-tertiary);
@@ -177,6 +179,9 @@
     cursor: pointer;
     transition: border-color 0.2s, box-shadow 0.2s;
     background: #fff;
+    font: inherit;
+    color: inherit;
+    text-align: left;
 
     &:hover {
         border-color: var(--color-secondary);
@@ -216,7 +221,7 @@
 
         span {
             font-size: 13px;
-            color: #666;
+            color: #5c5c5c;
         }
     }
 
@@ -232,14 +237,12 @@
         .precio-descuento {
             font-size: 13px;
             font-weight: 400;
-            color: #999;
+            color: #6b6b6b;
             text-decoration: line-through;
         }
 
         .badge-descuento {
-            display: inline-block;
             font-size: 11px;
-            font-weight: 700;
             background: #e8f5e1;
             color: #2d6a00;
             border-radius: 4px;
@@ -250,62 +253,28 @@
 }
 
 /* ============================================================
-   Inline price summary (mobile only)
-   ============================================================ */
-.precio-card {
-    display: none;
-    width: 100%;
-    background: #fff;
-    border: 1px solid #e2ded4;
-    border-radius: 10px;
-    padding: 14px 18px;
-    flex-direction: column;
-    gap: 6px;
-    box-sizing: border-box;
-    margin-top: 12px;
-
-    .precio-row {
-        display: flex;
-        justify-content: space-between;
-        font-size: 14px;
-        color: #444;
-    }
-
-    .descuento-row {
-        color: #2d6a00;
-    }
-
-    .total-row {
-        border-top: 1px solid var(--color-tertiary);
-        padding-top: 8px;
-        margin-top: 4px;
-        font-size: 15px;
-        color: var(--color-primary);
-    }
-}
-
-/* ============================================================
-   Resumen lateral fijo (escritorio)
+   Summary, terms and payment
    ============================================================ */
 .booking-aside {
     position: sticky;
     top: calc(var(--navbar-height) + 20px);
+    scroll-margin-top: calc(var(--navbar-height) + 16px);
 }
 
 .aside-card {
     background: #fff;
     border: 1px solid #e2ded4;
-    border-radius: 12px;
-    padding: 22px;
-    box-shadow: 0 4px 16px rgba(63, 75, 58, 0.07);
+    border-radius: 14px;
+    padding: 26px;
+    box-shadow: 0 4px 18px rgba(63, 75, 58, 0.08);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
 
     .aside-title {
         font-family: 'Della Respira', serif;
         font-weight: 700;
-        font-size: 20px;
+        font-size: 24px;
         color: var(--color-primary);
         border-bottom: 1px solid #eae6dc;
         padding-bottom: 12px;
@@ -316,9 +285,9 @@
         display: flex;
         justify-content: space-between;
         align-items: baseline;
-        gap: 10px;
-        font-size: 14px;
-        color: #555;
+        gap: 12px;
+        font-size: 15.5px;
+        color: #454545;
 
         strong {
             color: var(--color-primary);
@@ -330,12 +299,66 @@
         align-items: center;
     }
 
-    .descuento-row {
-        color: #2d6a00;
+    .aside-nota {
+        margin: -2px 0 0;
+        font-size: 14px;
+        line-height: 1.45;
+        color: #555;
+    }
 
-        strong {
-            color: #2d6a00;
+    /* Price of each night: a visible toggle under the "price × nights" line */
+    .ver-noches {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: -4px 0 2px;
+        padding: 6px 12px;
+        border: 1px solid #d6d0c2;
+        border-radius: 999px;
+        background: #faf8f3;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-primary);
+        cursor: pointer;
+        transition: background-color 0.15s, border-color 0.15s;
+
+        &:hover {
+            background: var(--color-accent);
+            border-color: var(--color-secondary);
         }
+
+        .chevron {
+            width: 8px;
+            height: 8px;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: translateY(-2px) rotate(45deg);
+            transition: transform 0.2s;
+        }
+
+        &.abierto .chevron {
+            transform: translateY(2px) rotate(-135deg);
+        }
+    }
+
+    .lista-noches {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #faf8f3;
+
+        .aside-row--noche {
+            font-size: 14px;
+        }
+    }
+
+    .descuento-row,
+    .descuento-row strong {
+        color: #2d6a00;
     }
 
     .aside-divider {
@@ -345,116 +368,20 @@
 
     .aside-total {
         border-top: 2px solid var(--color-primary);
-        padding-top: 12px;
+        padding-top: 14px;
         margin-top: 6px;
 
         strong {
-            font-size: 18px;
+            font-size: 22px;
         }
     }
 
     .aside-empty {
         margin: 4px 0 8px;
-        font-size: 14px;
-        color: #999;
+        font-size: 15px;
+        color: #5c5c5c;
         text-align: center;
         line-height: 1.5;
-    }
-}
-
-/* ============================================================
-   Step 2: confirmation
-   ============================================================ */
-.booking-confirm {
-    max-width: 860px;
-    margin: 0 auto;
-}
-
-.summary-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    width: 100%;
-    margin-bottom: 24px;
-
-    .summary-card--full {
-        grid-column: 1 / -1;
-    }
-}
-
-.summary-card {
-    background: #fff;
-    border: 1px solid #e2ded4;
-    border-radius: 10px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-
-    .summary-card-header {
-        font-weight: 700;
-        font-size: 14px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--color-primary);
-        border-bottom: 1px solid var(--color-tertiary);
-        padding-bottom: 8px;
-        margin-bottom: 4px;
-    }
-
-    .summary-card-row {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        font-size: 13px;
-        color: #444;
-
-        span:first-child {
-            color: #666;
-            flex-shrink: 0;
-        }
-
-        strong {
-            text-align: right;
-            color: var(--color-primary);
-            white-space: nowrap;
-        }
-    }
-
-    .descuento-row {
-        color: #2d6a00;
-
-        strong {
-            color: #2d6a00;
-        }
-    }
-
-    .total-row {
-        border-top: 1px solid var(--color-tertiary);
-        padding-top: 8px;
-        margin-top: 4px;
-        font-size: 14px;
-
-        strong {
-            font-size: 15px;
-        }
-    }
-
-    .tarifa-badge-row {
-        align-items: center;
-    }
-
-    /* Long sentence alone on its row: as flex it inherited flex-shrink: 0 from span:first-child
-       and overflowed to the right instead of wrapping. As a block it flows and wraps normally. */
-    .tarifa-desc-row {
-        display: block;
-        font-size: 12px;
-        color: #888;
-        padding-top: 2px;
-
-        span {
-            font-style: italic;
-        }
     }
 }
 
@@ -470,79 +397,13 @@
 
     &.no-cancelable {
         background: #fff3e0;
-        color: #b35c00;
-    }
-}
-
-.summary-actions {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-
-    .submitButton {
-        min-width: 200px;
-        height: 44px;
-    }
-}
-
-/* ============================================================
-   Responsive
-   ============================================================ */
-@media (max-width: 1024px) {
-    .booking-layout {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
-    /* On mobile/tablet: no fixed sidebar, the summary is shown inline */
-    .booking-aside {
-        display: none;
-    }
-
-    .precio-card {
-        display: flex;
-    }
-
-    .fields-grid {
-        grid-template-columns: 1fr;
-        gap: 4px;
-    }
-
-    .booking-section-title {
-        text-align: center;
-    }
-
-    .tarifa-cards {
-        flex-direction: column;
-    }
-}
-
-@media (max-width: 768px) {
-    .booking-page {
-        padding: 0 16px;
-    }
-
-    .summary-grid {
-        grid-template-columns: 1fr;
-
-        .summary-card--full {
-            grid-column: 1;
-        }
-    }
-
-    .summary-actions {
-        flex-direction: column;
-        align-items: stretch;
-
-        .submitButton {
-            width: 100%;
-        }
+        color: #9a4f00;
     }
 }
 
 /* Cancellation fees notice: it has to be visible before paying, not in small print */
 .aviso-comision {
-    margin: 12px 0 0;
+    margin: 4px 0 0;
     padding: 10px 12px;
     background: #fff8e6;
     border-left: 3px solid #b35c00;
@@ -553,13 +414,13 @@
 }
 
 .nota-iva {
-    margin: 6px 0 0;
-    font-size: 12px;
-    color: #999;
+    margin: 0;
+    font-size: 12.5px;
+    color: #6b6b6b;
 }
 
 .aside-iva span {
-    color: #777;
+    color: #5c5c5c;
 }
 
 /* Explains why only one rate is offered */
@@ -570,18 +431,147 @@
     color: #6b4200;
 }
 
-/* Acceptance of the terms, right above the pay button */
 .acepta-condiciones {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin: 4px 0 16px;
-    font-size: 14px;
+    margin-top: 6px;
+    font-size: 15px;
 
     a {
         color: var(--color-primary);
         text-decoration: underline;
+    }
+}
+
+.boton-pagar {
+    width: 100%;
+    height: 54px;
+    font-size: 17px !important;
+}
+
+.aviso-recaptcha {
+    margin: -2px 0 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #6b6b6b;
+    text-align: center;
+
+    a {
+        color: inherit;
+        text-decoration: underline;
+    }
+}
+
+/* The badge covered the right edge of the summary; the notice above replaces it on this page */
+body:has(.boton-pagar) .grecaptcha-badge {
+    visibility: hidden !important;
+}
+
+.pendientes {
+    font-size: 14px;
+    color: var(--color-warn);
+
+    p {
+        margin: 0 0 4px;
+        font-weight: 600;
+    }
+
+    ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .enlace-boton {
+        padding: 2px 0;
+        color: inherit;
+    }
+}
+
+/* Phones: bar with the total, fixed at the bottom */
+.barra-movil {
+    display: none;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1024px) {
+    .booking-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    /* The summary goes after the form, in the flow */
+    .booking-aside {
+        position: static;
+    }
+
+    .fields-grid {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .tarifa-cards {
+        flex-direction: column;
+    }
+
+    .barra-movil {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+        background: #fff;
+        border-top: 1px solid #e2ded4;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+
+        div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .barra-movil-total {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        .barra-movil-noches {
+            font-size: 13px;
+            color: #5c5c5c;
+        }
+    }
+
+    /* Room so the bar does not cover the end of the page */
+    .booking-page {
+        padding-bottom: 80px;
+    }
+}
+
+@media (max-width: 768px) {
+    .booking-page {
+        padding: 0 16px 80px;
+
+        /* styles.scss narrows every field to 90% on phones, which left these fields out of line
+           with the calendar and the phone row */
+        .mat-mdc-form-field {
+            width: 100% !important;
+            margin: 0;
+        }
+
+        .mat-mdc-form-field-infix {
+            width: auto !important;
+        }
+
+        .tlf-container .pre {
+            width: 118px;
+        }
+    }
+
+    .calendario-reserva {
+        padding: 8px 4px 12px;
     }
 }

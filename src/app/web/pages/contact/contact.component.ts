@@ -8,7 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ContactService } from '../../../services/contact.service';
 import { RecaptchaComponent } from 'ng-recaptcha-2';
 import { environment } from '../../../../environments/environment';
-import { PREFIJOS_TELEFONO } from '../../../shared/prefijos';
+import { prefijoPorIdioma } from '../../../shared/paises-telefono';
 import { LayoutComponent } from '../layout/layout.component';
 
 @Component({
@@ -22,7 +22,6 @@ export class ContactComponent extends ContenidoBaseComponent implements OnInit {
 	@ViewChild('captchaRef') captchaRef!: RecaptchaComponent;
 	siteKey = environment.recaptchaSiteKey;
 
-	prefijos = PREFIJOS_TELEFONO;
 	email: any;
 	tlf: any;
 	itemIntro: any;
@@ -51,6 +50,7 @@ export class ContactComponent extends ContenidoBaseComponent implements OnInit {
 
 	override async ngOnInit(): Promise<void> {
 		await super.ngOnInit();
+		this.form.prefijo = prefijoPorIdioma(this.translate.currentLang());
 
 		this.layout.captchaResuelto$.subscribe(token => {
 			this.tokenCaptcha = token;
