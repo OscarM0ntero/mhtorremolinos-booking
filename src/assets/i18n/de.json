@@ -27,12 +27,22 @@
         "WELCOME": "Willkommen bei",
         "VACATION": "Für einen idealen Urlaub.",
         "MORE": "MEHR SEHEN",
-        "FROM_PRICE": "Ab {{precio}}€/Nacht"
+        "FROM_PRICE": "Ab {{precio}}€/Nacht",
+        "WINTER-TITLE": "Winter in der Sonne",
+        "WINTER-TEXT": "Milde Winter mit Höchstwerten um 17 °C und eine Wohnung, die dafür gerüstet ist: Klimaanlage mit Heizfunktion, zwei zusätzliche Heizgeräte, WLAN, ausgestattete Küche und Waschmaschine.",
+        "WINTER-LONG": "Länger als einen Monat? Schreiben Sie uns, wir machen Ihnen einen Preis.",
+        "WINTER-LINK": "Kontakt"
     },
     "LOCATION": {
         "MAP_TITLE": "Karte der Umgebung von M&H Torremolinos",
         "MAP_LOADING": "Karte wird geladen…",
-        "OPEN_MAP": "Karte in Google Maps öffnen"
+        "OPEN_MAP": "Karte in Google Maps öffnen",
+        "HOW-TITLE": "Anfahrt",
+        "HOW-PLANE": "Vom Flughafen Málaga: Cercanías-Zug C1 Richtung Fuengirola bis Montemar Alto (etwa 13 Minuten; ungefähr alle 20 Minuten). Vom Bahnhof sind es 3 Minuten zu Fuß.",
+        "HOW-CAR": "Mit Taxi oder Auto: etwa 15 Minuten vom Flughafen.",
+        "HOW-MALAGA": "Zentrum von Málaga: etwa 25 Minuten mit demselben Zug C1.",
+        "HOW-BEACH": "Strand La Carihuela: 700 m. Zentrum von Torremolinos: 1,2 km.",
+        "HOW-PARKING": "Kostenlose öffentliche Parkplätze in den umliegenden Straßen."
     },
     "BOOKING": {
         "TITLE": "Buchen Sie Ihren Aufenthalt",
@@ -153,7 +163,8 @@
         "CODE-AGOTADO": "Dieser Code wurde bereits so oft wie möglich verwendet.",
         "CODE-NO_CANCELABLE": "Dieser Code gilt nicht für den nicht stornierbaren Tarif; mit dem flexiblen Tarif können Sie ihn verwenden.",
         "CODE-LIMITE": "Zu viele Versuche. Bitte versuchen Sie es in einigen Minuten erneut.",
-        "CODE-ERROR": "Der Code konnte nicht geprüft werden. Bitte versuchen Sie es erneut."
+        "CODE-ERROR": "Der Code konnte nicht geprüft werden. Bitte versuchen Sie es erneut.",
+        "DIRECT": "Direkt buchen: keine Plattformgebühren, meist günstiger als auf den Plattformen."
     },
     "CONTACT": {
         "TITLE": "Kontaktformular",
@@ -305,5 +316,30 @@
             "TITLE": "Seite nicht gefunden | M&H Torremolinos",
             "DESCRIPTION": "Die gesuchte Seite existiert nicht oder ist umgezogen."
         }
+    },
+    "FAQ": {
+        "TITLE": "Häufige Fragen",
+        "CHECKIN-Q": "Wann sind Check-in und Check-out?",
+        "CHECKIN-A": "Check-in ab {{checkin}} Uhr, Check-out bis {{checkout}} Uhr. Einige Tage vor der Anreise senden wir Ihnen einen Link für die gesetzlich vorgeschriebene Online-Gästeregistrierung und die Hinweise für den Zugang.",
+        "ARRIVAL-Q": "Wie komme ich vom Flughafen Málaga hin?",
+        "ARRIVAL-A": "Mit der Nahverkehrsbahn Cercanías, Linie C1 Richtung Fuengirola: vom Flughafenbahnhof bis Montemar Alto etwa 13 Minuten, von dort sind es 3 Minuten zu Fuß. Mit Taxi oder Auto etwa 15 Minuten.",
+        "ARRIVAL-LINK": "Anfahrt ansehen",
+        "PARKING-Q": "Gibt es Parkplätze?",
+        "PARKING-A": "Ja, in den Straßen rund um die Wohnung gibt es kostenlose öffentliche Parkplätze.",
+        "PET-Q": "Darf ich mein Haustier mitbringen?",
+        "PET-A": "Ja, ein Haustier (Hund, Katze oder anderes Haustier) pro Buchung ist erlaubt. Geben Sie es bei der Buchung an; der Zuschlag beträgt {{mascota}} € pro Nacht. Assistenzhunde zahlen keinen Zuschlag.",
+        "BABY-Q": "Wie viele Personen haben Platz? Und mit Baby?",
+        "BABY-A": "Bis zu 5 Gäste, dazu ein Baby unter 3 Jahren im Kinderbett. Das Kinderbett ist kostenlos; geben Sie es bei der Buchung an.",
+        "POOL-Q": "Wann ist der Pool geöffnet?",
+        "POOL-A": "Der Pool gehört zur Wohnanlage. Die offizielle Saison geht vom 1. Juni bis Ende September; meist ist er aber je nach Wetter schon ab Mai und bis Ende Oktober bereit.",
+        "WINTER-Q": "Ist die Wohnung für den Winter geeignet?",
+        "WINTER-A": "Ja. Die Klimaanlage heizt auch, und im Winter gibt es zusätzlich zwei mobile Heizgeräte. Es gibt WLAN, eine ausgestattete Küche und eine Waschmaschine.",
+        "STAY-Q": "Wie viele Nächte kann ich buchen?",
+        "STAY-A": "Auf der Website {{minNoches}} bis {{maxNoches}} Nächte. Wenn Sie länger bleiben möchten, zum Beispiel den Winter über, schreiben Sie uns und wir machen Ihnen einen Preis.",
+        "STAY-LINK": "Schreiben Sie uns",
+        "CANCEL-Q": "Kann ich stornieren?",
+        "CANCEL-A": "Mit dem flexiblen Tarif können Sie bis {{dias}} Tage vor der Anreise stornieren; wir erstatten den gezahlten Betrag abzüglich {{comision}} % Stornogebühr. Der nicht stornierbare Tarif ist günstiger, wird aber nicht erstattet. Das genaue Datum sehen Sie bei der Wahl Ihrer Daten.",
+        "DIRECT-Q": "Warum hier buchen und nicht über eine Plattform?",
+        "DIRECT-A": "Weil es meist günstiger ist: Bei einer Direktbuchung zahlen wir keiner Plattform eine Provision und ziehen sie vom Preis ab. Und Sie haben direkt mit uns zu tun."
     }
 }

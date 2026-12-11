@@ -97,6 +97,19 @@ picking the size for the screen, and it fades in over the poster once it is actu
 
 <div class="spacer-big"></div>
 
+<!-- Winter and long stays: the page the winter campaigns point to (#invierno). Stays of more
+than max_noches are arranged by email, so it only invites to write. -->
+<section class="invierno" id="invierno">
+  <h2>{{ 'HOME.WINTER-TITLE' | translate }}</h2>
+  <p>{{ 'HOME.WINTER-TEXT' | translate }}</p>
+  <p class="invierno-largo">
+    {{ 'HOME.WINTER-LONG' | translate }}
+    <a [href]="idioma.ruta('/contacto')">{{ 'HOME.WINTER-LINK' | translate }}</a>
+  </p>
+</section>
+
+<div class="spacer-big"></div>
+
 <div class="more-container">
   <button [routerLink]="['apartamento']" class="more">
     <h3>{{ 'HOME.MORE' | translate }}</h3>

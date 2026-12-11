@@ -1,0 +1,18 @@
+<!-- Frequently asked questions; native <details> so they open without JavaScript and with the keyboard -->
+<section class="faq" id="preguntas-frecuentes" aria-labelledby="faq-titulo">
+  <h2 id="faq-titulo">{{ 'FAQ.TITLE' | translate }}</h2>
+  @for (p of preguntas; track p) {
+    <details>
+      <summary>{{ 'FAQ.' + p + '-Q' | translate }}</summary>
+      <p>
+        {{ 'FAQ.' + p + '-A' | translate: valores }}
+        @if (p === 'ARRIVAL') {
+          <a [href]="idioma.ruta('/localizacion') + '#como-llegar'">{{ 'FAQ.ARRIVAL-LINK' | translate }}</a>
+        }
+        @if (p === 'STAY') {
+          <a [href]="idioma.ruta('/contacto')">{{ 'FAQ.STAY-LINK' | translate }}</a>
+        }
+      </p>
+    </details>
+  }
+</section>

@@ -1031,3 +1031,26 @@ app-selector-pais {
         display: none !important;
     }
 }
+// Winter section of the home page (kept here: the home styles are at their size budget)
+.invierno {
+    width: min(760px, 90vw);
+    margin: 0 auto;
+    text-align: center;
+
+    h2 {
+        color: var(--color-primary);
+        margin-bottom: 16px;
+    }
+
+    p {
+        font-size: 18px;
+        line-height: 1.6;
+        margin: 0 0 10px;
+    }
+
+    .invierno-largo a {
+        color: var(--color-primary);
+        font-weight: 600;
+        margin-left: 4px;
+    }
+}

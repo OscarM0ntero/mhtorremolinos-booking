@@ -606,3 +606,11 @@ body:has(.boton-pagar) .grecaptcha-badge {
         color: var(--color-warn);
     }
 }
+
+.reserva-directa {
+    text-align: center;
+    margin: -8px auto 24px;
+    max-width: 640px;
+    font-size: 16px;
+    color: var(--color-primary);
+}
