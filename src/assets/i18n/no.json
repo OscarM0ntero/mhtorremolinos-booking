@@ -19,7 +19,10 @@
     },
     "REVIEWS": {
         "TITLE": "Gjesteomtaler på Booking.com",
-        "ALL": "Se alle omtalene på Booking.com"
+        "ALL": "Se alle omtalene på Booking.com",
+        "PREVIOUS": "Forrige omtale",
+        "NEXT": "Neste omtale",
+        "GO-TO": "Vis omtale {{n}} av {{total}}"
     },
     "HOME": {
         "BOOK": "BESTILL NÅ",

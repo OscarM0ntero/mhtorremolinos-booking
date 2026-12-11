@@ -19,7 +19,10 @@
     },
     "REVIEWS": {
         "TITLE": "Guest reviews on Booking.com",
-        "ALL": "See all reviews on Booking.com"
+        "ALL": "See all reviews on Booking.com",
+        "PREVIOUS": "Previous review",
+        "NEXT": "Next review",
+        "GO-TO": "Show review {{n}} of {{total}}"
     },
     "HOME": {
         "BOOK": "BOOK NOW",

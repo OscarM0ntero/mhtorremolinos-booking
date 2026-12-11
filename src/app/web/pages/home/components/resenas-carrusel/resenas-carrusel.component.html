@@ -1,33 +1,58 @@
-<section class="resenas" [attr.aria-label]="'REVIEWS.TITLE' | translate">
-  <!-- #item, not pTemplate="item": the PrimeNG 22 Carousel looks the template up with
-       contentChild("item"), so with pTemplate the items came out empty. -->
-  <p-carousel [value]="resenas" [numVisible]="3" [numScroll]="1" [circular]="resenas.length > 3"
-    [responsiveOptions]="opciones">
-    <ng-template #item let-r>
-      <a class="tarjeta" [href]="urlBooking" target="_blank" rel="noopener" tabindex="-1">
-        <div class="cabecera">
-          <span class="comillas" aria-hidden="true">&ldquo;</span>
-          <span class="nota">{{ r.puntuacion | number:'1.0-1' }}</span>
-        </div>
-        @if (esTextoReal(r.titulo)) {
-          <p class="titulo">{{ r.titulo }}</p>
-        }
-        @if (esTextoReal(r.texto_positivo)) {
-          <p class="positivo">{{ r.texto_positivo }}</p>
-        }
-        @if (esTextoReal(r.texto_negativo)) {
-          <p class="negativo">{{ r.texto_negativo }}</p>
-        }
-        <div class="autor">
-          <img [src]="'https://flagcdn.com/w40/' + r.iso + '.png'" alt="" width="24" height="18" loading="lazy">
-          <div>
-            <span class="nombre">{{ r.nombre }}</span>
-            <span class="origen">{{ nombrePais(r) }}@if (fechaEstancia(r.fecha_estancia); as fecha) { · {{ fecha }}}</span>
+<section class="resenas" [attr.aria-label]="'REVIEWS.TITLE' | translate" (focusin)="alRecibirFoco($event)"
+  (focusout)="alPerderFoco($event)" (keydown)="alPulsarTecla($event)">
+  <div class="marco">
+    @if (enBucle) {
+      <button type="button" class="flecha" (click)="anterior()" [attr.aria-label]="'REVIEWS.PREVIOUS' | translate">
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+      </button>
+    }
+    <div class="ventana" (mouseenter)="alEntrar()" (mouseleave)="alSalir()" (touchstart)="alEmpezarToque($event)"
+      (touchend)="alTerminarToque($event)">
+      <div class="pista" [class.sin-transicion]="sinTransicion" [style.transform]="desplazamiento"
+        (transitionend)="alTerminarTransicion($event)">
+        @for (h of huecos; track $index) {
+          <div class="hueco" [style.flex-basis.%]="100 / visibles" [attr.aria-hidden]="h.clon ? 'true' : null">
+            <a class="tarjeta" [href]="urlBooking" target="_blank" rel="noopener" tabindex="-1">
+              <div class="cabecera">
+                <span class="comillas" aria-hidden="true">&ldquo;</span>
+                <span class="nota">{{ h.resena.puntuacion | number:'1.0-1' }}</span>
+              </div>
+              @if (esTextoReal(h.resena.titulo)) {
+                <p class="titulo">{{ h.resena.titulo }}</p>
+              }
+              @if (esTextoReal(h.resena.texto_positivo)) {
+                <p class="positivo">{{ h.resena.texto_positivo }}</p>
+              }
+              @if (esTextoReal(h.resena.texto_negativo)) {
+                <p class="negativo">{{ h.resena.texto_negativo }}</p>
+              }
+              <div class="autor">
+                <img [src]="'https://flagcdn.com/w40/' + h.resena.iso + '.png'" alt="" width="24" height="18" loading="lazy">
+                <div>
+                  <span class="nombre">{{ h.resena.nombre }}</span>
+                  <span class="origen">{{ nombrePais(h.resena) }}@if (fechaEstancia(h.resena.fecha_estancia); as fecha) { · {{ fecha }}}</span>
+                </div>
+              </div>
+            </a>
           </div>
-        </div>
-      </a>
-    </ng-template>
-  </p-carousel>
+        }
+      </div>
+    </div>
+    @if (enBucle) {
+      <button type="button" class="flecha" (click)="siguiente()" [attr.aria-label]="'REVIEWS.NEXT' | translate">
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+      </button>
+    }
+  </div>
+  @if (enBucle) {
+    <div class="puntos">
+      @for (r of resenas; track $index; let i = $index) {
+        <button type="button" [class.activo]="i === activa" (click)="ir(i)"
+          [attr.aria-label]="'REVIEWS.GO-TO' | translate: { n: i + 1, total: resenas.length }"
+          [attr.aria-current]="i === activa ? 'true' : null"></button>
+      }
+    </div>
+  }
   <a class="todas" [href]="urlBooking" target="_blank" rel="noopener">
     {{ 'REVIEWS.ALL' | translate }}
     <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>

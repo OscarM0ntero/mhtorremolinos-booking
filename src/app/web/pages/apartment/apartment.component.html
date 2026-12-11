@@ -1,5 +1,5 @@
 <!-- "The apartment" section: key information about it and two photo sliders. The sliders are
-app-slider-fotos (cross-fade, timer restarted on every change, paused on hover, focus, off screen
+app-slider-fotos (cross-fade, timer restarted on every change, paused on keyboard focus, off screen
 or with its button); the browser picks a resized copy of each photo that fits the screen. -->
 <app-slider-fotos [fotos]="images1" [prioritario]="true"
     [etiqueta]="'SLIDER.APARTMENT' | translate"></app-slider-fotos>
@@ -23,13 +23,6 @@ or with its button); the browser picks a resized copy of each photo that fits th
     </section>
 }
 
-<!-- The section already ends with a bottom margin, so no spacer here: the gap stays the same
-as between the other blocks -->
-<!-- The pool and garden photos go right before the section that describes them -->
-<app-slider-fotos [fotos]="images2" [etiqueta]="'SLIDER.POOL' | translate"></app-slider-fotos>
-
-<div class="spacer-big"></div>
-
 @if (itemPiscina) {
     <section class="apartament-container">
 
@@ -51,3 +44,6 @@ as between the other blocks -->
 </div>
 
 <div class="spacer-big"></div>
+
+<!-- Pool and garden photos at the end of the page, right above the footer -->
+<app-slider-fotos [fotos]="images2" [etiqueta]="'SLIDER.POOL' | translate"></app-slider-fotos>

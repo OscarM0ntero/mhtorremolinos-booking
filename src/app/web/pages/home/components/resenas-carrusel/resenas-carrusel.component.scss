@@ -11,53 +11,75 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
+}
 
-    p-carousel {
-        display: block;
-        width: 100%;
+.marco {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.ventana {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Every slot stretches to the tallest review, so all cards are the same height */
+.pista {
+    display: flex;
+    align-items: stretch;
+    transition: transform 0.6s ease;
+
+    &.sin-transicion {
+        transition: none;
     }
+}
 
-    /* PrimeNG stretches every slot to the height of the longest review; with the slot as
-       flex the card fills it and all cards end up the same height. */
-    ::ng-deep .p-carousel-item {
-        display: flex;
+.hueco {
+    flex: 0 0 auto;
+    display: flex;
+    min-width: 0;
+}
+
+/* Arrows: 44 px, visible on the cream background */
+.flecha {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--color-primary);
+    background-color: #fff;
+    border: 1px solid rgba(63, 75, 58, 0.18);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    &:hover {
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
     }
+}
 
-    /* The default arrows are 14px and light grey: they cannot be seen on the cream background. */
-    ::ng-deep .p-carousel-prev-button,
-    ::ng-deep .p-carousel-next-button {
-        width: 44px;
-        height: 44px;
-        flex-shrink: 0;
-        color: var(--color-primary);
-        background-color: #fff;
-        border: 1px solid rgba(63, 75, 58, 0.18);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+/* Each dot keeps a 24px hit area; only the visible dot is small */
+.puntos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding-top: 12px;
 
-        svg {
-            width: 18px;
-            height: 18px;
-        }
-
-        &:hover {
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-        }
-    }
-
-    ::ng-deep .p-carousel-indicator-list {
-        padding: 12px 0 0;
-        gap: 4px;
-    }
-
-    /* Each dot keeps a 24px hit area; only the visible dot is small. */
-    ::ng-deep .p-carousel-indicator-button {
+    button {
         width: 24px;
         height: 24px;
-        border-radius: 50%;
+        padding: 0;
+        border: 0;
+        cursor: pointer;
         background: transparent;
 
         &::after {
-            content: '';
+            content: "";
             display: block;
             width: 9px;
             height: 9px;
@@ -65,10 +87,10 @@
             border-radius: 50%;
             background-color: rgba(63, 75, 58, 0.3);
         }
-    }
 
-    ::ng-deep .p-carousel-indicator-active .p-carousel-indicator-button::after {
-        background-color: var(--color-primary);
+        &.activo::after {
+            background-color: var(--color-primary);
+        }
     }
 }
 
@@ -185,12 +207,11 @@
 @media (max-width: 768px) {
     .resenas {
         padding: 0 8px;
+    }
 
-        /* On phones the arrows take a third of the width; the dots and swiping are enough. */
-        ::ng-deep .p-carousel-prev-button,
-        ::ng-deep .p-carousel-next-button {
-            display: none;
-        }
+    /* On phones the arrows take a third of the width; the dots and swiping are enough */
+    .flecha {
+        display: none;
     }
 
     .tarjeta {
