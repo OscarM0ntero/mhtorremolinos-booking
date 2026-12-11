@@ -1,8 +1,8 @@
 // Public page of a custom offer (/offer/:token). The token in the email is the credential, as for
 // the booking page. The guest fills in their details here and pays by card through Stripe.
 import { Component, OnInit, ChangeDetectionStrategy, Inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { isPlatformBrowser, Location } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { NgForm } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
@@ -40,7 +40,7 @@ export class OfertaComponent implements OnInit {
 
 	constructor(
 		private route: ActivatedRoute,
-		private router: Router,
+		private location: Location,
 		private ofertas: OfertasService,
 		private configuracion: ConfiguracionService,
 		private snackBar: MatSnackBar,
@@ -62,7 +62,8 @@ export class OfertaComponent implements OnInit {
 			if (pago === 'cancelado') {
 				this.snackBar.open(this.translate.instant('BOOKING.PAYMENT-CANCELLED'), undefined, { duration: 5000, panelClass: ['snackbar-error'] });
 			}
-			this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+			// Only the address bar: a router navigation here would build the page again without the parameter
+			this.location.replaceState(this.location.path().split('?')[0]);
 		}
 		this.cargar();
 	}
