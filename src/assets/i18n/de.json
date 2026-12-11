@@ -170,7 +170,24 @@
     },
     "CONTACT": {
         "TITLE": "Kontaktformular",
-        "HELP": "Wie können wir Ihnen helfen?"
+        "HELP": "Wie können wir Ihnen helfen?",
+        "PAGE-TITLE": "Kontakt",
+        "PHOTO-ALT": "Die Wohnung M&H Torremolinos",
+        "WHATSAPP": "Schreiben Sie uns per WhatsApp",
+        "LANGUAGES": "Schreiben Sie uns in der Sprache, die Ihnen lieber ist. Am Telefon sprechen wir Spanisch und Englisch.",
+        "REPLY": "Wir antworten, sobald wir Ihre Nachricht sehen. Am Wochenende kann es etwas länger dauern.",
+        "DATES": "Ungefähre Daten (optional)",
+        "MISSING": "Zum Senden fehlt noch:",
+        "MISSING-NAME": "Ihr Name",
+        "MISSING-EMAIL": "eine gültige E-Mail",
+        "MISSING-MESSAGE": "Ihre Nachricht",
+        "SHORTCUTS": "Vielleicht hilft Ihnen das",
+        "SHORTCUT-FAQ": "Uhrzeiten, Haustiere, Babybett, Pool, Stornierung…",
+        "SHORTCUT-BOOK-TITLE": "Verfügbarkeit und Preise",
+        "SHORTCUT-BOOK": "Freie Tage und der genaue Preis für Ihre Daten.",
+        "SHORTCUT-LOCATION-TITLE": "Anreise",
+        "SHORTCUT-LOCATION": "Vom Flughafen, mit dem Zug oder mit dem Auto.",
+        "LONG-STAY": "Mehr als zwei Monate? Nennen Sie uns Ihre Daten, wir machen Ihnen einen Preis."
     },
     "LEGAL": {
         "INFO": "RECHTLICHE INFORMATIONEN"

@@ -18,6 +18,7 @@ export class AdminConfigManagerComponent implements OnInit {
     minNoches: number = 1;
     maxNoches: number = 60;
     maxNochesCancelable: number = 30;
+    whatsapp: string = '';
     ivaPorcentaje: number = 10;
     comisionCancelacion: number = 2;
     horaCheckin: string = '16:00';
@@ -55,6 +56,10 @@ export class AdminConfigManagerComponent implements OnInit {
             next: (cfg) => { this.maxNoches = parseInt(cfg.valor) || 60; },
             error: () => { this.maxNoches = 60; }
         });
+        this.configuracionService.getValor('whatsapp').subscribe({
+            next: (cfg) => { this.whatsapp = cfg.valor || ''; },
+            error: () => { this.whatsapp = ''; }
+        });
         this.configuracionService.getValor('max_noches_cancelable').subscribe({
             next: (cfg) => { this.maxNochesCancelable = parseInt(cfg.valor) || 30; },
             error: () => { this.maxNochesCancelable = 30; }
@@ -87,6 +92,7 @@ export class AdminConfigManagerComponent implements OnInit {
             this.configuracionService.setValor('min_noches', this.minNoches.toString()),
             this.configuracionService.setValor('max_noches', this.maxNoches.toString()),
             this.configuracionService.setValor('max_noches_cancelable', this.maxNochesCancelable.toString()),
+            this.configuracionService.setValor('whatsapp', (this.whatsapp || '').trim()),
             this.configuracionService.setValor('iva_porcentaje', this.ivaPorcentaje.toString()),
             this.configuracionService.setValor('comision_cancelacion', this.comisionCancelacion.toString()),
             this.configuracionService.setValor('hora_checkin', this.horaCheckin),

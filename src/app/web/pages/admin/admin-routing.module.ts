@@ -48,6 +48,7 @@ const routes: Routes = [
                     { path: 'inicio', component: ImagesListComponent, data: { page: 'home' } },
                     { path: 'apartamento', component: ImagesListComponent, data: { page: 'apartment' } },
                     { path: 'galeria', component: ImagesListComponent, data: { page: 'gallery' } },
+                    { path: 'contacto', component: ImagesListComponent, data: { page: 'contact' } },
                 ]
             },
         ]

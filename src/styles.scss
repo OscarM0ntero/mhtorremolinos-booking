@@ -1106,3 +1106,9 @@ app-selector-pais {
     opacity: 0.9;
     white-space: nowrap;
 }
+
+// Contact and booking forms show the reCAPTCHA notice as text next to their button, which is what
+// Google requires to hide the floating badge (on phones it covered the form fields)
+body:has(.aviso-recaptcha) .grecaptcha-badge {
+    visibility: hidden !important;
+}

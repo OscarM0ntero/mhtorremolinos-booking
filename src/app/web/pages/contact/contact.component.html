@@ -1,66 +1,125 @@
-<!-- Contact information and contact form -->
-<div class="spacer-big"></div>
-@if (itemIntro) {
-  <div class="contact-intro-wrapper">
-    <p [innerHTML]="itemIntro.texto"></p>
-  </div>
-}
-<div class="contact-columns">
-  <div class="contact-section">
-    @if (email) {
-      <div>
-        <h3>{{ email.titulo }}</h3>
-        <p [innerHTML]="email.texto"></p>
-      </div>
+<!-- Contact page: a card with the ways to reach us (photo editable from /admin/imagenes/contacto,
+email and phone from /admin/textos/contacto, WhatsApp from the settings), shortcuts to the pages
+that answer most questions, and the form. -->
+<div class="contacto">
+  <header class="cabecera">
+    <h1>{{ 'CONTACT.PAGE-TITLE' | translate }}</h1>
+    @if (itemIntro?.texto) {
+      <p class="intro" [innerHTML]="itemIntro.texto"></p>
     }
-    @if (tlf) {
-      <div>
-        <h3>{{ tlf.titulo }}</h3>
-        <p [innerHTML]="tlf.texto"></p>
-      </div>
-    }
-  </div>
-  <div class="form-section">
-    <form #contactForm="ngForm" (ngSubmit)="enviarMensaje()" class="form outline-form form-claro">
-      <h2>{{ 'CONTACT.TITLE' | translate }}</h2>
+  </header>
 
-      <div class="oneColumn">
-        <mat-form-field appearance="fill" class="long-field">
-          <mat-label>{{ 'BOOKING.NAME' | translate }}</mat-label>
-          <input matInput id="contact-nombre" name="nombre" [(ngModel)]="form.nombre" required />
-        </mat-form-field>
-      </div>
+  <div class="columnas">
+    <aside class="tarjeta">
+      <img class="foto" [src]="foto.src" [attr.srcset]="foto.srcset" sizes="(max-width: 900px) 92vw, 380px"
+        [alt]="foto.alt || ('CONTACT.PHOTO-ALT' | translate)" width="760" height="480" loading="lazy">
 
-      <mat-form-field appearance="fill">
-        <mat-label>Email</mat-label>
-        <input matInput id="contact-email" name="email" [(ngModel)]="form.email" required email />
-      </mat-form-field>
-
-      <div class="tlf-container">
-        <app-selector-pais class="pre" idCampo="contact-prefijo" [prefijo]="form.prefijo"
-          (prefijoChange)="form.prefijo = $event"></app-selector-pais>
-
-        <mat-form-field appearance="fill" class="tlf">
-          <mat-label>{{ 'BOOKING.PHONE' | translate }}</mat-label>
-          <input matInput id="contact-telefono" name="telefono" [(ngModel)]="form.telefono" />
-        </mat-form-field>
-      </div>
-
-      <div class="oneColumn">
-        <mat-form-field appearance="fill" class="long-field">
-          <mat-label>{{ 'CONTACT.HELP' | translate }}</mat-label>
-          <textarea matInput id="contact-mensaje" name="mensaje" [(ngModel)]="form.mensaje" required
-          style="min-height: 110px;"></textarea>
-        </mat-form-field>
+      <div class="datos">
+        @if (correo) {
+          <a class="dato" [href]="'mailto:' + correo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
+            <span>
+              <span class="etiqueta">{{ email?.titulo || 'Email' }}</span>
+              <span class="valor">{{ correo }}</span>
+            </span>
+          </a>
+        }
+        @if (telefono) {
+          <a class="dato" [href]="'tel:' + telefonoEnlace">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.1 6.1l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" /></svg>
+            <span>
+              <span class="etiqueta">{{ tlf?.titulo || ('BOOKING.PHONE' | translate) }}</span>
+              <span class="valor">{{ telefono }}</span>
+            </span>
+          </a>
+        }
+        <!-- Only when a number is set in /admin/configuracion -->
+        @if (whatsapp) {
+          <a class="dato" [href]="'https://wa.me/' + whatsapp" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z" /><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .9a5 5 0 0 1-2.8-2.8l.9-1-1-2z" /></svg>
+            <span>
+              <span class="etiqueta">WhatsApp</span>
+              <span class="valor">{{ 'CONTACT.WHATSAPP' | translate }}</span>
+            </span>
+          </a>
+        }
       </div>
 
-      <div class="oneColumn">
-        <button mat-raised-button type="button" class="submitButton data-content" (click)="verificarCaptcha()"
-          [disabled]="!contactForm.valid">
+      <ul class="notas">
+        <li>{{ 'CONTACT.LANGUAGES' | translate }}</li>
+        <li>{{ 'CONTACT.REPLY' | translate }}</li>
+      </ul>
+    </aside>
+
+    <div class="formulario">
+      <form #contactForm="ngForm" class="outline-form form-claro" (submit)="$event.preventDefault()" novalidate>
+        <h2>{{ 'CONTACT.TITLE' | translate }}</h2>
+
+        <div class="campos">
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'BOOKING.NAME' | translate }}</mat-label>
+            <input matInput id="contact-nombre" name="nombre" [(ngModel)]="form.nombre" required autocomplete="name" />
+          </mat-form-field>
+
+          <mat-form-field appearance="fill">
+            <mat-label>Email</mat-label>
+            <input matInput id="contact-email" name="email" type="email" [(ngModel)]="form.email" required email autocomplete="email" />
+          </mat-form-field>
+
+          <div class="tlf-container">
+            <app-selector-pais class="pre" idCampo="contact-prefijo" [prefijo]="form.prefijo"
+              (prefijoChange)="form.prefijo = $event"></app-selector-pais>
+            <mat-form-field appearance="fill" class="tlf">
+              <mat-label>{{ 'BOOKING.PHONE' | translate }}</mat-label>
+              <input matInput id="contact-telefono" name="telefono" type="tel" [(ngModel)]="form.telefono" autocomplete="tel-national" />
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'CONTACT.DATES' | translate }}</mat-label>
+            <input matInput id="contact-fechas" name="fechas" [(ngModel)]="form.fechas" maxlength="120" />
+          </mat-form-field>
+
+          <mat-form-field appearance="fill" class="ancho">
+            <mat-label>{{ 'CONTACT.HELP' | translate }}</mat-label>
+            <textarea matInput id="contact-mensaje" name="mensaje" [(ngModel)]="form.mensaje" required rows="5"></textarea>
+          </mat-form-field>
+        </div>
+
+        <!-- The button is never greyed out: if something is missing, it says what -->
+        @if (faltan.length) {
+          <p class="faltan" role="alert">{{ 'CONTACT.MISSING' | translate }} {{ faltan.join(', ') }}.</p>
+        }
+        <button mat-raised-button type="button" class="submitButton enviar"
+          (click)="enviar(contactForm)">
           {{ 'BOOKING.SEND' | translate }}
         </button>
-      </div>
-    </form>
+
+        <!-- The floating reCAPTCHA badge covered the phone field on mobile; Google allows hiding it
+        if this notice is shown -->
+        <p class="aviso-recaptcha">
+          {{ 'BOOKING.RECAPTCHA-1' | translate }}<a [href]="'https://policies.google.com/privacy?hl=' + idioma.actual()" target="_blank" rel="noopener">{{ 'BOOKING.RECAPTCHA-PRIVACY' | translate }}</a>{{ 'BOOKING.RECAPTCHA-2' | translate }}<a [href]="'https://policies.google.com/terms?hl=' + idioma.actual()" target="_blank" rel="noopener">{{ 'BOOKING.RECAPTCHA-TERMS' | translate }}</a>{{ 'BOOKING.RECAPTCHA-3' | translate }}
+        </p>
+      </form>
+    </div>
   </div>
+
+  <section class="atajos" [attr.aria-label]="'CONTACT.SHORTCUTS' | translate">
+    <h2>{{ 'CONTACT.SHORTCUTS' | translate }}</h2>
+    <div class="atajos-lista">
+      <a [routerLink]="idioma.ruta('/faq')">
+        <strong>{{ 'NAVBAR.FAQ' | translate }}</strong>
+        <span>{{ 'CONTACT.SHORTCUT-FAQ' | translate }}</span>
+      </a>
+      <a [routerLink]="idioma.ruta('/book')">
+        <strong>{{ 'CONTACT.SHORTCUT-BOOK-TITLE' | translate }}</strong>
+        <span>{{ 'CONTACT.SHORTCUT-BOOK' | translate }}</span>
+      </a>
+      <a [routerLink]="idioma.ruta('/location')" fragment="como-llegar">
+        <strong>{{ 'CONTACT.SHORTCUT-LOCATION-TITLE' | translate }}</strong>
+        <span>{{ 'CONTACT.SHORTCUT-LOCATION' | translate }}</span>
+      </a>
+    </div>
+    <p class="larga">{{ 'CONTACT.LONG-STAY' | translate }}</p>
+  </section>
 </div>
-<div class="spacer-big"></div>
