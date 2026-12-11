@@ -324,6 +324,9 @@
               {{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }} ✓
               <button type="button" class="enlace-boton" (click)="quitarCodigo()">{{ 'BOOKING.CODE-REMOVE' | translate }}</button>
             </p>
+            @if (!codigoValeConTarifa) {
+              <p class="codigo-error">{{ 'BOOKING.CODE-CANCELABLE' | translate }}</p>
+            }
           } @else if (!codigoAbierto) {
             <button type="button" class="enlace-boton" (click)="codigoAbierto = true">{{ 'BOOKING.CODE-QUESTION' | translate }}</button>
           } @else {

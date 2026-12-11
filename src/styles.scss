@@ -598,9 +598,18 @@ img[sizes] {
     --mat-select-trigger-text-size: 17px;
 }
 
+// Labels took the site's 24px base size wherever .outline-form does not shrink them (the admin
+// panel): an empty field then looked bigger than a filled one and long labels were cut
+.form-claro .mat-mdc-form-field .mdc-floating-label,
+.form-claro .mat-mdc-form-field .mat-mdc-floating-label {
+    font-size: 15px;
+}
+
 .form-claro .mat-mdc-select,
 .form-claro .mat-mdc-select-value {
     font-size: 17px !important;
+    // The site's 36px base line height made select fields taller than text fields
+    line-height: 24px !important;
 }
 
 .form-claro .mat-form-field-appearance-fill {

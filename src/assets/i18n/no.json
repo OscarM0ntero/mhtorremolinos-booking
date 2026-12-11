@@ -165,7 +165,7 @@
         "CODE-FECHAS": "Denne koden gjelder ikke for disse datoene.",
         "CODE-MIN_NOCHES": "Denne koden krever et opphold på minst {{n}} netter.",
         "CODE-AGOTADO": "Denne koden er allerede brukt maksimalt antall ganger.",
-        "CODE-NO_CANCELABLE": "Denne koden gjelder ikke for ikke-refunderbar pris; du kan bruke den med fleksibel pris.",
+        "CODE-CANCELABLE": "Denne koden gjelder bare for den ikke-refunderbare prisen.",
         "CODE-LIMITE": "For mange forsøk. Prøv igjen om noen minutter.",
         "CODE-ERROR": "Koden kunne ikke kontrolleres. Prøv igjen.",
         "DIRECT": "Bestill direkte hos oss for den beste prisen.",

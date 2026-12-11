@@ -86,17 +86,36 @@
       <h3>Nueva oferta</h3>
 
       <h4>Estancia</h4>
-      <div class="form-row">
-        <mat-form-field class="small-field">
-          <mat-label>Entrada</mat-label>
-          <input matInput type="date" [(ngModel)]="form.fecha_inicio" />
-        </mat-form-field>
-        <mat-form-field class="small-field">
-          <mat-label>Salida</mat-label>
-          <input matInput type="date" [(ngModel)]="form.fecha_fin" [min]="form.fecha_inicio" />
-        </mat-form-field>
+      <!-- The same always-open calendar as the booking page: only free days can be chosen, and a
+           range cannot cross a taken one. No minimum or maximum stay: the offer sets its own. -->
+      <div class="calendario-oferta">
+        <p class="calendario-guia">
+          @if (!fechaInicio) {
+            Elige el día de <strong>entrada</strong>
+          } @else if (!fechaFin) {
+            Entrada el {{ fechaLarga(fechaInicio) }}. Ahora elige el día de <strong>salida</strong>
+          } @else {
+            <strong>{{ fechaLarga(fechaInicio) }} → {{ fechaLarga(fechaFin) }}</strong> · {{ noches }} noches
+            <button type="button" class="enlace-boton" (click)="borrarFechas()">Cambiar</button>
+          }
+        </p>
+        @if (cargandoDias) {
+          <p class="nota">Cargando la disponibilidad…</p>
+        } @else {
+          <mat-calendar #calendario [selected]="rango" [startAt]="inicioCalendario" [minDate]="manana"
+            [dateFilter]="filtroDias" [dateClass]="claseDia" (selectedChange)="alElegirDia($event)"></mat-calendar>
+        }
+        <div class="calendario-leyenda" aria-hidden="true">
+          <span><i class="muestra libre"></i>Libre</span>
+          <span><i class="muestra ocupado"></i>Ocupado, cerrado o en otra oferta</span>
+        </div>
         @if (noches) {
-          <p class="resumen">{{ noches }} noches{{ noches > 30 ? ' · IVA exento (más de 30 noches)' : ' · IVA incluido en el precio' }}</p>
+          <p class="resumen">
+            {{ noches > 30 ? 'IVA exento (más de 30 noches)' : 'IVA incluido en el precio' }}
+            @if (precioCalendario) {
+              · Según el calendario serían {{ precioCalendario | currency:'EUR':'symbol':'1.0-2':'es-ES' }}
+            }
+          </p>
         }
       </div>
 

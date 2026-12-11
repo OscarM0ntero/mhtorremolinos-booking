@@ -23,7 +23,7 @@ const MENSAJES_CODIGO: Record<MotivoCodigo, string> = {
     FECHAS: 'El código de descuento no es válido para estas fechas',
     MIN_NOCHES: 'El código de descuento necesita una estancia más larga',
     AGOTADO: 'El código de descuento ya se ha usado el máximo de veces',
-    NO_CANCELABLE: 'El código de descuento no es válido con la tarifa no cancelable',
+    CANCELABLE: 'El código de descuento solo es válido con la tarifa no cancelable',
     IMPORTE: 'El código de descuento no se puede aplicar a este importe',
 };
 import { horasEstancia } from './utils/horasEstancia.js';
@@ -450,7 +450,7 @@ router.post('/', async (req, res) => {
                 ) as any[];
                 const c = filas[0];
                 const motivo: MotivoCodigo | null = !c ? 'NO_EXISTE' : comprobarCodigo(c, {
-                    inicio: inicioSQL, fin: finSQL, noches, noCancelableConDescuento: descuentoPct > 0
+                    inicio: inicioSQL, fin: finSQL, noches, tarifa: esNoCancelable ? 'no_cancelable' : 'cancelable'
                 }, await usosCodigo(c.id_codigo, conexion));
                 if (motivo) {
                     await conexion.rollback();

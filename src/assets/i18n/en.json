@@ -165,7 +165,7 @@
         "CODE-FECHAS": "This code is not valid for these dates.",
         "CODE-MIN_NOCHES": "This code needs a stay of at least {{n}} nights.",
         "CODE-AGOTADO": "This code has already been used the maximum number of times.",
-        "CODE-NO_CANCELABLE": "This code is not valid with the non-refundable rate; you can use it with the flexible rate.",
+        "CODE-CANCELABLE": "This code is only valid with the non-refundable rate.",
         "CODE-LIMITE": "Too many attempts. Please try again in a few minutes.",
         "CODE-ERROR": "The code could not be checked. Please try again.",
         "DIRECT": "Book directly with us for the best price.",

@@ -58,7 +58,7 @@ export interface CodigoValido {
 	codigo: string;
 	tipo: 'porcentaje' | 'fijo';
 	valor: number;
-	acumulable_no_cancelable: boolean;
+	valido_cancelable: boolean;
 }
 
 @Injectable({
@@ -77,7 +77,7 @@ export class ReservasService {
 	}
 
 	/** Whether a discount code applies to a stay; the booking checks it again when it is made. */
-	validarCodigo(payload: { codigo: string; fechaInicio: string; fechaFin: string; tipo_tarifa: string; conDescuentoNoCancelable: boolean }): Observable<CodigoValido> {
+	validarCodigo(payload: { codigo: string; fechaInicio: string; fechaFin: string }): Observable<CodigoValido> {
 		return this.http.post<CodigoValido>('/api/codigos/validar', payload);
 	}
 
