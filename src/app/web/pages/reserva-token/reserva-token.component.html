@@ -119,8 +119,9 @@
           <span>{{ 'BOOKING.TOTAL' | translate }}</span>
           <strong>{{ reserva.precio_total | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
         </div>
-        <!-- Breakdown of what would be refunded: cancellation fees are not returned -->
-        @if (reserva.comision_cancelacion > 0) {
+        <!-- Breakdown of what would be refunded: cancellation fees are not returned. A non-refundable
+             booking has no fees to show: it is not refunded at all -->
+        @if (reserva.tipo_tarifa === 'cancelable' && reserva.comision_cancelacion > 0) {
           <div class="manage-row descuento-row">
             <span>{{ 'MANAGE.FEE-LINE' | translate: { pct: reserva.comision_cancelacion_pct } }}</span>
             <strong>−{{ reserva.comision_cancelacion | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>

@@ -78,6 +78,24 @@ h4 .nota {
     .resumen {
         text-align: center;
         margin: 8px 0 0;
+        font-size: 14px;
+        color: #5c5c5c;
+    }
+}
+
+.precios-calendario {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 16px;
+    margin-top: 6px;
+    font-size: 15px;
+
+    .titulo {
+        flex-basis: 100%;
+        text-align: center;
+        color: #6b6b6b;
+        font-size: 13px;
     }
 }
 

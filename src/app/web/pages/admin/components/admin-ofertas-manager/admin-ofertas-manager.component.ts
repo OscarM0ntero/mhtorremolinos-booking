@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { DateRange, MatCalendar, MatCalendarCellClassFunction } from '@angular/material/datepicker';
 import { DisponibilidadService } from '../../../../../services/disponibilidad.service';
+import { ConfiguracionService } from '../../../../../services/configuracion.service';
 import { NuevaOferta, Oferta, OfertasService } from '../../../../../services/ofertas.service';
 
 /**
@@ -25,7 +26,9 @@ export class AdminOfertasManagerComponent implements OnInit {
 
 	// Calendar of the new offer
 	@ViewChild('calendario') calendario?: MatCalendar<Date>;
-	dias = new Map<string, { estado: string; precio: number }>();
+	dias = new Map<string, { estado: string; precio: number; cancelable: boolean }>();
+	/** Non-refundable discount of the website (%), to show what each rate would cost there */
+	descuentoNoCancelable = 0;
 	cargandoDias = false;
 	fechaInicio: Date | null = null;
 	fechaFin: Date | null = null;
@@ -50,6 +53,7 @@ export class AdminOfertasManagerComponent implements OnInit {
 	constructor(
 		private ofertasService: OfertasService,
 		private disponibilidadService: DisponibilidadService,
+		private configuracionService: ConfiguracionService,
 		private snackBar: MatSnackBar
 	) { }
 
@@ -70,6 +74,10 @@ export class AdminOfertasManagerComponent implements OnInit {
 		this.fechaInicio = this.fechaFin = null;
 		this.rango = null;
 		this.cargarDias();
+		this.configuracionService.getValor('descuento_no_cancelable').subscribe({
+			next: (c) => { this.descuentoNoCancelable = parseFloat(c.valor) || 0; },
+			error: () => { this.descuentoNoCancelable = 0; }
+		});
 	}
 
 	/** Every day with its state, so the calendar shows what is free right now */
@@ -77,7 +85,7 @@ export class AdminOfertasManagerComponent implements OnInit {
 		this.cargandoDias = true;
 		this.disponibilidadService.getDisponibilidad().subscribe({
 			next: (data) => {
-				this.dias = new Map(data.map(d => [String(d.fecha).slice(0, 10), { estado: d.estado, precio: Number(d.precio) || 0 }]));
+				this.dias = new Map(data.map(d => [String(d.fecha).slice(0, 10), { estado: d.estado, precio: Number(d.precio) || 0, cancelable: d.cancelable !== 0 }]));
 				const primero = data.find(d => d.estado === 'disponible' && String(d.fecha).slice(0, 10) >= this.texto(this.manana));
 				this.inicioCalendario = primero ? new Date(`${String(primero.fecha).slice(0, 10)}T00:00:00`) : this.manana;
 				this.cargandoDias = false;
@@ -136,16 +144,28 @@ export class AdminOfertasManagerComponent implements OnInit {
 		this.calendario?.updateTodaysDate();
 	}
 
-	/** What the chosen nights cost at the calendar's prices, as a reference for the closed price */
-	get precioCalendario(): number {
-		if (!this.fechaInicio || !this.fechaFin) return 0;
+	/**
+	 * What the chosen nights would cost on the website, as a reference for the closed price: the
+	 * calendar's prices with the flexible rate, and with the non-refundable discount. As on the
+	 * booking page, nights marked non-cancellable in the calendar only have the non-refundable
+	 * rate, without its discount.
+	 */
+	get preciosCalendario(): { cancelable: number | null; noCancelable: number } | null {
+		if (!this.fechaInicio || !this.fechaFin) return null;
 		let total = 0;
+		let todasCancelables = true;
 		const c = new Date(this.fechaInicio);
 		while (c < this.fechaFin) {
-			total += this.dias.get(this.texto(c))?.precio || 0;
+			const dia = this.dias.get(this.texto(c));
+			total += dia?.precio || 0;
+			if (dia && !dia.cancelable) todasCancelables = false;
 			c.setDate(c.getDate() + 1);
 		}
-		return total;
+		if (!total) return null;
+		const round2 = (n: number) => Math.round(n * 100) / 100;
+		return todasCancelables
+			? { cancelable: total, noCancelable: round2(total * (1 - this.descuentoNoCancelable / 100)) }
+			: { cancelable: null, noCancelable: total };
 	}
 
 	fechaLarga(d: Date): string {
