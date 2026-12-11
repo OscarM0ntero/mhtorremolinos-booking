@@ -18,6 +18,9 @@
   @if (!cargando && reserva) {
     <header class="manage-header">
       <h1>{{ 'MANAGE.TITLE' | translate }}</h1>
+      @if (reserva.codigo) {
+        <span class="manage-codigo" [attr.aria-label]="'MANAGE.CODE' | translate">{{ reserva.codigo }}</span>
+      }
       <span class="estado-badge" [ngClass]="claseEstado">{{ 'MANAGE.STATUS-' + reserva.estado_reserva.toUpperCase() | translate }}</span>
     </header>
     <div class="manage-grid">
@@ -37,12 +40,12 @@
         </div>
         @if (reserva.bebe) {
           <div class="manage-row">
-            <span>{{ 'BOOKING.NEED-CRIB' | translate }}</span><strong>{{ 'BOOKING.YES' | translate }}</strong>
+            <span>{{ 'MANAGE.BABY' | translate }}</span><strong>{{ 'BOOKING.YES' | translate }}</strong>
           </div>
         }
         @if (reserva.mascota) {
           <div class="manage-row">
-            <span>{{ 'BOOKING.BRING-PET' | translate }}</span><strong>{{ 'BOOKING.YES' | translate }}</strong>
+            <span>{{ 'MANAGE.PET' | translate }}</span><strong>{{ 'BOOKING.YES' | translate }}</strong>
           </div>
         }
         <div class="manage-row">
@@ -52,7 +55,7 @@
           </span>
         </div>
         <!-- Exact deadline date, so the guest does not have to count days from check-in -->
-        @if (reserva.fecha_limite_cancelacion) {
+        @if (reserva.fecha_limite_cancelacion && reserva.estado_reserva === 'Confirmada') {
           <div class="manage-row">
             <span>{{ 'MANAGE.CANCEL-UNTIL' | translate }}</span>
             <strong>{{ reserva.fecha_limite_cancelacion | date:'dd/MM/yyyy' }} ({{ 'MANAGE.INCLUSIVE' | translate }})</strong>
@@ -76,12 +79,31 @@
           <span>{{ 'BOOKING.PHONE' | translate }}</span><strong>{{ reserva.prefijo }} {{ reserva.telefono }}</strong>
         </div>
         <div class="manage-card-header manage-card-header--second">{{ 'BOOKING.PRICE' | translate }}</div>
-        <div class="manage-row">
-          <span>{{ 'BOOKING.TOTAL' | translate }}</span>
-          <strong>{{ reserva.precio_total | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
-        </div>
+        <!-- Breakdown: what the total is made of, as in the summary before paying -->
+        @if (reserva.desglose; as d) {
+          <div class="manage-row">
+            <span>{{ 'MANAGE.ACCOMMODATION' | translate: { n: d.noches } }}</span>
+            <strong>{{ d.alojamiento | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+          </div>
+          @if (d.descuento > 0) {
+            <div class="manage-row descuento-row">
+              <span>{{ 'MANAGE.DISCOUNT' | translate: { pct: d.descuentoPct } }}</span>
+              <strong>−{{ d.descuento | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+            </div>
+          }
+          @if (d.mascota > 0) {
+            <div class="manage-row">
+              <span>{{ 'MANAGE.PET-FEE' | translate: { n: d.noches } }}</span>
+              <strong>{{ d.mascota | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+            </div>
+          }
+        }
         <div class="manage-row">
           <span>{{ 'BOOKING.VAT' | translate }}</span><strong>0,00 €</strong>
+        </div>
+        <div class="manage-row manage-total">
+          <span>{{ 'BOOKING.TOTAL' | translate }}</span>
+          <strong>{{ reserva.precio_total | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
         </div>
         <!-- Breakdown of what would be refunded: cancellation fees are not returned -->
         @if (reserva.comision_cancelacion > 0) {
@@ -107,6 +129,25 @@
       </div>
     </div>
   </div>
+  <!-- Arrival: address, online check-in and the stay in the guest's calendar -->
+  @if (reserva.estado_reserva === 'Confirmada') {
+    <div class="manage-card manage-llegada">
+      <div class="manage-card-header">{{ 'MANAGE.ARRIVAL' | translate }}</div>
+      <div class="manage-row">
+        <span>{{ 'MANAGE.ADDRESS' | translate }}</span>
+        <strong>{{ direccion }}</strong>
+      </div>
+      <p class="manage-llegada-texto">{{ 'MANAGE.CHECKIN-ONLINE' | translate }}</p>
+      <div class="manage-llegada-enlaces">
+        <a mat-stroked-button [href]="urlMapa" target="_blank" rel="noopener">
+          <mat-icon>place</mat-icon> {{ 'MANAGE.MAP' | translate }}
+        </a>
+        <a mat-stroked-button [href]="urlCalendario" download="mh-torremolinos.ics">
+          <mat-icon>event</mat-icon> {{ 'MANAGE.ADD-CALENDAR' | translate }}
+        </a>
+      </div>
+    </div>
+  }
   <!-- Cancellation by the guest -->
   <div class="manage-actions">
     @if (reserva.puede_cancelar) {
@@ -121,9 +162,16 @@
         {{ (reserva.tipo_tarifa === 'no_cancelable' ? 'MANAGE.NO-CANCEL-RATE' : 'MANAGE.NO-CANCEL-WINDOW') | translate: { date: (reserva.fecha_limite_cancelacion | date:'dd/MM/yyyy') } }}
       </p>
     }
-    <p class="manage-help">
-      {{ 'MANAGE.HELP' | translate }} <a href="mailto:info@mhtorremolinos.com">info&#64;mhtorremolinos.com</a>
-    </p>
+    <!-- Changes are agreed by email: a new price may have to be charged or refunded -->
+    @if (reserva.estado_reserva === 'Confirmada') {
+      <p class="manage-policy manage-cambio">{{ 'MANAGE.CHANGE-TEXT' | translate }}</p>
+      <a mat-stroked-button [href]="mailtoCambio">{{ 'MANAGE.CHANGE-BUTTON' | translate }}</a>
+    }
+    @else {
+      <p class="manage-help">
+        {{ 'MANAGE.HELP' | translate }} <a href="mailto:info@mhtorremolinos.com">info&#64;mhtorremolinos.com</a>
+      </p>
+    }
   </div>
 }
 

@@ -3,10 +3,10 @@
 import express from 'express';
 import Stripe from 'stripe';
 import { pool } from '../db.js';
-import { enviarCorreo } from './utils/mailer.js';
-import { plantillaEmail, filaEmail, importeEmail } from './utils/emailTemplate.js';
-import { textosEmail } from './utils/emailTextos.js';
-import { urlSitio } from './utils/urlSitio.js';
+import { enviarCorreoSinFallar } from './utils/mailer.js';
+import { importeEmail, fechaCorta } from './utils/emailTemplate.js';
+import { ADMIN_EMAILS, correoAdmin, correoConfirmacion, correoConflicto, filasAdmin, codigoVisible } from './utils/correosReserva.js';
+import { horasEstancia } from './utils/horasEstancia.js';
 
 const router = express.Router();
 
@@ -20,16 +20,6 @@ export function getStripe(): Stripe | null {
 }
 
 export const BASE_URL = process.env['BASE_URL'] || 'https://www.mhtorremolinos.com';
-
-const adminEmails = ['info@mhtorremolinos.com', 'mhtorremolinos@gmail.com'];
-
-function formatearFecha(fecha: string | Date): string {
-    const d = typeof fecha === 'string' ? new Date(fecha) : fecha;
-    const dia = d.getDate().toString().padStart(2, '0');
-    const mes = (d.getMonth() + 1).toString().padStart(2, '0');
-    const año = d.getFullYear();
-    return `${dia}-${mes}-${año}`;
-}
 
 function formatearFechaSQL(fecha: Date): string {
     const dia = fecha.getDate().toString().padStart(2, '0');
@@ -120,11 +110,11 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
             }
         }
 
-        for (const admin of adminEmails) {
-            await enviarCorreo(admin, `Pago recibido de una reserva ${reserva.estado_reserva} — #${idReserva}`, plantillaEmail(`
-                <p style="margin:0 0 12px;color:#555;font-size:15px;">Ha entrado un pago de <strong>${importeEmail((session.amount_total ?? 0) / 100, 'es')}</strong> para la reserva #${idReserva}, que ya estaba en estado <strong>${reserva.estado_reserva}</strong>.</p>
-                <p style="margin:0;color:#555;font-size:15px;">Se ha reembolsado automáticamente. Conviene revisarlo en el panel de Stripe.</p>
-            `));
+        for (const admin of ADMIN_EMAILS) {
+            await enviarCorreoSinFallar(admin, `Pago recibido de una reserva ${reserva.estado_reserva} — #${idReserva}`, correoAdmin(
+                'Pago en una reserva que no estaba pendiente',
+                `Ha entrado un pago de <strong>${importeEmail((session.amount_total ?? 0) / 100, 'es')}</strong> para la reserva ${codigoVisible(reserva)} (#${idReserva}), que ya estaba en estado <strong>${reserva.estado_reserva}</strong>. Se ha reembolsado automáticamente. Conviene revisarlo en el panel de Stripe.`
+            ));
         }
         return;
     }
@@ -161,10 +151,6 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
         );
     }
 
-    const nombre = reserva.cliente_nombre;
-    const email = reserva.cliente_email;
-    const fechaInicioFmt = formatearFecha(reserva.fecha_inicio);
-    const fechaFinFmt = formatearFecha(reserva.fecha_fin);
     const dias = generarDiasArray(new Date(reserva.fecha_inicio), new Date(reserva.fecha_fin));
 
     // Check the days are still available (another guest may have booked while this one paid)
@@ -187,18 +173,15 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
             [session.id, paymentIntentId, importePagado, idReserva]
         );
 
-        const t = textosEmail(reserva.cliente_idioma);
-        await enviarCorreo(email, t.asuntoConflicto, plantillaEmail(`
-            <h2 style="margin:0 0 8px;font-family:Georgia,serif;color:#3F4B3A;font-size:20px;">${t.hola(nombre)}</h2>
-            <p style="margin:0 0 16px;color:#555;font-size:15px;">${t.conflictoTexto(fechaInicioFmt, fechaFinFmt)}</p>
-            <p style="margin:0 0 16px;color:#555;font-size:15px;">${t.conflictoReembolso(importePagado.toFixed(2))}</p>
-            <p style="margin:0;color:#555;font-size:15px;">${t.conflictoOtrasFechas} <a href="${urlSitio(BASE_URL, '/reservar', reserva.cliente_idioma)}" style="color:#3F4B3A;">mhtorremolinos.com</a>.</p>
-        `));
-
-        for (const admin of adminEmails) {
-            await enviarCorreo(admin, `Conflicto de reserva reembolsado — #${idReserva}`, plantillaEmail(`
-                <p style="margin:0;color:#555;font-size:15px;">La reserva #${idReserva} (${nombre}, ${fechaInicioFmt} → ${fechaFinFmt}) se pagó pero las fechas ya no estaban disponibles. Se ha reembolsado automáticamente ${importeEmail(importePagado, 'es')}.</p>
-            `));
+        // Emails go out once the refund and the state are saved; a failed email is only logged
+        const c = correoConflicto(reserva, importePagado);
+        await enviarCorreoSinFallar(reserva.cliente_email, c.asunto, c.html);
+        for (const admin of ADMIN_EMAILS) {
+            await enviarCorreoSinFallar(admin, `Conflicto de reserva reembolsado — #${idReserva}`, correoAdmin(
+                'Conflicto de fechas: pago reembolsado',
+                `La reserva se pagó pero las fechas ya no estaban disponibles. Se ha reembolsado automáticamente ${importeEmail(importePagado, 'es')}.`,
+                filasAdmin(reserva)
+            ));
         }
         return;
     }
@@ -218,57 +201,19 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
         [session.id, paymentIntentId, importePagado, idReserva]
     );
 
-    const [[cfgIn]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'hora_checkin'`) as any[];
-    const [[cfgOut]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'hora_checkout'`) as any[];
-    const horaCheckin = cfgIn?.valor || '16:00';
-    const horaCheckout = cfgOut?.valor || '11:00';
+    // From here on the booking is confirmed. A failed email must not make the webhook fail:
+    // Stripe would retry, find the booking already confirmed and never send it again.
+    const confirmada = { ...reserva, importe_pagado: importePagado };
+    const horas = await horasEstancia();
+    const c = correoConfirmacion(confirmada, horas);
+    const enviado = await enviarCorreoSinFallar(reserva.cliente_email, c.asunto, c.html, { adjuntos: c.adjuntos });
 
-    const esNoCancelable = reserva.tipo_tarifa === 'no_cancelable';
-    const t = textosEmail(reserva.cliente_idioma);
-
-    const politicaCancelacion = esNoCancelable
-        ? `<p style="margin:12px 0 0;font-size:13px;color:#8f0000;">${t.politicaNoCancelable}</p>`
-        : `<p style="margin:12px 0 0;font-size:13px;color:#3F4B3A;">${t.politicaCancelable(reserva.dias_cancelacion)}</p>`;
-
-    await enviarCorreo(email, t.asuntoConfirmada, plantillaEmail(`
-        <div style="text-align:center;">
-          <div style="font-size:48px;">✓</div>
-          <h2 style="margin:8px 0 4px;font-family:Georgia,serif;color:#3F4B3A;font-size:22px;">${t.confirmadaTitulo}</h2>
-          <p style="margin:0 0 28px;color:#555;font-size:15px;">${t.hola(nombre)} ${t.confirmadaIntro}</p>
-        </div>
-        <table style="width:100%;border-collapse:collapse;font-size:14px;">
-          ${filaEmail(t.checkIn, `${fechaInicioFmt} · ${t.desdeHora(horaCheckin)}`, true)}
-          ${filaEmail(t.checkOut, `${fechaFinFmt} · ${t.antesHora(horaCheckout)}`)}
-          ${filaEmail(t.huespedes, String(reserva.n_personas), true)}
-          <tr style="border-top:2px solid #3F4B3A;">
-            <td style="padding:12px 16px;color:#3F4B3A;font-weight:700;">${t.pagado}</td>
-            <td style="padding:12px 16px;font-weight:700;text-align:right;font-size:17px;">${importeEmail(importePagado, reserva.cliente_idioma)}</td>
-          </tr>
-        </table>
-        ${politicaCancelacion}
-        <div style="text-align:center;margin:28px 0 8px;">
-          <a href="${urlSitio(BASE_URL, `/reserva/${reserva.token_acceso}`, reserva.cliente_idioma)}" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">${t.verReserva}</a>
-          <p style="margin:10px 0 0;font-size:12px;color:#999;">${t.guardaEmail}</p>
-        </div>
-        <p style="font-size:14px;color:#555;margin:24px 0 0;">${t.dudas} <a href="mailto:info@mhtorremolinos.com" style="color:#3F4B3A;">info@mhtorremolinos.com</a>. <em>${t.hastaPronto}</em></p>
-    `));
-
-    for (const admin of adminEmails) {
-        await enviarCorreo(admin, `Nueva reserva pagada — ${nombre} (${fechaInicioFmt})`, plantillaEmail(`
-            <h2 style="margin:0 0 16px;font-family:Georgia,serif;color:#3F4B3A;font-size:18px;">Nueva reserva confirmada y pagada</h2>
-            <table style="width:100%;border-collapse:collapse;font-size:14px;">
-              <tr style="background:#f5f8f3;"><td style="padding:10px 14px;color:#555;width:45%;">Cliente</td><td style="padding:10px 14px;font-weight:700;">${nombre} ${reserva.cliente_apellidos || ''}</td></tr>
-              <tr><td style="padding:10px 14px;color:#555;">Email</td><td style="padding:10px 14px;"><a href="mailto:${email}" style="color:#3F4B3A;">${email}</a></td></tr>
-              <tr style="background:#f5f8f3;"><td style="padding:10px 14px;color:#555;">Teléfono</td><td style="padding:10px 14px;">${reserva.cliente_prefijo || ''} ${reserva.cliente_telefono || ''}</td></tr>
-              <tr><td style="padding:10px 14px;color:#555;">Check-in</td><td style="padding:10px 14px;font-weight:700;">${fechaInicioFmt}</td></tr>
-              <tr style="background:#f5f8f3;"><td style="padding:10px 14px;color:#555;">Check-out</td><td style="padding:10px 14px;font-weight:700;">${fechaFinFmt}</td></tr>
-              <tr><td style="padding:10px 14px;color:#555;">Huéspedes</td><td style="padding:10px 14px;">${reserva.n_personas}${reserva.bebe ? ' · cuna' : ''}${reserva.mascota ? ' · mascota' : ''}</td></tr>
-              <tr style="background:#f5f8f3;"><td style="padding:10px 14px;color:#555;">Tarifa</td><td style="padding:10px 14px;">${esNoCancelable ? 'No cancelable' : 'Cancelable'}</td></tr>
-              <tr><td style="padding:10px 14px;color:#555;">Pagado</td><td style="padding:10px 14px;font-weight:700;font-size:16px;color:#2d6a00;">${importeEmail(importePagado, 'es')}</td></tr>
-              ${reserva.nota_adicional ? `<tr style="background:#f5f8f3;"><td style="padding:10px 14px;color:#555;vertical-align:top;">Nota</td><td style="padding:10px 14px;">${reserva.nota_adicional}</td></tr>` : ''}
-            </table>
-            <p style="text-align:center;margin:20px 0 0;"><a href="${BASE_URL}/admin" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:10px 24px;border-radius:6px;font-size:14px;">Abrir panel de administración</a></p>
-        `));
+    for (const admin of ADMIN_EMAILS) {
+        await enviarCorreoSinFallar(admin, `Nueva reserva pagada — ${reserva.cliente_nombre} (${fechaCorta(reserva.fecha_inicio, 'es')})`, correoAdmin(
+            'Nueva reserva confirmada y pagada',
+            enviado ? '' : '<strong>No se pudo enviar el correo de confirmación al huésped.</strong> Reenvíalo desde el panel con el botón de reenviar.',
+            filasAdmin(confirmada, [['Pagado', `<span style="color:#2d6a00;">${importeEmail(importePagado, 'es')}</span>`]])
+        ));
     }
 }
 

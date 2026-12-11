@@ -169,7 +169,7 @@
     },
     "SNACKBAR": {
         "VALID-EMAIL": "Introduce un correo válido",
-        "IF-VALID-EMAIL": "Si el correo está registrado, se enviará una nueva contraseña",
+        "IF-VALID-EMAIL": "Si el correo está registrado, te enviaremos un enlace para restablecer la contraseña",
         "VALID-EMAIL-ERROR": "Error al intentar recuperar la contraseña",
         "STATE-UPDATE-SUCCESS": "Estado actualizado correctamente",
         "STATE-UPDATE-ERROR": "Error al actualizar estado",
@@ -226,7 +226,21 @@
         "INCLUSIVE": "incluido",
         "AMOUNT-PAID": "Importe pagado",
         "WILL-REFUND": "Se te devolverá",
-        "CANCEL-UNDO-WARNING": "Esta acción no se puede deshacer."
+        "CANCEL-UNDO-WARNING": "Esta acción no se puede deshacer.",
+        "CODE": "Nº de reserva",
+        "ACCOMMODATION": "Alojamiento ({{n}} noches)",
+        "DISCOUNT": "Descuento tarifa no cancelable ({{pct}}%)",
+        "PET-FEE": "Mascota ({{n}} noches)",
+        "BABY": "Bebé (cuna)",
+        "PET": "Mascota",
+        "ARRIVAL": "Llegada",
+        "ADDRESS": "Dirección",
+        "MAP": "Ver en Google Maps",
+        "CHECKIN-ONLINE": "Unos días antes de la llegada te enviaremos un enlace de Hola Huésped para completar en línea el registro de viajeros, obligatorio en España.",
+        "ADD-CALENDAR": "Añadir al calendario",
+        "CHANGE-TEXT": "¿Quieres cambiar las fechas o el número de huéspedes? Escríbenos y lo revisamos contigo.",
+        "CHANGE-BUTTON": "Pedir un cambio",
+        "CHANGE-SUBJECT": "Cambio en la reserva {{code}}"
     },
     "COOKIES": {
         "TITLE": "Cookies",

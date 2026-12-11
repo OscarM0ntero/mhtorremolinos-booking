@@ -169,7 +169,7 @@
     },
     "SNACKBAR": {
         "VALID-EMAIL": "Enter a valid email",
-        "IF-VALID-EMAIL": "If the email is registered, a new password will be sent",
+        "IF-VALID-EMAIL": "If the email is registered, we will send you a link to reset your password",
         "VALID-EMAIL-ERROR": "Error trying to recover the password",
         "STATE-UPDATE-SUCCESS": "Status updated successfully",
         "STATE-UPDATE-ERROR": "Error updating status",
@@ -226,7 +226,21 @@
         "INCLUSIVE": "inclusive",
         "AMOUNT-PAID": "Amount paid",
         "WILL-REFUND": "You will be refunded",
-        "CANCEL-UNDO-WARNING": "This cannot be undone."
+        "CANCEL-UNDO-WARNING": "This cannot be undone.",
+        "CODE": "Booking reference",
+        "ACCOMMODATION": "Accommodation ({{n}} nights)",
+        "DISCOUNT": "Non-refundable rate discount ({{pct}}%)",
+        "PET-FEE": "Pet ({{n}} nights)",
+        "BABY": "Baby (cot)",
+        "PET": "Pet",
+        "ARRIVAL": "Arrival",
+        "ADDRESS": "Address",
+        "MAP": "View on Google Maps",
+        "CHECKIN-ONLINE": "A few days before arrival we will send you a Hola Huésped link to complete the guest registration online, which is required in Spain.",
+        "ADD-CALENDAR": "Add to calendar",
+        "CHANGE-TEXT": "Would you like to change the dates or the number of guests? Write to us and we will look at it with you.",
+        "CHANGE-BUTTON": "Request a change",
+        "CHANGE-SUBJECT": "Change to booking {{code}}"
     },
     "COOKIES": {
         "TITLE": "Cookies",

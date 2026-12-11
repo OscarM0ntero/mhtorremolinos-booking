@@ -169,7 +169,7 @@
     },
     "SNACKBAR": {
         "VALID-EMAIL": "Skriv inn en gyldig e-postadresse",
-        "IF-VALID-EMAIL": "Hvis e-posten er registrert, vil et nytt passord bli sendt",
+        "IF-VALID-EMAIL": "Hvis e-posten er registrert, sender vi deg en lenke for å tilbakestille passordet",
         "VALID-EMAIL-ERROR": "Feil ved tilbakestilling av passord",
         "STATE-UPDATE-SUCCESS": "Status oppdatert",
         "STATE-UPDATE-ERROR": "Feil ved oppdatering av status",
@@ -226,7 +226,21 @@
         "INCLUSIVE": "til og med",
         "AMOUNT-PAID": "Betalt beløp",
         "WILL-REFUND": "Du får refundert",
-        "CANCEL-UNDO-WARNING": "Dette kan ikke angres."
+        "CANCEL-UNDO-WARNING": "Dette kan ikke angres.",
+        "CODE": "Bestillingsnummer",
+        "ACCOMMODATION": "Overnatting ({{n}} netter)",
+        "DISCOUNT": "Rabatt ikke-refunderbar pris ({{pct}} %)",
+        "PET-FEE": "Kjæledyr ({{n}} netter)",
+        "BABY": "Baby (barneseng)",
+        "PET": "Kjæledyr",
+        "ARRIVAL": "Ankomst",
+        "ADDRESS": "Adresse",
+        "MAP": "Se i Google Maps",
+        "CHECKIN-ONLINE": "Noen dager før ankomst sender vi deg en lenke fra Hola Huésped for å fylle ut gjesteregistreringen på nett, som er påbudt i Spania.",
+        "ADD-CALENDAR": "Legg til i kalenderen",
+        "CHANGE-TEXT": "Vil du endre datoene eller antall gjester? Skriv til oss, så ser vi på det sammen med deg.",
+        "CHANGE-BUTTON": "Be om en endring",
+        "CHANGE-SUBJECT": "Endring av bestilling {{code}}"
     },
     "COOKIES": {
         "TITLE": "Informasjonskapsler",

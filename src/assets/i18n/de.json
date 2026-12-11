@@ -169,7 +169,7 @@
     },
     "SNACKBAR": {
         "VALID-EMAIL": "Geben Sie eine gültige E-Mail-Adresse ein",
-        "IF-VALID-EMAIL": "Wenn die E-Mail registriert ist, wird ein neues Passwort gesendet",
+        "IF-VALID-EMAIL": "Wenn die E-Mail registriert ist, senden wir Ihnen einen Link zum Zurücksetzen des Passworts",
         "VALID-EMAIL-ERROR": "Fehler beim Zurücksetzen des Passworts",
         "STATE-UPDATE-SUCCESS": "Status erfolgreich aktualisiert",
         "STATE-UPDATE-ERROR": "Fehler beim Aktualisieren des Status",
@@ -226,7 +226,21 @@
         "INCLUSIVE": "einschließlich",
         "AMOUNT-PAID": "Gezahlter Betrag",
         "WILL-REFUND": "Sie erhalten zurück",
-        "CANCEL-UNDO-WARNING": "Dies kann nicht rückgängig gemacht werden."
+        "CANCEL-UNDO-WARNING": "Dies kann nicht rückgängig gemacht werden.",
+        "CODE": "Buchungsnummer",
+        "ACCOMMODATION": "Unterkunft ({{n}} Nächte)",
+        "DISCOUNT": "Rabatt nicht stornierbarer Tarif ({{pct}} %)",
+        "PET-FEE": "Haustier ({{n}} Nächte)",
+        "BABY": "Baby (Kinderbett)",
+        "PET": "Haustier",
+        "ARRIVAL": "Anreise",
+        "ADDRESS": "Adresse",
+        "MAP": "In Google Maps ansehen",
+        "CHECKIN-ONLINE": "Einige Tage vor der Anreise senden wir Ihnen einen Link von Hola Huésped, um die in Spanien vorgeschriebene Gästeregistrierung online auszufüllen.",
+        "ADD-CALENDAR": "Zum Kalender hinzufügen",
+        "CHANGE-TEXT": "Möchten Sie die Daten oder die Anzahl der Gäste ändern? Schreiben Sie uns, und wir prüfen es gemeinsam mit Ihnen.",
+        "CHANGE-BUTTON": "Änderung anfragen",
+        "CHANGE-SUBJECT": "Änderung der Buchung {{code}}"
     },
     "COOKIES": {
         "TITLE": "Cookies",

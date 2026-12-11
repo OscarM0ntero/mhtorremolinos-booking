@@ -28,7 +28,13 @@ run the whole business from their own back office.
 - **Server-side rendering** in four languages (Spanish, English, German, Norwegian), each at its own
   address (`/apartamento`, `/en/apartamento`, `/de/…`, `/no/…`) with `hreflang`, and translations read
   from disk during SSR.
-- **Transactional emails** in the guest's language, sharing a single HTML template.
+- **Transactional emails** in the guest's language, sharing a single HTML template, with a plain-text
+  version and every guest-typed value escaped. The booking emails are built in one place
+  (`src/api/utils/correosReserva.ts`); the confirmation carries the price breakdown, the exact
+  cancellation deadline, the address and the stay as a calendar file (`.ics`). The contact form sends
+  the visitor an acknowledgement.
+- **Two-step password recovery** for the panel: the request only emails a one-hour link, tied to the
+  current password; the temporary password is generated when the mailbox owner confirms.
 - **Privacy by design**: Google Analytics loads only after consent, and card details never reach the server.
 
 ## Tech stack
@@ -150,6 +156,20 @@ PSD2 art. 62(4), transposed in Spain by art. 64.3 of RDL 19/2018).
 - The fee Stripe actually charged is stored too (`comision_stripe`) so the retained percentage can be
   checked against the real cost.
 
+An administrator can cancel from the panel in two ways: **at the guest's request** (the booking's fee
+is withheld, as in the terms) or **by the owner** (double booking, damage…: full refund and an apology
+email, as section 5 of the terms promises).
+
+Each booking has a short public code (`MH-7K3P9Q`, migration `018_codigo_reserva.sql`) that guests see
+in the emails and on their private page; the numeric `id_reserva` stays internal, since it would reveal
+how many bookings the site takes. The private page also offers "add to calendar"
+(`/api/reservas/token/:token/calendario.ics`) and a "request a change" email with the code filled in:
+changes are agreed by email because they may mean charging or refunding a difference.
+
+Emails sent after something has already happened (payment confirmed, refund made) never turn a failed
+send into an error for that action: the failure is logged and, for a confirmation, the administrators'
+email says so, so it can be resent from the panel.
+
 Prices are VAT-exempt (art. 20.Uno.23 of Spanish Act 37/1992: a holiday dwelling let without hotel
 services), shown as an explicit `IVA (exento) 0,00 €` line rather than silently omitted.
 
@@ -201,7 +221,7 @@ from npm packages and served by the site, so no page asks Google Fonts for anyth
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `017_revision_legal.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `018_codigo_reserva.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a
