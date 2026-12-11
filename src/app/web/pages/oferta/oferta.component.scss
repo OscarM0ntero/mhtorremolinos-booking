@@ -87,9 +87,11 @@
 
 .campos {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 4px 14px;
 
+    > * { min-width: 0; }
+    mat-form-field { width: 100%; }
     .ancho { grid-column: 1 / -1; }
 }
 
@@ -99,7 +101,7 @@
     min-width: 0;
 
     .pre { width: 118px; flex-shrink: 0; }
-    .tlf { flex: 1; }
+    .tlf { flex: 1; min-width: 0; }
 }
 
 .opciones {
