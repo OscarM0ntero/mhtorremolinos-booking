@@ -1080,3 +1080,29 @@ app-selector-pais {
 .mobile-menu .nav-item.faq-menu {
     text-transform: uppercase;
 }
+
+// Booking form pay button (here because the form styles are at their size budget)
+/* Material fixes its buttons at 40px, so a long label (German) was squeezed into two lines
+   inside that height. The button now grows with its text, and the price always goes on a second
+   line of its own, so it looks the same in every language. */
+.boton-pagar {
+    width: 100%;
+    height: auto !important;
+    min-height: 54px;
+    padding: 8px 20px !important;
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+
+    .mdc-button__label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+.boton-pagar-precio {
+    font-size: 15px;
+    font-weight: 500;
+    opacity: 0.9;
+    white-space: nowrap;
+}

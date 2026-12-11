@@ -354,7 +354,8 @@
         </div>
 
         <button mat-raised-button type="button" class="submitButton boton-pagar" (click)="pagar(reservaForm)">
-          {{ 'BOOKING.PAY' | translate }}@if (precioTotal > 0) { · {{ precioTotal | currency:'EUR':'symbol':'1.2-2':'es-ES' }}}
+          <!-- Two lines, the label and the total, so a long label (German) never squeezes the price -->
+          <span>{{ 'BOOKING.PAY' | translate }}</span>@if (precioTotal > 0) {<span class="boton-pagar-precio">{{ precioTotal | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</span>}
         </button>
 
         <!-- The floating reCAPTCHA badge covered the summary; Google allows hiding it if this notice is shown -->
