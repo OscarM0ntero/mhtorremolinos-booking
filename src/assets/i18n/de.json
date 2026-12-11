@@ -21,7 +21,10 @@
     },
     "REVIEWS": {
         "TITLE": "Gästebewertungen auf Booking.com",
-        "ALL": "Alle Bewertungen auf Booking.com ansehen"
+        "ALL": "Alle Bewertungen auf Booking.com ansehen",
+        "PREVIOUS": "Vorherige Bewertung",
+        "NEXT": "Nächste Bewertung",
+        "GO-TO": "Bewertung {{n}} von {{total}} anzeigen"
     },
     "HOME": {
         "BOOK": "JETZT BUCHEN",
@@ -339,6 +342,16 @@
             "TITLE": "Häufige Fragen | M&H Torremolinos",
             "DESCRIPTION": "Check-in und Check-out, Anreise vom Flughafen, Parken, Haustiere, Pool, Kinderbett, Stornierung und mehr zur Ferienwohnung M&H Torremolinos."
         }
+    },
+    "SLIDER": {
+        "PHOTO": "Foto {{n}} von {{total}}",
+        "PREVIOUS": "Vorheriges Foto",
+        "NEXT": "Nächstes Foto",
+        "GO-TO": "Foto {{n}} von {{total}} anzeigen",
+        "PAUSE": "Diashow anhalten",
+        "PLAY": "Diashow fortsetzen",
+        "APARTMENT": "Fotos der Wohnung",
+        "POOL": "Fotos des Pools und der Anlage"
     },
     "FAQ": {
         "TITLE": "Häufige Fragen",

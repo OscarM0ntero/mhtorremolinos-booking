@@ -21,7 +21,10 @@
     },
     "REVIEWS": {
         "TITLE": "Guest reviews on Booking.com",
-        "ALL": "See all reviews on Booking.com"
+        "ALL": "See all reviews on Booking.com",
+        "PREVIOUS": "Previous review",
+        "NEXT": "Next review",
+        "GO-TO": "Show review {{n}} of {{total}}"
     },
     "HOME": {
         "BOOK": "BOOK NOW",
@@ -339,6 +342,16 @@
             "TITLE": "Frequently asked questions | M&H Torremolinos",
             "DESCRIPTION": "Check-in and check-out, getting there from the airport, parking, pets, pool, cot, cancellation and more about the M&H Torremolinos apartment."
         }
+    },
+    "SLIDER": {
+        "PHOTO": "Photo {{n}} of {{total}}",
+        "PREVIOUS": "Previous photo",
+        "NEXT": "Next photo",
+        "GO-TO": "Show photo {{n}} of {{total}}",
+        "PAUSE": "Pause the slideshow",
+        "PLAY": "Resume the slideshow",
+        "APARTMENT": "Photos of the apartment",
+        "POOL": "Photos of the pool and the grounds"
     },
     "FAQ": {
         "TITLE": "Frequently asked questions",

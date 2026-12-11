@@ -181,12 +181,12 @@ p {
    so it can never leave the column, whatever the width. */
 .intro-section {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
     align-items: center;
     column-gap: clamp(32px, 5vw, 80px);
-    max-width: 1100px;
+    max-width: 1520px;
     margin: 0 auto;
-    padding: 0 var(--tiny-margin);
+    padding: 0 min(var(--tiny-margin), 48px);
 
     .intro-imgs {
         position: relative;
@@ -197,7 +197,7 @@ p {
         }
 
         .main {
-            width: 72%;
+            width: 74%;
             aspect-ratio: 4 / 5;
         }
 
@@ -205,7 +205,7 @@ p {
             position: absolute;
             right: 0;
             top: 25%;
-            width: 44%;
+            width: 46%;
             aspect-ratio: 7 / 8;
             box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
         }

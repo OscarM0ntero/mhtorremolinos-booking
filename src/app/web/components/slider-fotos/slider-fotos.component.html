@@ -1,0 +1,43 @@
+<div class="slider" role="region" aria-roledescription="carousel" [attr.aria-label]="etiqueta || null"
+    (focusin)="alRecibirFoco($event)" (focusout)="alPerderFoco($event)"
+    (keydown)="alPulsarTecla($event)" (touchstart)="alEmpezarToque($event)" (touchend)="alTerminarToque($event)">
+
+    @for (foto of fotos; track foto.src; let i = $index) {
+        <div class="slider-foto" [class.activa]="i === activa" role="group" aria-roledescription="slide"
+            [attr.aria-label]="('SLIDER.PHOTO' | translate: { n: i + 1, total: fotos.length })"
+            [attr.aria-hidden]="i === activa ? null : 'true'">
+            @if (cargadas.has(i)) {
+                <img [src]="foto.src" [attr.srcset]="foto.srcset || null" sizes="100vw" [alt]="foto.alt || ''"
+                    [attr.loading]="prioritario && i === 0 ? null : 'lazy'"
+                    [attr.fetchpriority]="prioritario && i === 0 ? 'high' : null" decoding="async" />
+            }
+        </div>
+    }
+
+    @if (fotos.length > 1) {
+        <button type="button" class="slider-flecha anterior" (click)="anterior()"
+            [attr.aria-label]="'SLIDER.PREVIOUS' | translate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+        </button>
+        <button type="button" class="slider-flecha siguiente" (click)="siguiente()"
+            [attr.aria-label]="'SLIDER.NEXT' | translate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        </button>
+
+        <div class="slider-controles">
+            @for (foto of fotos; track foto.src; let i = $index) {
+                <button type="button" class="slider-punto" [class.activo]="i === activa" (click)="ir(i)"
+                    [attr.aria-label]="('SLIDER.GO-TO' | translate: { n: i + 1, total: fotos.length })"
+                    [attr.aria-current]="i === activa ? 'true' : null"></button>
+            }
+            <button type="button" class="slider-pausa" (click)="alternarPausa()"
+                [attr.aria-label]="(pausadoPorUsuario ? 'SLIDER.PLAY' : 'SLIDER.PAUSE') | translate">
+                @if (pausadoPorUsuario) {
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="relleno" d="M8 5v14l11-7z" /></svg>
+                } @else {
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+                }
+            </button>
+        </div>
+    }
+</div>

@@ -1,0 +1,185 @@
+:host {
+    display: block;
+    width: 100%;
+}
+
+.slider {
+    position: relative;
+    width: 100%;
+    // Taller than the old 300/200 px strip, which cut most of each photo on wide screens
+    height: clamp(240px, 30vw, 460px);
+    overflow: hidden;
+    background-color: var(--color-tertiary);
+    touch-action: pan-y;
+}
+
+.slider-foto {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+
+    &.activa {
+        opacity: 1;
+        z-index: 1;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.slider-flecha {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.85);
+    color: var(--color-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    cursor: pointer;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+
+    &.anterior {
+        left: 16px;
+    }
+
+    &.siguiente {
+        right: 16px;
+    }
+
+    &:hover {
+        background-color: #fff;
+    }
+
+    svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+.slider-controles {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+// The visible dot is small; the button around it is 24 px so it is easy to hit
+.slider-punto {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        margin: -4px 0 0 -4px;
+        border-radius: 50%;
+        background-color: rgba(255, 255, 255, 0.6);
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    &.activo::after {
+        background-color: #fff;
+        transform: scale(1.35);
+    }
+}
+
+.slider-pausa {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+
+    svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.6;
+        stroke-linecap: round;
+    }
+
+    .relleno {
+        fill: currentColor;
+        stroke: none;
+    }
+}
+
+.slider-flecha:focus-visible,
+.slider-punto:focus-visible,
+.slider-pausa:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+// On a mouse screen the arrows show when the pointer is over the photo or a key reaches them;
+// on touch screens they stay, a little smaller
+@media (hover: hover) and (pointer: fine) {
+    .slider-flecha {
+        opacity: 0;
+    }
+
+    .slider:hover .slider-flecha,
+    .slider:focus-within .slider-flecha {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .slider-flecha {
+        width: 38px;
+        height: 38px;
+        margin-top: -19px;
+
+        &.anterior {
+            left: 10px;
+        }
+
+        &.siguiente {
+            right: 10px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .slider-foto {
+        transition: none;
+    }
+}

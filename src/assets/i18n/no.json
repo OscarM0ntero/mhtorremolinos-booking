@@ -21,7 +21,10 @@
     },
     "REVIEWS": {
         "TITLE": "Gjesteomtaler på Booking.com",
-        "ALL": "Se alle omtalene på Booking.com"
+        "ALL": "Se alle omtalene på Booking.com",
+        "PREVIOUS": "Forrige omtale",
+        "NEXT": "Neste omtale",
+        "GO-TO": "Vis omtale {{n}} av {{total}}"
     },
     "HOME": {
         "BOOK": "BESTILL NÅ",
@@ -339,6 +342,16 @@
             "TITLE": "Ofte stilte spørsmål | M&H Torremolinos",
             "DESCRIPTION": "Inn- og utsjekk, reise fra flyplassen, parkering, kjæledyr, basseng, barneseng, avbestilling og mer om leiligheten M&H Torremolinos."
         }
+    },
+    "SLIDER": {
+        "PHOTO": "Bilde {{n}} av {{total}}",
+        "PREVIOUS": "Forrige bilde",
+        "NEXT": "Neste bilde",
+        "GO-TO": "Vis bilde {{n}} av {{total}}",
+        "PAUSE": "Sett lysbildeserien på pause",
+        "PLAY": "Fortsett lysbildeserien",
+        "APARTMENT": "Bilder av leiligheten",
+        "POOL": "Bilder av bassenget og anlegget"
     },
     "FAQ": {
         "TITLE": "Ofte stilte spørsmål",
