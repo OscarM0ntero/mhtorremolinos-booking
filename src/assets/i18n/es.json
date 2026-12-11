@@ -170,7 +170,24 @@
     },
     "CONTACT": {
         "TITLE": "Formulario de contacto",
-        "HELP": "¿En qué podemos ayudarte?"
+        "HELP": "¿En qué podemos ayudarte?",
+        "PAGE-TITLE": "Contacto",
+        "PHOTO-ALT": "El apartamento M&H Torremolinos",
+        "WHATSAPP": "Escríbenos por WhatsApp",
+        "LANGUAGES": "Escríbenos en el idioma que prefieras. Por teléfono hablamos español e inglés.",
+        "REPLY": "Te responderemos lo antes posible.",
+        "DATES": "Fechas aproximadas (opcional)",
+        "MISSING": "Para enviar falta:",
+        "MISSING-NAME": "tu nombre",
+        "MISSING-EMAIL": "un email válido",
+        "MISSING-MESSAGE": "tu mensaje",
+        "SHORTCUTS": "Quizá te ayude",
+        "SHORTCUT-FAQ": "Horarios, mascotas, cuna, piscina, cancelaciones…",
+        "SHORTCUT-BOOK-TITLE": "Disponibilidad y precios",
+        "SHORTCUT-BOOK": "Mira los días libres y el precio exacto de tus fechas.",
+        "SHORTCUT-LOCATION-TITLE": "Cómo llegar",
+        "SHORTCUT-LOCATION": "Desde el aeropuerto, en tren o en coche.",
+        "LONG-STAY": "¿Más de dos meses? Indícanos las fechas y te preparamos un precio."
     },
     "LEGAL": {
         "INFO": "INFORMACIÓN LEGAL"

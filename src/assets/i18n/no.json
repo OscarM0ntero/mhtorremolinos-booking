@@ -170,7 +170,24 @@
     },
     "CONTACT": {
         "TITLE": "Kontaktskjema",
-        "HELP": "Hvordan kan vi hjelpe deg?"
+        "HELP": "Hvordan kan vi hjelpe deg?",
+        "PAGE-TITLE": "Kontakt",
+        "PHOTO-ALT": "Leiligheten M&H Torremolinos",
+        "WHATSAPP": "Skriv til oss på WhatsApp",
+        "LANGUAGES": "Skriv til oss på det språket du foretrekker. På telefon snakker vi spansk og engelsk.",
+        "REPLY": "Vi svarer deg så snart som mulig.",
+        "DATES": "Omtrentlige datoer (valgfritt)",
+        "MISSING": "For å sende mangler:",
+        "MISSING-NAME": "navnet ditt",
+        "MISSING-EMAIL": "en gyldig e-post",
+        "MISSING-MESSAGE": "meldingen din",
+        "SHORTCUTS": "Dette kan hjelpe",
+        "SHORTCUT-FAQ": "Tider, kjæledyr, barneseng, basseng, avbestilling…",
+        "SHORTCUT-BOOK-TITLE": "Ledighet og priser",
+        "SHORTCUT-BOOK": "Se ledige dager og nøyaktig pris for datoene dine.",
+        "SHORTCUT-LOCATION-TITLE": "Slik kommer du hit",
+        "SHORTCUT-LOCATION": "Fra flyplassen, med tog eller med bil.",
+        "LONG-STAY": "Mer enn to måneder? Fortell oss datoene, så lager vi en pris til deg."
     },
     "LEGAL": {
         "INFO": "JURIDISK INFORMASJON"

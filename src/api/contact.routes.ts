@@ -24,7 +24,7 @@ function puedeEnviarAcuse(email: string): boolean {
 }
 
 router.post('/', async (req, res) => {
-    const { nombre, email, telefono, mensaje, recaptcha, idioma } = req.body;
+    const { nombre, email, telefono, fechas, mensaje, recaptcha, idioma } = req.body;
 
     const esValido = await verificarRecaptcha(recaptcha);
     if (!esValido) {
@@ -37,7 +37,8 @@ router.post('/', async (req, res) => {
         const filas = [
             filaEmail('Nombre', e(nombre), true),
             filaEmail('Email', e(email)),
-            filaEmail('Teléfono', e(telefono), true),
+            filaEmail('Teléfono', e(telefono || '—'), true),
+            filaEmail('Fechas', e(String(fechas || '—').slice(0, 120))),
             filaEmail('Idioma', e(idioma || '—'))
         ].join('');
         const html = correoAdmin(

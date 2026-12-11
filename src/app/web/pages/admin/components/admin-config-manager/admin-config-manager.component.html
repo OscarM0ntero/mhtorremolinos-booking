@@ -143,6 +143,19 @@
 
         <div class="config-row">
             <div class="config-label">
+                <strong>WhatsApp en la página de contacto</strong>
+                <span>Número con prefijo de país (por ejemplo +34 600 000 000). Vacío, la página no muestra WhatsApp.</span>
+            </div>
+            <div class="config-input">
+                <mat-form-field appearance="outline">
+                    <mat-label>Número</mat-label>
+                    <input matInput type="tel" [(ngModel)]="whatsapp" maxlength="20" />
+                </mat-form-field>
+            </div>
+        </div>
+
+        <div class="config-row">
+            <div class="config-label">
                 <strong>Tarifa cancelable hasta</strong>
                 <span>Las estancias de más noches que esto solo se pueden reservar con la tarifa no cancelable (con su descuento).</span>
             </div>

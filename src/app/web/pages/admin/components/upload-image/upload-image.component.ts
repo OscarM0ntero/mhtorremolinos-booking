@@ -20,7 +20,8 @@ export class UploadImageComponent {
 	pages = [
 		{ value: 'home', label: 'Inicio' },
 		{ value: 'apartment', label: 'Apartamento' },
-		{ value: 'gallery', label: 'Galería' }
+		{ value: 'gallery', label: 'Galería' },
+		{ value: 'contact', label: 'Contacto' }
 	];
 
 
