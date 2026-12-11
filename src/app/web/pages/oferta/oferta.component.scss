@@ -111,7 +111,13 @@
     margin: 4px 0 8px;
 }
 
-.nota-campo { width: 100%; }
+// The site-wide phone rule makes every field 90 % wide and centred; here they fill their column
+.oferta-card .mat-mdc-form-field {
+    width: 100% !important;
+    margin: 0;
+
+    ::ng-deep .mat-mdc-form-field-infix { width: auto !important; }
+}
 
 .acepta a { color: var(--color-primary); }
 
