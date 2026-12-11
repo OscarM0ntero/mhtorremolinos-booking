@@ -110,12 +110,20 @@
           <span><i class="muestra ocupado"></i>Ocupado, cerrado o en otra oferta</span>
         </div>
         @if (noches) {
-          <p class="resumen">
-            {{ noches > 30 ? 'IVA exento (más de 30 noches)' : 'IVA incluido en el precio' }}
-            @if (precioCalendario) {
-              · Según el calendario serían {{ precioCalendario | currency:'EUR':'symbol':'1.0-2':'es-ES' }}
-            }
-          </p>
+          <p class="resumen">{{ noches > 30 ? 'IVA exento (más de 30 noches)' : 'IVA incluido en el precio' }}</p>
+          @if (preciosCalendario; as p) {
+            <div class="precios-calendario">
+              <span class="titulo">En la web costaría</span>
+              @if (p.cancelable !== null) {
+                <span>Cancelable <strong>{{ p.cancelable | currency:'EUR':'symbol':'1.0-2':'es-ES' }}</strong></span>
+                <span>No cancelable{{ descuentoNoCancelable ? ' (−' + descuentoNoCancelable + ' %)' : '' }}
+                  <strong>{{ p.noCancelable | currency:'EUR':'symbol':'1.0-2':'es-ES' }}</strong></span>
+              } @else {
+                <span>Solo no cancelable <strong>{{ p.noCancelable | currency:'EUR':'symbol':'1.0-2':'es-ES' }}</strong></span>
+                <span class="nota">Hay noches marcadas como no cancelables</span>
+              }
+            </div>
+          }
         }
       </div>
 
