@@ -61,6 +61,7 @@ interface TextosEmail {
     suplementoMascota: (noches: number, precio: string) => string;
     ivaExento: string;
     ivaIncluido: (pct: string) => string;
+    codigoDescuento: (codigo: string) => string;
     direccion: string;
     verMapa: string;
     llegadaTexto: string;
@@ -119,6 +120,7 @@ const es: TextosEmail = {
     suplementoMascota: (n, p) => `Mascota (${n} × ${p})`,
     ivaExento: 'IVA (exento)',
     ivaIncluido: (pct) => `IVA incluido (${pct})`,
+    codigoDescuento: (codigo) => `Código de descuento ${codigo}`,
     direccion: 'Dirección',
     verMapa: 'Ver en Google Maps',
     llegadaTexto: 'Unos días antes de tu llegada te enviaremos un enlace para completar en línea el registro de viajeros, obligatorio en España, a través de Hola Huésped.',
@@ -173,6 +175,7 @@ const en: TextosEmail = {
     suplementoMascota: (n, p) => `Pet (${n} × ${p})`,
     ivaExento: 'VAT (exempt)',
     ivaIncluido: (pct) => `VAT included (${pct})`,
+    codigoDescuento: (codigo) => `Discount code ${codigo}`,
     direccion: 'Address',
     verMapa: 'View on Google Maps',
     llegadaTexto: 'A few days before your arrival we will send you a link to complete the guest registration online, which is required in Spain, through Hola Huésped.',
@@ -227,6 +230,7 @@ const de: TextosEmail = {
     suplementoMascota: (n, p) => `Haustier (${n} × ${p})`,
     ivaExento: 'MwSt. (befreit)',
     ivaIncluido: (pct) => `inkl. MwSt. (${pct})`,
+    codigoDescuento: (codigo) => `Rabattcode ${codigo}`,
     direccion: 'Adresse',
     verMapa: 'In Google Maps ansehen',
     llegadaTexto: 'Einige Tage vor Ihrer Ankunft senden wir Ihnen einen Link, um die in Spanien vorgeschriebene Gästeregistrierung online über Hola Huésped auszufüllen.',
@@ -281,6 +285,7 @@ const no: TextosEmail = {
     suplementoMascota: (n, p) => `Kjæledyr (${n} × ${p})`,
     ivaExento: 'MVA (fritatt)',
     ivaIncluido: (pct) => `Inkludert MVA (${pct})`,
+    codigoDescuento: (codigo) => `Rabattkode ${codigo}`,
     direccion: 'Adresse',
     verMapa: 'Se i Google Maps',
     llegadaTexto: 'Noen dager før ankomst sender vi deg en lenke for å fylle ut gjesteregistreringen på nett, som er påbudt i Spania, via Hola Huésped.',

@@ -13,6 +13,19 @@ import {
     ADMIN_EMAILS, calcularComision, fechaLimiteCancelacion, generarCodigoReserva, codigoVisible, desglosePrecio,
     correoConfirmacion, correoCancelacion, correoAdmin, filasAdmin, calendarioReserva, ivaParaEstancia
 } from './utils/correosReserva.js';
+import { COLUMNAS_CODIGO, comprobarCodigo, importeDescuentoCodigo, normalizarCodigo, MotivoCodigo } from './utils/codigosDescuento.js';
+import { usosCodigo } from './codigos.routes.js';
+
+// What the guest reads when a discount code stopped being valid between "apply" and "pay"
+const MENSAJES_CODIGO: Record<MotivoCodigo, string> = {
+    NO_EXISTE: 'El código de descuento no existe o ya no está activo',
+    CADUCADO: 'El código de descuento ya no se puede usar',
+    FECHAS: 'El código de descuento no es válido para estas fechas',
+    MIN_NOCHES: 'El código de descuento necesita una estancia más larga',
+    AGOTADO: 'El código de descuento ya se ha usado el máximo de veces',
+    NO_CANCELABLE: 'El código de descuento no es válido con la tarifa no cancelable',
+    IMPORTE: 'El código de descuento no se puede aplicar a este importe',
+};
 import { horasEstancia } from './utils/horasEstancia.js';
 import { inicioReservable } from './utils/fechas.js';
 import { urlSitio } from './utils/urlSitio.js';
@@ -402,37 +415,78 @@ router.post('/', async (req, res) => {
         const precioHabitacion = diasRows.reduce((t: number, d: any) => t + Number(d.precio), 0);
         const descuentoEuros = round2(precioHabitacion * descuentoPct / 100);
         const precioMascotaTotal = conMascota ? noches * precioMascotaNoche : 0;
-        const precio_total = round2(precioHabitacion - descuentoEuros + precioMascotaTotal);
 
-        // 5. Insert the booking (it stays Pendiente until Stripe confirms the payment)
+        // 5. Discount code, checked and counted inside a transaction: the code's row is locked, so
+        //    two guests paying at the same time cannot both take its last use.
+        const textoCodigo = req.body.codigoDescuento ? normalizarCodigo(req.body.codigoDescuento) : null;
+        if (req.body.codigoDescuento && !textoCodigo) {
+            return res.status(422).json({ error: MENSAJES_CODIGO.NO_EXISTE, motivo: 'NO_EXISTE' });
+        }
         const tokenAcceso = crypto.randomBytes(32).toString('hex');
-        const insertar = (codigo: string) => pool.query(
-            `INSERT INTO reservas
-               (codigo, id_usuario, cliente_nombre, cliente_apellidos, cliente_email, cliente_prefijo, cliente_telefono,
-                cliente_idioma, fecha_inicio, fecha_fin, n_personas, bebe, mascota, nota_adicional, precio_total, iva_pct,
-                tipo_tarifa, descuento_aplicado, comision_cancelacion_pct, dias_cancelacion,
-                precio_mascota_noche, estado_pago, token_acceso, condiciones_aceptadas)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, NOW())`,
-            [codigo, null, nombre, apellidos, email, prefijo, telefono, clienteIdioma,
-             fechaInicio, fechaFin, numeroHuespedes, conBebe ? 1 : 0, conMascota ? 1 : 0, nota || null,
-             precio_total, ivaPct, tarifaFinal, descuentoPct, comisionPct, diasCancelacion,
-             precioMascotaNoche, tokenAcceso]
-        ) as Promise<any[]>;
-        // Random short code; drawing a repeated one is very unlikely, and then another is drawn
+        const conexion = await pool.getConnection();
         let insertResult: any;
-        for (let intento = 0; ; intento++) {
-            try {
-                [insertResult] = await insertar(generarCodigoReserva());
-                break;
-            } catch (err: any) {
-                if (err?.code !== 'ER_DUP_ENTRY' || !String(err?.sqlMessage || '').includes('codigo') || intento >= 4) throw err;
+        let precio_total = 0;
+        let descuentoCodigo = 0;
+        try {
+            await conexion.beginTransaction();
+            let idCodigo: number | null = null;
+            if (textoCodigo) {
+                const [filas] = await conexion.query(
+                    `SELECT ${COLUMNAS_CODIGO} FROM codigos_descuento WHERE codigo = ? FOR UPDATE`, [textoCodigo]
+                ) as any[];
+                const c = filas[0];
+                const motivo: MotivoCodigo | null = !c ? 'NO_EXISTE' : comprobarCodigo(c, {
+                    inicio: inicioSQL, fin: finSQL, noches, noCancelableConDescuento: descuentoPct > 0
+                }, await usosCodigo(c.id_codigo, conexion));
+                if (motivo) {
+                    await conexion.rollback();
+                    return res.status(422).json({ error: MENSAJES_CODIGO[motivo], motivo });
+                }
+                // Off the accommodation after the non-refundable discount; never off the pet supplement
+                descuentoCodigo = importeDescuentoCodigo(c, round2(precioHabitacion - descuentoEuros));
+                idCodigo = c.id_codigo;
             }
+            precio_total = round2(precioHabitacion - descuentoEuros - descuentoCodigo + precioMascotaTotal);
+            if (precio_total < 1) {
+                await conexion.rollback();
+                return res.status(422).json({ error: MENSAJES_CODIGO.IMPORTE, motivo: 'IMPORTE' });
+            }
+
+            // 6. Insert the booking (it stays Pendiente until Stripe confirms the payment)
+            const insertar = (codigo: string) => conexion.query(
+                `INSERT INTO reservas
+                   (codigo, id_usuario, cliente_nombre, cliente_apellidos, cliente_email, cliente_prefijo, cliente_telefono,
+                    cliente_idioma, fecha_inicio, fecha_fin, n_personas, bebe, mascota, nota_adicional, precio_total, iva_pct,
+                    id_codigo, codigo_descuento, descuento_codigo,
+                    tipo_tarifa, descuento_aplicado, comision_cancelacion_pct, dias_cancelacion,
+                    precio_mascota_noche, estado_pago, token_acceso, condiciones_aceptadas)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, NOW())`,
+                [codigo, null, nombre, apellidos, email, prefijo, telefono, clienteIdioma,
+                 fechaInicio, fechaFin, numeroHuespedes, conBebe ? 1 : 0, conMascota ? 1 : 0, nota || null,
+                 precio_total, ivaPct, idCodigo, idCodigo ? textoCodigo : null, idCodigo ? descuentoCodigo : null, tarifaFinal, descuentoPct, comisionPct, diasCancelacion,
+                 precioMascotaNoche, tokenAcceso]
+            ) as Promise<any[]>;
+            // Random short code; drawing a repeated one is very unlikely, and then another is drawn
+            for (let intento = 0; ; intento++) {
+                try {
+                    [insertResult] = await insertar(generarCodigoReserva());
+                    break;
+                } catch (err: any) {
+                    if (err?.code !== 'ER_DUP_ENTRY' || !String(err?.sqlMessage || '').includes("codigo") || intento >= 4) throw err;
+                }
+            }
+            await conexion.commit();
+        } catch (err) {
+            await conexion.rollback().catch(() => undefined);
+            throw err;
+        } finally {
+            conexion.release();
         }
         const idReserva = insertResult.insertId;
 
-        // 6. Stripe payment: create the Checkout session and return its URL to the frontend.
+        // 7. Stripe payment: create the Checkout session and return its URL to the frontend.
         //    Confirmation emails are NOT sent here, but from the webhook once the payment succeeds.
-        // 6. Stripe payment. It is mandatory: without a payment gateway the booking is not accepted,
+        //    It is mandatory: without a payment gateway the booking is not accepted,
         //    because confirming it without charging would block days with no payment guarantee.
         const stripe = getStripe();
         if (!stripe) {
@@ -454,7 +508,7 @@ router.post('/', async (req, res) => {
                     unit_amount: Math.round(precio_total * 100),
                     product_data: {
                         name: `M&H Torremolinos · ${fechaInicioFmt} → ${fechaFinFmt}`,
-                        description: `${noches} noches · ${numeroHuespedes} huéspedes · Tarifa ${tarifaFinal === 'no_cancelable' ? 'No cancelable' : 'Cancelable'}${ivaPct > 0 ? ` · IVA ${ivaPct} % incluido` : ''}`
+                        description: `${noches} noches · ${numeroHuespedes} huéspedes · Tarifa ${tarifaFinal === 'no_cancelable' ? 'No cancelable' : 'Cancelable'}${descuentoCodigo > 0 ? ` · Código ${textoCodigo}` : ''}${ivaPct > 0 ? ` · IVA ${ivaPct} % incluido` : ''}`
                     }
                 }
             }],
@@ -462,7 +516,7 @@ router.post('/', async (req, res) => {
             // archived in the Stripe dashboard. It does not replace a Spanish tax invoice
             // (no tax ID or VAT breakdown), but it works as proof of payment.
             invoice_creation: { enabled: true },
-            metadata: { id_reserva: String(idReserva) },
+            metadata: { id_reserva: String(idReserva), ...(descuentoCodigo > 0 && textoCodigo ? { codigo_descuento: textoCodigo } : {}) },
             expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
             success_url: urlSitio(BASE_URL, '/reservar?pago=ok', clienteIdioma),
             cancel_url: urlSitio(BASE_URL, '/reservar?pago=cancelado', clienteIdioma)

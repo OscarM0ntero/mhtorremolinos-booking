@@ -580,3 +580,29 @@ body:has(.boton-pagar) .grecaptcha-badge {
         padding: 8px 4px 12px;
     }
 }
+
+.codigo-descuento {
+    margin: 4px 0 12px;
+    font-size: 14px;
+
+    .codigo-campo {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+
+        mat-form-field {
+            flex: 1;
+        }
+    }
+
+    .codigo-ok {
+        margin: 0;
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+
+    .codigo-error {
+        margin: 6px 0 0;
+        color: var(--color-warn);
+    }
+}

@@ -139,7 +139,21 @@
         "STAY-RANGE": "Estancias de {{min}} a {{max}} noches",
         "MAX-NIGHTS-ERROR": "En la web se reservan estancias de hasta {{max}} noches.",
         "LONG-STAY": "¿Más de {{max}} noches, por ejemplo un invierno al sol?",
-        "LONG-STAY-LINK": "Escríbenos y te preparamos un precio"
+        "LONG-STAY-LINK": "Escríbenos y te preparamos un precio",
+        "CODE-QUESTION": "¿Tienes un código de descuento?",
+        "CODE-LABEL": "Código de descuento",
+        "CODE-APPLY": "Aplicar",
+        "CODE-REMOVE": "Quitar",
+        "CODE-APPLIED": "Código {{code}}",
+        "CODE-NEED-DATES": "Elige primero las fechas de tu estancia.",
+        "CODE-NO_EXISTE": "Ese código no existe o ya no está activo.",
+        "CODE-CADUCADO": "Este código ya no se puede usar.",
+        "CODE-FECHAS": "Este código no es válido para estas fechas.",
+        "CODE-MIN_NOCHES": "Este código necesita una estancia de al menos {{n}} noches.",
+        "CODE-AGOTADO": "Este código ya se ha usado el máximo de veces.",
+        "CODE-NO_CANCELABLE": "Este código no es válido con la tarifa no cancelable; puedes usarlo con la tarifa flexible.",
+        "CODE-LIMITE": "Demasiados intentos. Prueba de nuevo dentro de unos minutos.",
+        "CODE-ERROR": "No se ha podido comprobar el código. Inténtalo de nuevo."
     },
     "CONTACT": {
         "TITLE": "Formulario de contacto",
@@ -247,7 +261,8 @@
         "ADD-CALENDAR": "Añadir al calendario",
         "CHANGE-TEXT": "¿Quieres cambiar las fechas o el número de huéspedes? Escríbenos y lo revisamos contigo.",
         "CHANGE-BUTTON": "Pedir un cambio",
-        "CHANGE-SUBJECT": "Cambio en la reserva {{code}}"
+        "CHANGE-SUBJECT": "Cambio en la reserva {{code}}",
+        "DISCOUNT-CODE": "Código de descuento {{code}}"
     },
     "COOKIES": {
         "TITLE": "Cookies",

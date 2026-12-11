@@ -20,6 +20,7 @@ import { AdminBookingManagerComponent } from './components/admin-booking-manager
 import { AdminUsersManagerComponent } from './components/admin-users-manager/admin-users-manager.component';
 import { AdminConfigManagerComponent } from './components/admin-config-manager/admin-config-manager.component';
 import { AdminResenasManagerComponent } from './components/admin-resenas-manager/admin-resenas-manager.component';
+import { AdminCodigosManagerComponent } from './components/admin-codigos-manager/admin-codigos-manager.component';
 import { AdminContentManagerComponent } from './components/admin-content-manager/admin-content-manager.component';
 import { ContentEditorComponent } from './components/content-editor/content-editor.component';
 import { AdminImagesManagerComponent } from './components/admin-images-manager/admin-images-manager.component';
@@ -37,6 +38,7 @@ import { AddUserDialogComponent } from './components/admin-users-manager/dialogs
         AdminUsersManagerComponent,
         AdminConfigManagerComponent,
         AdminResenasManagerComponent,
+        AdminCodigosManagerComponent,
         AdminContentManagerComponent,
         ContentEditorComponent,
         AdminImagesManagerComponent,

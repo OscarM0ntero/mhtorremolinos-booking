@@ -74,10 +74,15 @@ export function desglosePrecio(r: any) {
     const precioMascota = Number(r.precio_mascota_noche) || 0;
     const mascota = r.mascota ? round2(noches * precioMascota) : 0;
     const pct = Number(r.descuento_aplicado) || 0;
-    const trasDescuento = round2(total - mascota);
+    // The discount code came off after the non-refundable discount, so it is added back first
+    const descuentoCodigo = Number(r.descuento_codigo) || 0;
+    const trasDescuento = round2(total - mascota + descuentoCodigo);
     const alojamiento = pct > 0 && pct < 100 ? round2(trasDescuento / (1 - pct / 100)) : trasDescuento;
     const descuento = round2(alojamiento - trasDescuento);
-    return { noches, alojamiento, descuentoPct: pct, descuento, mascota, precioMascota, total, iva: ivaIncluido(r) };
+    return {
+        noches, alojamiento, descuentoPct: pct, descuento, mascota, precioMascota, total, iva: ivaIncluido(r),
+        codigoDescuento: descuentoCodigo > 0 ? String(r.codigo_descuento || '') : null, descuentoCodigo
+    };
 }
 
 /**
@@ -154,6 +159,7 @@ function filasPrecio(r: any, t: ReturnType<typeof textosEmail>, etiquetaTotal: s
     const d = desglosePrecio(r);
     const filas: [string, string][] = [[t.alojamiento(d.noches), importeEmail(d.alojamiento, idioma)]];
     if (d.descuento > 0) filas.push([t.descuentoNoCancelable(porcentajeEmail(d.descuentoPct)), `−${importeEmail(d.descuento, idioma)}`]);
+    if (d.codigoDescuento) filas.push([t.codigoDescuento(escaparHtml(d.codigoDescuento)), `−${importeEmail(d.descuentoCodigo, idioma)}`]);
     if (d.mascota > 0) filas.push([t.suplementoMascota(d.noches, importeEmail(d.precioMascota, idioma)), importeEmail(d.mascota, idioma)]);
     if (d.iva) {
         filas.push(d.iva.pct > 0
@@ -355,6 +361,7 @@ export function filasAdmin(r: any, extra: [string, string][] = []): string {
         ['Tarifa', r.tipo_tarifa === 'no_cancelable' ? 'No cancelable' : 'Cancelable'],
         ...extra
     ];
+    if (Number(r.descuento_codigo) > 0) filas.push(['Código de descuento', `${e(r.codigo_descuento || '')} (−${importeEmail(Number(r.descuento_codigo), 'es')})`]);
     if (r.nota_adicional) filas.push(['Nota', e(r.nota_adicional)]);
     return tabla(filas.map(([a, b], i) => filaEmail(a, b, i % 2 === 0)).join(''));
 }

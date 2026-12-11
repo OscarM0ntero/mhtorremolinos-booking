@@ -283,6 +283,12 @@
               <strong>-{{ descuentoEuros | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
             </div>
           }
+          @if (codigoAplicado && descuentoCodigoEuros > 0) {
+            <div class="aside-row descuento-row">
+              <span>{{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }}</span>
+              <strong>-{{ descuentoCodigoEuros | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+            </div>
+          }
           <div class="aside-row aside-iva">
             @if (ivaPct > 0) {
               <span>{{ 'BOOKING.VAT-INCLUDED' | translate: { pct: ivaPct } }}</span>
@@ -305,6 +311,32 @@
         } @else {
           <p class="aside-empty">{{ 'BOOKING.SUMMARY-EMPTY' | translate }}</p>
         }
+
+        <!-- Discount code: closed by default so it does not send everyone off to look for one -->
+        <div class="codigo-descuento">
+          @if (codigoAplicado) {
+            <p class="codigo-ok">
+              {{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }} ✓
+              <button type="button" class="enlace-boton" (click)="quitarCodigo()">{{ 'BOOKING.CODE-REMOVE' | translate }}</button>
+            </p>
+          } @else if (!codigoAbierto) {
+            <button type="button" class="enlace-boton" (click)="codigoAbierto = true">{{ 'BOOKING.CODE-QUESTION' | translate }}</button>
+          } @else {
+            <div class="codigo-campo">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'BOOKING.CODE-LABEL' | translate }}</mat-label>
+                <input matInput name="codigoDescuento" [(ngModel)]="codigoTexto" autocomplete="off" autocapitalize="characters"
+                  maxlength="30" (keydown.enter)="$event.preventDefault(); aplicarCodigo()" />
+              </mat-form-field>
+              <button mat-stroked-button type="button" (click)="aplicarCodigo()" [disabled]="comprobandoCodigo || !codigoTexto.trim()">
+                {{ 'BOOKING.CODE-APPLY' | translate }}
+              </button>
+            </div>
+          }
+          @if (codigoError) {
+            <p class="codigo-error" role="alert">{{ codigoError.clave | translate: { n: codigoError.n } }}</p>
+          }
+        </div>
 
         <!-- Acceptance of the terms. Unchecked by default: a pre-ticked checkbox is not
         valid consent. The link opens in a new tab because leaving this page would
