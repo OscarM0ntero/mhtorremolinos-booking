@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { COOKIE_IDIOMA, IDIOMA_PRINCIPAL, Idioma, conPrefijo, esIdioma } from '../idiomas';
 
-/* The language of the page comes from its address ("/de/galeria" is German). This service
+/* The language of the page comes from its address ("/de/gallery" is German). This service
    applies it to the translations and builds language-aware links. Provided in WebModule,
    whose TranslateService is the one the pages use (see web.module.ts). */
 @Injectable()

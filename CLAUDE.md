@@ -47,8 +47,10 @@ rules that are easy to miss.
 - There are no automated tests yet. For changes to bookings, prices, payments, cancellations or the
   calendar, run the site locally against a local MariaDB and Stripe test keys and walk through the flow
   before proposing a merge.
-- Identifiers, routes and database names are in Spanish (`reservas`, `configuracion`, `fechas.ts`); keep
-  that. Code comments, log messages, commit messages and documentation are in English.
+- Identifiers, Angular component names and database names are in Spanish (`reservas`, `configuracion`,
+  `fechas.ts`); keep that. Public page addresses are the exception: they are in English in every language
+  (`/book`, `/faq`, `/de/apartment`), and the old Spanish ones redirect (`RUTAS_ANTIGUAS` in `src/server.ts`).
+  Code comments, log messages, commit messages and documentation are in English.
 - The public site is translated into Spanish, English, German and Norwegian
   ([`src/assets/i18n/`](src/assets/i18n)). Any new visible text needs all four.
 - The site is server-side rendered: do not touch `window`, `document` or `localStorage` while rendering

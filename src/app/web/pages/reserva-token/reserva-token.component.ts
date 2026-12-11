@@ -1,4 +1,4 @@
-// Public page to manage a booking through a magic link (/reserva/:token).
+// Public page to manage a booking through a magic link (/booking/:token).
 // No account needed: the token in the email is the credential.
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';

@@ -55,7 +55,7 @@ export class AuthService {
 	logout(): void {
 		if (isPlatformBrowser(this.platformId)) {
 			localStorage.removeItem('token');
-			this.router.navigate(['/iniciar-sesion']);
+			this.router.navigate(['/login']);
 		}
 	}
 

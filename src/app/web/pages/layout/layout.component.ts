@@ -32,7 +32,7 @@ export class LayoutComponent implements OnInit {
 	// The reCAPTCHA widget, and with it Google's script (~360 KB and third-party cookies),
 	// only exists on the pages whose forms use it
 	necesitaCaptcha = false;
-	private readonly rutasConCaptcha = ['/reservar', '/contacto', '/iniciar-sesion'];
+	private readonly rutasConCaptcha = ['/book', '/contact', '/login'];
 
 	idiomas = [
 		{ codigo: 'es', nombre: 'Español', bandera: 'assets/flags/spain.png' },

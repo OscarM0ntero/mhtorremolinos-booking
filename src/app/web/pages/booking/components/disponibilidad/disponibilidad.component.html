@@ -92,7 +92,7 @@
              they are priced by hand. The guest is sent to the contact form instead. -->
         <p class="estancia-larga">
           {{ 'BOOKING.LONG-STAY' | translate: { max: maxNoches } }}
-          <a [routerLink]="idioma.ruta('/contacto')">{{ 'BOOKING.LONG-STAY-LINK' | translate }}</a>
+          <a [routerLink]="idioma.ruta('/contact')">{{ 'BOOKING.LONG-STAY-LINK' | translate }}</a>
         </p>
         @if (fechaInicio && fechaFin && precioHabitacion === 0) {
           <p class="error-fechas">
@@ -100,7 +100,7 @@
               {{ 'BOOKING.MIN-NIGHTS-ERROR' | translate: { n: minNoches } }}
             } @else if (nochesSeleccionadas > maxNoches) {
               {{ 'BOOKING.MAX-NIGHTS-ERROR' | translate: { max: maxNoches } }}
-              <a [routerLink]="idioma.ruta('/contacto')">{{ 'BOOKING.LONG-STAY-LINK' | translate }}</a>
+              <a [routerLink]="idioma.ruta('/contact')">{{ 'BOOKING.LONG-STAY-LINK' | translate }}</a>
             } @else if (minNoches > 1) {
               {{ 'BOOKING.DATES-UNAVAILABLE-MIN' | translate: { n: minNoches } }}
             } @else {
