@@ -165,7 +165,8 @@
         "CODE-NO_CANCELABLE": "Denne koden gjelder ikke for ikke-refunderbar pris; du kan bruke den med fleksibel pris.",
         "CODE-LIMITE": "For mange forsøk. Prøv igjen om noen minutter.",
         "CODE-ERROR": "Koden kunne ikke kontrolleres. Prøv igjen.",
-        "DIRECT": "Bestill direkte: billigere enn på plattformene, uten gebyrene deres."
+        "DIRECT": "Bestill direkte: billigere enn på plattformene, uten gebyrene deres.",
+        "RATE-LONG-STAY": "Opphold på mer enn {{n}} netter kan bare bestilles med ikke-refunderbar pris."
     },
     "CONTACT": {
         "TITLE": "Kontaktskjema",

@@ -348,12 +348,12 @@ router.post('/', async (req, res) => {
     const esNoCancelable = tipo_tarifa === 'no_cancelable';
 
     try {
-        // 1. Minimum and maximum stay. Longer stays are arranged by email: beyond 30 nights they
-        //    are taxed differently, and beyond two months they are not tourist stays any more.
+        // 1. Minimum and maximum stay. Longer stays are arranged by email: beyond two months in a
+        //    row they are not tourist stays any more but a seasonal let under the LAU.
         const [[cfgMin]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'min_noches'`) as any[];
         const [[cfgMax]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'max_noches'`) as any[];
         const minNoches = parseInt(cfgMin?.valor || '1', 10);
-        const maxNoches = parseInt(cfgMax?.valor || '30', 10) || 30;
+        const maxNoches = parseInt(cfgMax?.valor || '60', 10) || 60;
         const noches = Math.round((new Date(fechaFin).getTime() - new Date(fechaInicio).getTime()) / 86400000);
         if (!Number.isFinite(noches) || noches < minNoches) {
             return res.status(400).json({ error: `La estancia mínima es de ${minNoches} noches` });
@@ -383,6 +383,13 @@ router.post('/', async (req, res) => {
         const todosCancelables = diasRows.every((d: any) => d.cancelable !== 0);
         if (!esNoCancelable && !todosCancelables) {
             return res.status(400).json({ error: 'Estas fechas solo admiten la tarifa no cancelable' });
+        }
+        // Long stays only with the non-refundable rate (they still get its discount, like a
+        // booking made after the cancellation deadline)
+        const [[cfgMaxCancelable]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'max_noches_cancelable'`) as any[];
+        const maxNochesCancelable = parseInt(cfgMaxCancelable?.valor || '30', 10) || 30;
+        if (!esNoCancelable && noches > maxNochesCancelable) {
+            return res.status(400).json({ error: `Las estancias de más de ${maxNochesCancelable} noches solo admiten la tarifa no cancelable` });
         }
 
         // No customer accounts: the booking keeps its own snapshot of the guest data

@@ -173,6 +173,10 @@
             <p class="nota-tarifa">
               {{ 'BOOKING.RATE-WINDOW-CLOSED' | translate: { days: diasCancelacion } }}
             </p>
+          } @else if (todosLosDiasCancelables && estanciaLarga) {
+            <p class="nota-tarifa">
+              {{ 'BOOKING.RATE-LONG-STAY' | translate: { n: maxNochesCancelable } }}
+            </p>
           }
         </div>
       }
