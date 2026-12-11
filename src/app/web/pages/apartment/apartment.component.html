@@ -23,6 +23,11 @@ or with its button); the browser picks a resized copy of each photo that fits th
     </section>
 }
 
+<!-- The section already ends with a bottom margin, so no spacer here: the gap stays the same
+as between the other blocks -->
+<!-- The pool and garden photos go right before the section that describes them -->
+<app-slider-fotos [fotos]="images2" [etiqueta]="'SLIDER.POOL' | translate"></app-slider-fotos>
+
 <div class="spacer-big"></div>
 
 @if (itemPiscina) {
@@ -36,8 +41,6 @@ or with its button); the browser picks a resized copy of each photo that fits th
 
     </section>
 }
-
-<app-slider-fotos [fotos]="images2" [etiqueta]="'SLIDER.POOL' | translate"></app-slider-fotos>
 
 <div class="spacer-big"></div>
 
