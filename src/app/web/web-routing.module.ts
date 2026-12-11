@@ -10,6 +10,7 @@ import { LoginComponent } from './pages/login/login.component';
 import { Error404Component } from './pages/error404/error404.component';
 import { ApartmentComponent } from './pages/apartment/apartment.component';
 import { LegalComponent } from './pages/legal/legal.component';
+import { PreguntasFrecuentesComponent } from './components/preguntas-frecuentes/preguntas-frecuentes.component';
 import { RecoverPasswordComponent } from './pages/login/recover-password/recover-password.component';
 import { LoginMenuComponent } from './pages/login/login-menu/login-menu.component';
 import { ReservaTokenComponent } from './pages/reserva-token/reserva-token.component';
@@ -30,6 +31,7 @@ const routes: Routes = [
             { path: 'contacto', component: ContactComponent, data: { seo: 'CONTACT' }, canActivate: [PublicGuard] },
             { path: 'reservar', component: BookingComponent, data: { seo: 'BOOKING' }, canActivate: [PublicGuard] },
             { path: 'legal', component: LegalComponent, data: { seo: 'LEGAL' }, canActivate: [PublicGuard] },
+            { path: 'preguntas-frecuentes', component: PreguntasFrecuentesComponent, data: { seo: 'FAQ' }, canActivate: [PublicGuard] },
             { path: 'reserva/:token', component: ReservaTokenComponent, data: { seo: 'PRIVADA' }, canActivate: [PublicGuard] },
             {
                 path: 'iniciar-sesion',

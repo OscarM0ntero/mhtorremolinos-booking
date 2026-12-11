@@ -8,7 +8,8 @@
         "CONTACT": "CONTACT",
         "LOGIN": "LOGIN",
         "CLIENT": "MY ACCOUNT",
-        "ADMIN": "ADMIN"
+        "ADMIN": "ADMIN",
+        "FAQ": "FAQ"
     },
     "FOOTER": {
         "LEGAL": "Legal Notice",
@@ -164,7 +165,7 @@
         "CODE-NO_CANCELABLE": "This code is not valid with the non-refundable rate; you can use it with the flexible rate.",
         "CODE-LIMITE": "Too many attempts. Please try again in a few minutes.",
         "CODE-ERROR": "The code could not be checked. Please try again.",
-        "DIRECT": "Book direct: no platform fees, usually cheaper than on the platforms."
+        "DIRECT": "Book direct: cheaper than on the platforms, without their fees."
     },
     "CONTACT": {
         "TITLE": "Contact Form",
@@ -315,6 +316,10 @@
         "NOT_FOUND": {
             "TITLE": "Page not found | M&H Torremolinos",
             "DESCRIPTION": "The page you are looking for does not exist or has moved."
+        },
+        "FAQ": {
+            "TITLE": "Frequently asked questions | M&H Torremolinos",
+            "DESCRIPTION": "Check-in and check-out, getting there from the airport, parking, pets, pool, cot, cancellation and more about the M&H Torremolinos apartment."
         }
     },
     "FAQ": {
@@ -340,6 +345,10 @@
         "CANCEL-Q": "Can I cancel?",
         "CANCEL-A": "With the flexible rate you can cancel up to {{dias}} days before check-in and we refund what you paid minus a {{comision}} % cancellation fee. The non-refundable rate is cheaper but cannot be refunded. You will see the exact date when you choose your dates.",
         "DIRECT-Q": "Why book here rather than on a platform?",
-        "DIRECT-A": "Because it is usually cheaper: when you book directly we pay no commission to any platform and we take it off the price. And you deal with us directly."
+        "DIRECT-A": "Because it is cheaper: booking platforms charge commissions to both the guest and the property, and when you book here you don't pay them. And you deal with us directly.",
+        "QUESTIONS": "Any questions?",
+        "SEE": "See the frequently asked questions",
+        "MORE": "Can't find what you are looking for?",
+        "MORE-LINK": "Write to us"
     }
 }

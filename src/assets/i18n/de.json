@@ -8,7 +8,8 @@
         "CONTACT": "KONTAKT",
         "LOGIN": "ANMELDEN",
         "CLIENT": "MEIN KONTO",
-        "ADMIN": "ADMIN"
+        "ADMIN": "ADMIN",
+        "FAQ": "Häufige Fragen"
     },
     "FOOTER": {
         "LEGAL": "Rechtlicher Hinweis",
@@ -164,7 +165,7 @@
         "CODE-NO_CANCELABLE": "Dieser Code gilt nicht für den nicht stornierbaren Tarif; mit dem flexiblen Tarif können Sie ihn verwenden.",
         "CODE-LIMITE": "Zu viele Versuche. Bitte versuchen Sie es in einigen Minuten erneut.",
         "CODE-ERROR": "Der Code konnte nicht geprüft werden. Bitte versuchen Sie es erneut.",
-        "DIRECT": "Direkt buchen: keine Plattformgebühren, meist günstiger als auf den Plattformen."
+        "DIRECT": "Direkt buchen: günstiger als auf den Plattformen, ohne deren Gebühren."
     },
     "CONTACT": {
         "TITLE": "Kontaktformular",
@@ -315,6 +316,10 @@
         "NOT_FOUND": {
             "TITLE": "Seite nicht gefunden | M&H Torremolinos",
             "DESCRIPTION": "Die gesuchte Seite existiert nicht oder ist umgezogen."
+        },
+        "FAQ": {
+            "TITLE": "Häufige Fragen | M&H Torremolinos",
+            "DESCRIPTION": "Check-in und Check-out, Anreise vom Flughafen, Parken, Haustiere, Pool, Kinderbett, Stornierung und mehr zur Ferienwohnung M&H Torremolinos."
         }
     },
     "FAQ": {
@@ -340,6 +345,10 @@
         "CANCEL-Q": "Kann ich stornieren?",
         "CANCEL-A": "Mit dem flexiblen Tarif können Sie bis {{dias}} Tage vor der Anreise stornieren; wir erstatten den gezahlten Betrag abzüglich {{comision}} % Stornogebühr. Der nicht stornierbare Tarif ist günstiger, wird aber nicht erstattet. Das genaue Datum sehen Sie bei der Wahl Ihrer Daten.",
         "DIRECT-Q": "Warum hier buchen und nicht über eine Plattform?",
-        "DIRECT-A": "Weil es meist günstiger ist: Bei einer Direktbuchung zahlen wir keiner Plattform eine Provision und ziehen sie vom Preis ab. Und Sie haben direkt mit uns zu tun."
+        "DIRECT-A": "Weil es günstiger ist: Buchungsplattformen verlangen Provisionen, sowohl vom Gast als auch von der Unterkunft, und bei einer Buchung hier zahlen Sie diese nicht. Außerdem haben Sie direkt mit uns zu tun.",
+        "QUESTIONS": "Haben Sie Fragen?",
+        "SEE": "Zu den häufigen Fragen",
+        "MORE": "Nicht gefunden, was Sie suchen?",
+        "MORE-LINK": "Schreiben Sie uns"
     }
 }

@@ -2,6 +2,10 @@
 <div class="layout">
   <section class="navbar-container">
     <div class="toolbar tablet-hide">
+      <a class="faq-icono" [routerLink]="idioma.ruta('/preguntas-frecuentes')" [attr.aria-label]="'NAVBAR.FAQ' | translate"
+        [title]="'NAVBAR.FAQ' | translate">
+        <span class="material-symbols-outlined" aria-hidden="true">help</span>
+      </a>
       <mat-select class="lang-select" [panelClass]="'lang-panel'" [value]="selectedLang"
         (selectionChange)="cambiarIdioma($event.value)" disableRipple>
         <mat-select-trigger>
@@ -81,6 +85,8 @@
         (click)="closeMobileMenu()">{{
         'NAVBAR.CONTACT' | translate
       }}</a>
+      <a class="nav-item" [routerLink]="idioma.ruta('/preguntas-frecuentes')" routerLinkActive="active-nav-mobile"
+        (click)="closeMobileMenu()">{{ 'NAVBAR.FAQ' | translate }}</a>
       @if (esAdmin) {
         <a class="nav-item" style="color: var(--color-neutral); background-color: var(--color-primary)"
         [routerLink]="['admin']" (click)="closeMobileMenu()">{{ 'NAVBAR.ADMIN' | translate }}</a>
@@ -121,6 +127,7 @@
 
     <div class="footer-section">
       <p>
+        <a class="legal" [routerLink]="idioma.ruta('/preguntas-frecuentes')">{{ 'NAVBAR.FAQ' | translate }}</a> |
         <a class="legal" [routerLink]="['legal']">{{ 'FOOTER.LEGAL' | translate }}</a> |
         <a class="legal" [routerLink]="['legal']" fragment="privacy">{{ 'FOOTER.PRIVACY' | translate }}</a> |
         <a class="legal" [routerLink]="['legal']" fragment="cookies">{{ 'FOOTER.COOKIES' | translate }}</a> |

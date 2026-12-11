@@ -8,7 +8,8 @@
         "CONTACT": "CONTACTO",
         "LOGIN": "INICIAR SESIÓN",
         "CLIENT": "MI CUENTA",
-        "ADMIN": "ADMIN"
+        "ADMIN": "ADMIN",
+        "FAQ": "Preguntas frecuentes"
     },
     "FOOTER": {
         "LEGAL": "Aviso Legal",
@@ -164,7 +165,7 @@
         "CODE-NO_CANCELABLE": "Este código no es válido con la tarifa no cancelable; puedes usarlo con la tarifa flexible.",
         "CODE-LIMITE": "Demasiados intentos. Prueba de nuevo dentro de unos minutos.",
         "CODE-ERROR": "No se ha podido comprobar el código. Inténtalo de nuevo.",
-        "DIRECT": "Reserva directa: sin comisiones de plataformas, normalmente más barato que en ellas."
+        "DIRECT": "Reserva directa: más barato que en las plataformas, sin sus comisiones."
     },
     "CONTACT": {
         "TITLE": "Formulario de contacto",
@@ -315,6 +316,10 @@
         "NOT_FOUND": {
             "TITLE": "Página no encontrada | M&H Torremolinos",
             "DESCRIPTION": "La página que buscas no existe o ha cambiado de dirección."
+        },
+        "FAQ": {
+            "TITLE": "Preguntas frecuentes | M&H Torremolinos",
+            "DESCRIPTION": "Entrada y salida, cómo llegar desde el aeropuerto, aparcamiento, mascotas, piscina, cuna, cancelación y más sobre el apartamento M&H Torremolinos."
         }
     },
     "FAQ": {
@@ -340,6 +345,10 @@
         "CANCEL-Q": "¿Puedo cancelar?",
         "CANCEL-A": "Con la tarifa flexible puedes cancelar hasta {{dias}} días antes de la entrada y te devolvemos lo pagado menos un {{comision}} % de gastos de cancelación. La tarifa no cancelable es más barata, pero no admite devoluciones. Al elegir las fechas verás la fecha exacta.",
         "DIRECT-Q": "¿Por qué reservar aquí y no en una plataforma?",
-        "DIRECT-A": "Porque normalmente te sale más barato: al reservar directamente no pagamos comisión a ninguna plataforma y lo descontamos del precio. Además, tratas directamente con nosotros."
+        "DIRECT-A": "Porque te sale más barato: las plataformas de reserva cobran comisiones, tanto al huésped como al alojamiento, y al reservar aquí no las pagas. Además, tratas directamente con nosotros.",
+        "QUESTIONS": "¿Tienes alguna duda?",
+        "SEE": "Consulta las preguntas frecuentes",
+        "MORE": "¿No encuentras lo que buscas?",
+        "MORE-LINK": "Escríbenos"
     }
 }

@@ -8,7 +8,8 @@
         "CONTACT": "KONTAKT",
         "LOGIN": "LOGG INN",
         "CLIENT": "MIN KONTO",
-        "ADMIN": "ADMIN"
+        "ADMIN": "ADMIN",
+        "FAQ": "Ofte stilte spørsmål"
     },
     "FOOTER": {
         "LEGAL": "Juridisk Merknad",
@@ -164,7 +165,7 @@
         "CODE-NO_CANCELABLE": "Denne koden gjelder ikke for ikke-refunderbar pris; du kan bruke den med fleksibel pris.",
         "CODE-LIMITE": "For mange forsøk. Prøv igjen om noen minutter.",
         "CODE-ERROR": "Koden kunne ikke kontrolleres. Prøv igjen.",
-        "DIRECT": "Bestill direkte: ingen plattformgebyrer, vanligvis billigere enn på plattformene."
+        "DIRECT": "Bestill direkte: billigere enn på plattformene, uten gebyrene deres."
     },
     "CONTACT": {
         "TITLE": "Kontaktskjema",
@@ -315,6 +316,10 @@
         "NOT_FOUND": {
             "TITLE": "Fant ikke siden | M&H Torremolinos",
             "DESCRIPTION": "Siden du leter etter finnes ikke eller har flyttet."
+        },
+        "FAQ": {
+            "TITLE": "Ofte stilte spørsmål | M&H Torremolinos",
+            "DESCRIPTION": "Inn- og utsjekk, reise fra flyplassen, parkering, kjæledyr, basseng, barneseng, avbestilling og mer om leiligheten M&H Torremolinos."
         }
     },
     "FAQ": {
@@ -340,6 +345,10 @@
         "CANCEL-Q": "Kan jeg avbestille?",
         "CANCEL-A": "Med fleksibel pris kan du avbestille inntil {{dias}} dager før innsjekk, og vi refunderer det du har betalt minus et avbestillingsgebyr på {{comision}} %. Ikke-refunderbar pris er billigere, men refunderes ikke. Den nøyaktige datoen ser du når du velger datoer.",
         "DIRECT-Q": "Hvorfor bestille her og ikke på en plattform?",
-        "DIRECT-A": "Fordi det vanligvis er billigere: når du bestiller direkte, betaler vi ingen provisjon til en plattform og trekker den fra prisen. Og du har direkte kontakt med oss."
+        "DIRECT-A": "Fordi det er billigere: bestillingsplattformene tar provisjon både fra gjesten og fra utleier, og når du bestiller her, slipper du den. I tillegg har du direkte kontakt med oss.",
+        "QUESTIONS": "Har du spørsmål?",
+        "SEE": "Se ofte stilte spørsmål",
+        "MORE": "Finner du ikke det du leter etter?",
+        "MORE-LINK": "Skriv til oss"
     }
 }

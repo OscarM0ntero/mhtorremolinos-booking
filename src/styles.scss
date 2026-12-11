@@ -1054,3 +1054,21 @@ app-selector-pais {
         margin-left: 4px;
     }
 }
+
+// FAQ icon next to the language flag (kept here: the layout styles are at their size budget)
+.faq-icono {
+	display: flex;
+	align-items: center;
+	margin-right: 12px;
+	color: var(--color-primary);
+	text-decoration: none;
+
+	.material-symbols-outlined {
+		font-size: 28px;
+	}
+
+	&:hover,
+	&:focus-visible {
+		opacity: 0.75;
+	}
+}

@@ -12,7 +12,7 @@ export const URL_SITIO = 'https://www.mhtorremolinos.com';
    route. PRIVADA marks pages that search engines should not index (login, admin, the page
    of a booking opened from its e-mail link). */
 export type PaginaSeo = 'HOME' | 'APARTMENT' | 'GALLERY' | 'LOCATION' | 'BOOKING' | 'CONTACT' | 'LEGAL'
-	| 'NOT_FOUND' | 'PRIVADA';
+	| 'FAQ' | 'NOT_FOUND' | 'PRIVADA';
 
 const LOCALES_OG: Record<string, string> = { es: 'es_ES', en: 'en_GB', de: 'de_DE', no: 'nb_NO' };
 

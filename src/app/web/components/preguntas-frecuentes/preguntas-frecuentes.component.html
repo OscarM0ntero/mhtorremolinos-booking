@@ -1,6 +1,8 @@
-<!-- Frequently asked questions; native <details> so they open without JavaScript and with the keyboard -->
-<section class="faq" id="preguntas-frecuentes" aria-labelledby="faq-titulo">
-  <h2 id="faq-titulo">{{ 'FAQ.TITLE' | translate }}</h2>
+<!-- Frequently asked questions page (/preguntas-frecuentes), linked from the header, the footer and
+the booking page. Native <details>, so the answers open without JavaScript and with the keyboard. -->
+<div class="spacer-big"></div>
+<section class="faq" aria-labelledby="faq-titulo">
+  <h1 id="faq-titulo">{{ 'FAQ.TITLE' | translate }}</h1>
   @for (p of preguntas; track p) {
     <details>
       <summary>{{ 'FAQ.' + p + '-Q' | translate }}</summary>
@@ -15,4 +17,9 @@
       </p>
     </details>
   }
+  <p class="faq-mas">
+    {{ 'FAQ.MORE' | translate }}
+    <a [href]="idioma.ruta('/contacto')">{{ 'FAQ.MORE-LINK' | translate }}</a>
+  </p>
 </section>
+<div class="spacer-big"></div>

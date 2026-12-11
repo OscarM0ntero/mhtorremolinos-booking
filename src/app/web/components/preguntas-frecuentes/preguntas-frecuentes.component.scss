@@ -2,7 +2,7 @@
     width: min(860px, 92vw);
     margin: 0 auto;
 
-    h2 {
+    h1 {
         text-align: center;
         color: var(--color-primary);
         margin-bottom: 24px;
@@ -70,4 +70,9 @@
         text-decoration: underline;
         margin-left: 4px;
     }
+}
+
+.faq .faq-mas {
+    margin-top: 24px;
+    text-align: center;
 }
