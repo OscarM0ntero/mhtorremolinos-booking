@@ -31,7 +31,7 @@
         "FROM_PRICE": "From {{precio}}€/night",
         "WINTER-TITLE": "Winter in the sun",
         "WINTER-TEXT": "Mild winters, with highs of around 17 °C, and an apartment ready for them: air conditioning that also heats, two extra heaters, Wi-Fi, a fitted kitchen and a washing machine.",
-        "WINTER-LONG": "More than a month? Write to us and we will prepare a price for you.",
+        "WINTER-LONG": "You can book up to two months right here. Longer? Write to us and we will prepare a price for you.",
         "WINTER-LINK": "Contact us"
     },
     "LOCATION": {
@@ -341,10 +341,10 @@
         "WINTER-Q": "Is the apartment ready for winter?",
         "WINTER-A": "Yes. The air conditioning also heats, and in winter there are two portable heaters as well. There is Wi-Fi, a fitted kitchen and a washing machine.",
         "STAY-Q": "How many nights can I book?",
-        "STAY-A": "From {{minNoches}} to {{maxNoches}} nights on the website. If you would like to stay longer, for example for the winter, write to us and we will prepare a price for you.",
+        "STAY-A": "From {{minNoches}} to {{maxNoches}} nights on the website. Stays of more than {{maxCancelable}} nights can only be booked with the non-refundable rate. If you would like to stay longer, write to us and we will prepare a price for you.",
         "STAY-LINK": "Write to us",
         "CANCEL-Q": "Can I cancel?",
-        "CANCEL-A": "With the flexible rate you can cancel up to {{dias}} days before check-in and we refund what you paid minus a {{comision}} % cancellation fee. The non-refundable rate is cheaper but cannot be refunded. You will see the exact date when you choose your dates.",
+        "CANCEL-A": "With the flexible rate you can cancel up to {{dias}} days before check-in and we refund what you paid minus a {{comision}} % cancellation fee. The non-refundable rate is cheaper but cannot be refunded. For stays of more than {{maxCancelable}} nights only the non-refundable rate is available. You will see the exact date when you choose your dates.",
         "DIRECT-Q": "Why book here rather than on a platform?",
         "DIRECT-A": "Because it is cheaper: booking platforms charge commissions to both the guest and the property, and when you book here you don't pay them. And you deal with us directly.",
         "QUESTIONS": "Any questions?",

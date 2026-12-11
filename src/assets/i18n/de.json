@@ -31,7 +31,7 @@
         "FROM_PRICE": "Ab {{precio}}€/Nacht",
         "WINTER-TITLE": "Winter in der Sonne",
         "WINTER-TEXT": "Milde Winter mit Höchstwerten um 17 °C und eine Wohnung, die dafür gerüstet ist: Klimaanlage mit Heizfunktion, zwei zusätzliche Heizgeräte, WLAN, ausgestattete Küche und Waschmaschine.",
-        "WINTER-LONG": "Länger als einen Monat? Schreiben Sie uns, wir machen Ihnen einen Preis.",
+        "WINTER-LONG": "Bis zu zwei Monate können Sie direkt hier buchen. Länger? Schreiben Sie uns, wir machen Ihnen einen Preis.",
         "WINTER-LINK": "Kontakt"
     },
     "LOCATION": {
@@ -341,10 +341,10 @@
         "WINTER-Q": "Ist die Wohnung für den Winter geeignet?",
         "WINTER-A": "Ja. Die Klimaanlage heizt auch, und im Winter gibt es zusätzlich zwei mobile Heizgeräte. Es gibt WLAN, eine ausgestattete Küche und eine Waschmaschine.",
         "STAY-Q": "Wie viele Nächte kann ich buchen?",
-        "STAY-A": "Auf der Website {{minNoches}} bis {{maxNoches}} Nächte. Wenn Sie länger bleiben möchten, zum Beispiel den Winter über, schreiben Sie uns und wir machen Ihnen einen Preis.",
+        "STAY-A": "Auf der Website {{minNoches}} bis {{maxNoches}} Nächte. Aufenthalte von mehr als {{maxCancelable}} Nächten sind nur zum nicht stornierbaren Tarif buchbar. Wenn Sie länger bleiben möchten, schreiben Sie uns und wir machen Ihnen einen Preis.",
         "STAY-LINK": "Schreiben Sie uns",
         "CANCEL-Q": "Kann ich stornieren?",
-        "CANCEL-A": "Mit dem flexiblen Tarif können Sie bis {{dias}} Tage vor der Anreise stornieren; wir erstatten den gezahlten Betrag abzüglich {{comision}} % Stornogebühr. Der nicht stornierbare Tarif ist günstiger, wird aber nicht erstattet. Das genaue Datum sehen Sie bei der Wahl Ihrer Daten.",
+        "CANCEL-A": "Mit dem flexiblen Tarif können Sie bis {{dias}} Tage vor der Anreise stornieren; wir erstatten den gezahlten Betrag abzüglich {{comision}} % Stornogebühr. Der nicht stornierbare Tarif ist günstiger, wird aber nicht erstattet. Für Aufenthalte von mehr als {{maxCancelable}} Nächten gibt es nur den nicht stornierbaren Tarif. Das genaue Datum sehen Sie bei der Wahl Ihrer Daten.",
         "DIRECT-Q": "Warum hier buchen und nicht über eine Plattform?",
         "DIRECT-A": "Weil es günstiger ist: Buchungsplattformen verlangen Provisionen, sowohl vom Gast als auch von der Unterkunft, und bei einer Buchung hier zahlen Sie diese nicht. Außerdem haben Sie direkt mit uns zu tun.",
         "QUESTIONS": "Haben Sie Fragen?",

@@ -31,7 +31,7 @@
         "FROM_PRICE": "Fra {{precio}}€/natt",
         "WINTER-TITLE": "Vinter i solen",
         "WINTER-TEXT": "Milde vintre med temperaturer rundt 17 °C på dagtid, og en leilighet som er klar for dem: klimaanlegg med varme, to ekstra ovner, Wi-Fi, fullt utstyrt kjøkken og vaskemaskin.",
-        "WINTER-LONG": "Mer enn en måned? Skriv til oss, så lager vi en pris til deg.",
+        "WINTER-LONG": "Opptil to måneder kan du bestille rett her. Lenger? Skriv til oss, så lager vi en pris til deg.",
         "WINTER-LINK": "Kontakt oss"
     },
     "LOCATION": {
@@ -341,10 +341,10 @@
         "WINTER-Q": "Er leiligheten klar for vinteren?",
         "WINTER-A": "Ja. Klimaanlegget varmer også, og om vinteren er det i tillegg to flyttbare ovner. Det er Wi-Fi, fullt utstyrt kjøkken og vaskemaskin.",
         "STAY-Q": "Hvor mange netter kan jeg bestille?",
-        "STAY-A": "Fra {{minNoches}} til {{maxNoches}} netter på nettsiden. Vil du bli lenger, for eksempel hele vinteren, skriv til oss, så lager vi en pris til deg.",
+        "STAY-A": "Fra {{minNoches}} til {{maxNoches}} netter på nettsiden. Opphold på mer enn {{maxCancelable}} netter kan bare bestilles med ikke-refunderbar pris. Vil du bli lenger, skriv til oss, så lager vi en pris til deg.",
         "STAY-LINK": "Skriv til oss",
         "CANCEL-Q": "Kan jeg avbestille?",
-        "CANCEL-A": "Med fleksibel pris kan du avbestille inntil {{dias}} dager før innsjekk, og vi refunderer det du har betalt minus et avbestillingsgebyr på {{comision}} %. Ikke-refunderbar pris er billigere, men refunderes ikke. Den nøyaktige datoen ser du når du velger datoer.",
+        "CANCEL-A": "Med fleksibel pris kan du avbestille inntil {{dias}} dager før innsjekk, og vi refunderer det du har betalt minus et avbestillingsgebyr på {{comision}} %. Ikke-refunderbar pris er billigere, men refunderes ikke. For opphold på mer enn {{maxCancelable}} netter finnes bare ikke-refunderbar pris. Den nøyaktige datoen ser du når du velger datoer.",
         "DIRECT-Q": "Hvorfor bestille her og ikke på en plattform?",
         "DIRECT-A": "Fordi det er billigere: bestillingsplattformene tar provisjon både fra gjesten og fra utleier, og når du bestiller her, slipper du den. I tillegg har du direkte kontakt med oss.",
         "QUESTIONS": "Har du spørsmål?",
