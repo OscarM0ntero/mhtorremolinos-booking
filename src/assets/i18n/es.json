@@ -165,7 +165,7 @@
         "CODE-NO_CANCELABLE": "Este código no es válido con la tarifa no cancelable; puedes usarlo con la tarifa flexible.",
         "CODE-LIMITE": "Demasiados intentos. Prueba de nuevo dentro de unos minutos.",
         "CODE-ERROR": "No se ha podido comprobar el código. Inténtalo de nuevo.",
-        "DIRECT": "Reserva directa: más barato que en las plataformas, sin sus comisiones.",
+        "DIRECT": "Reserva directamente con nosotros y consigue el mejor precio.",
         "RATE-LONG-STAY": "Las estancias de más de {{n}} noches solo admiten la tarifa no cancelable."
     },
     "CONTACT": {
