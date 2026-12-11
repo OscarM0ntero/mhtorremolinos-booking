@@ -153,7 +153,8 @@
         "CODE-AGOTADO": "This code has already been used the maximum number of times.",
         "CODE-NO_CANCELABLE": "This code is not valid with the non-refundable rate; you can use it with the flexible rate.",
         "CODE-LIMITE": "Too many attempts. Please try again in a few minutes.",
-        "CODE-ERROR": "The code could not be checked. Please try again."
+        "CODE-ERROR": "The code could not be checked. Please try again.",
+        "RATE-LONG-STAY": "Stays of more than {{n}} nights can only be booked with the non-refundable rate."
     },
     "CONTACT": {
         "TITLE": "Contact Form",
