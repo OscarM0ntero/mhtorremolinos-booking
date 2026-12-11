@@ -66,7 +66,7 @@
             {{ 'BOOKING.CHOOSE-CHECKIN' | translate }}
           } @else if (!fechaFin) {
             @if (minNoches > 1) {
-              {{ 'BOOKING.CHOOSE-CHECKOUT-MIN' | translate: { n: minNoches } }}
+              {{ 'BOOKING.CHOOSE-CHECKOUT-RANGE' | translate: { min: minNoches, max: maxNoches } }}
             } @else {
               {{ 'BOOKING.CHOOSE-CHECKOUT' | translate }}
             }
@@ -84,13 +84,22 @@
           <span><i class="muestra libre"></i>{{ 'BOOKING.LEGEND-FREE' | translate }}</span>
           <span><i class="muestra ocupado"></i>{{ 'BOOKING.LEGEND-BUSY' | translate }}</span>
           @if (minNoches > 1) {
-            <span>{{ 'BOOKING.MIN-NIGHTS' | translate: { n: minNoches } }}</span>
+            <span>{{ 'BOOKING.STAY-RANGE' | translate: { min: minNoches, max: maxNoches } }}</span>
           }
         </div>
+        <!-- Longer stays are not booked here: beyond 30 nights they are taxed differently, and
+             they are priced by hand. The guest is sent to the contact form instead. -->
+        <p class="estancia-larga">
+          {{ 'BOOKING.LONG-STAY' | translate: { max: maxNoches } }}
+          <a [routerLink]="idioma.ruta('/contacto')">{{ 'BOOKING.LONG-STAY-LINK' | translate }}</a>
+        </p>
         @if (fechaInicio && fechaFin && precioHabitacion === 0) {
           <p class="error-fechas">
             @if (nochesSeleccionadas > 0 && nochesSeleccionadas < minNoches) {
               {{ 'BOOKING.MIN-NIGHTS-ERROR' | translate: { n: minNoches } }}
+            } @else if (nochesSeleccionadas > maxNoches) {
+              {{ 'BOOKING.MAX-NIGHTS-ERROR' | translate: { max: maxNoches } }}
+              <a [routerLink]="idioma.ruta('/contacto')">{{ 'BOOKING.LONG-STAY-LINK' | translate }}</a>
             } @else if (minNoches > 1) {
               {{ 'BOOKING.DATES-UNAVAILABLE-MIN' | translate: { n: minNoches } }}
             } @else {
@@ -162,6 +171,10 @@
           @if (todosLosDiasCancelables && !ventanaCancelacionAbierta) {
             <p class="nota-tarifa">
               {{ 'BOOKING.RATE-WINDOW-CLOSED' | translate: { days: diasCancelacion } }}
+            </p>
+          } @else if (todosLosDiasCancelables && estanciaLarga) {
+            <p class="nota-tarifa">
+              {{ 'BOOKING.RATE-LONG-STAY' | translate: { n: maxNochesCancelable } }}
             </p>
           }
         </div>
@@ -275,14 +288,19 @@
             </div>
           }
           <div class="aside-row aside-iva">
-            <span>{{ 'BOOKING.VAT' | translate }}</span>
-            <span>0,00 €</span>
+            @if (ivaPct > 0) {
+              <span>{{ 'BOOKING.VAT-INCLUDED' | translate: { pct: ivaPct } }}</span>
+              <span>{{ ivaImporte | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</span>
+            } @else {
+              <span>{{ 'BOOKING.VAT' | translate }}</span>
+              <span>0,00 €</span>
+            }
           </div>
           <div class="aside-row aside-total">
             <strong>{{ 'BOOKING.TOTAL' | translate }}</strong>
             <strong>{{ precioTotal | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
           </div>
-          <p class="nota-iva">{{ 'BOOKING.VAT-NOTE' | translate }}</p>
+          <p class="nota-iva">{{ (ivaPct > 0 ? 'BOOKING.VAT-NOTE-INCLUDED' : 'BOOKING.VAT-NOTE') | translate }}</p>
           @if (comisionCancelacion > 0) {
             <p class="aviso-comision">
               {{ 'BOOKING.FEE-WARN' | translate: { pct: comisionPct, amount: (comisionCancelacion | number:'1.2-2') } }}

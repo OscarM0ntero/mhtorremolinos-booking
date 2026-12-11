@@ -132,7 +132,15 @@
         "PET-HINT": "+{{ price }} €/Nacht. Assistenzhunde ohne Aufpreis",
         "CAPACITY": "Kapazität: {{n}} Gäste und 1 Baby im Kinderbett. 1 Haustier erlaubt.",
         "LESS": "Weniger",
-        "MORE": "Mehr"
+        "MORE": "Mehr",
+        "VAT-INCLUDED": "inkl. MwSt. ({{pct}} %)",
+        "VAT-NOTE-INCLUDED": "Endpreis inklusive MwSt.",
+        "CHOOSE-CHECKOUT-RANGE": "Wählen Sie jetzt den Abreisetag ({{min}} bis {{max}} Nächte)",
+        "STAY-RANGE": "Aufenthalte von {{min}} bis {{max}} Nächten",
+        "MAX-NIGHTS-ERROR": "Online buchbar sind Aufenthalte bis {{max}} Nächte.",
+        "LONG-STAY": "Mehr als {{max}} Nächte, zum Beispiel ein Winter in der Sonne?",
+        "LONG-STAY-LINK": "Schreiben Sie uns für ein Angebot",
+        "RATE-LONG-STAY": "Aufenthalte von mehr als {{n}} Nächten sind nur zum nicht stornierbaren Tarif buchbar."
     },
     "CONTACT": {
         "TITLE": "Kontaktformular",

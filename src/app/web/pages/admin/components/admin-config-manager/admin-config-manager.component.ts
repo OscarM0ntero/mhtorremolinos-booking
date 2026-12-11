@@ -16,6 +16,9 @@ export class AdminConfigManagerComponent implements OnInit {
     precioBase: number = 150;
     precioMascota: number = 10;
     minNoches: number = 1;
+    maxNoches: number = 60;
+    maxNochesCancelable: number = 30;
+    ivaPorcentaje: number = 10;
     comisionCancelacion: number = 2;
     horaCheckin: string = '16:00';
     horaCheckout: string = '11:00';
@@ -48,6 +51,18 @@ export class AdminConfigManagerComponent implements OnInit {
             next: (cfg) => { this.minNoches = parseInt(cfg.valor) || 1; },
             error: () => { this.minNoches = 1; }
         });
+        this.configuracionService.getValor('max_noches').subscribe({
+            next: (cfg) => { this.maxNoches = parseInt(cfg.valor) || 60; },
+            error: () => { this.maxNoches = 60; }
+        });
+        this.configuracionService.getValor('max_noches_cancelable').subscribe({
+            next: (cfg) => { this.maxNochesCancelable = parseInt(cfg.valor) || 30; },
+            error: () => { this.maxNochesCancelable = 30; }
+        });
+        this.configuracionService.getValor('iva_porcentaje').subscribe({
+            next: (cfg) => { const v = parseFloat(cfg.valor); this.ivaPorcentaje = Number.isFinite(v) ? v : 10; },
+            error: () => { this.ivaPorcentaje = 10; }
+        });
         this.configuracionService.getValor('comision_cancelacion').subscribe({
             next: (cfg) => { this.comisionCancelacion = parseFloat(cfg.valor) || 0; },
             error: () => { this.comisionCancelacion = 0; }
@@ -70,6 +85,9 @@ export class AdminConfigManagerComponent implements OnInit {
             this.configuracionService.setValor('precio_base', this.precioBase.toString()),
             this.configuracionService.setValor('precio_mascota', this.precioMascota.toString()),
             this.configuracionService.setValor('min_noches', this.minNoches.toString()),
+            this.configuracionService.setValor('max_noches', this.maxNoches.toString()),
+            this.configuracionService.setValor('max_noches_cancelable', this.maxNochesCancelable.toString()),
+            this.configuracionService.setValor('iva_porcentaje', this.ivaPorcentaje.toString()),
             this.configuracionService.setValor('comision_cancelacion', this.comisionCancelacion.toString()),
             this.configuracionService.setValor('hora_checkin', this.horaCheckin),
             this.configuracionService.setValor('hora_checkout', this.horaCheckout)

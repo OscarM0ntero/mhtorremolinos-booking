@@ -8,7 +8,7 @@ const router = express.Router();
 // Only keys the public site needs to read; everything else requires the admin role,
 // so that adding a sensitive key to `configuracion` does not expose it by accident.
 const CLAVES_PUBLICAS = ['descuento_no_cancelable', 'dias_cancelacion', 'precio_mascota', 'min_noches',
-    'hora_checkin', 'hora_checkout', 'comision_cancelacion'];
+    'hora_checkin', 'hora_checkout', 'comision_cancelacion', 'max_noches', 'max_noches_cancelable', 'iva_porcentaje'];
 
 // GET /api/configuracion/:clave — public only for CLAVES_PUBLICAS
 router.get('/:clave', (req, res, next) => {

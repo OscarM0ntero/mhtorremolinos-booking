@@ -90,6 +90,23 @@
     }
 }
 
+.estancia-larga {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--color-primary);
+
+    a {
+        color: inherit;
+        font-weight: 600;
+    }
+}
+
+.error-fechas a {
+    color: inherit;
+    font-weight: 600;
+}
+
 .error-fechas {
     margin: 10px 0 0;
     text-align: center;
