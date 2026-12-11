@@ -11,7 +11,7 @@ import { verificarAdmin } from './middleware/verificarAdmin.js';
 import { importeEmail, fechaCorta } from './utils/emailTemplate.js';
 import {
     ADMIN_EMAILS, calcularComision, fechaLimiteCancelacion, generarCodigoReserva, codigoVisible, desglosePrecio,
-    correoConfirmacion, correoCancelacion, correoAdmin, filasAdmin, calendarioReserva
+    correoConfirmacion, correoCancelacion, correoAdmin, filasAdmin, calendarioReserva, ivaParaEstancia
 } from './utils/correosReserva.js';
 import { horasEstancia } from './utils/horasEstancia.js';
 import { inicioReservable } from './utils/fechas.js';
@@ -335,12 +335,18 @@ router.post('/', async (req, res) => {
     const esNoCancelable = tipo_tarifa === 'no_cancelable';
 
     try {
-        // 1. Minimum stay
+        // 1. Minimum and maximum stay. Longer stays are arranged by email: beyond 30 nights they
+        //    are taxed differently, and beyond two months they are not tourist stays any more.
         const [[cfgMin]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'min_noches'`) as any[];
+        const [[cfgMax]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'max_noches'`) as any[];
         const minNoches = parseInt(cfgMin?.valor || '1', 10);
+        const maxNoches = parseInt(cfgMax?.valor || '30', 10) || 30;
         const noches = Math.round((new Date(fechaFin).getTime() - new Date(fechaInicio).getTime()) / 86400000);
-        if (noches < minNoches) {
+        if (!Number.isFinite(noches) || noches < minNoches) {
             return res.status(400).json({ error: `La estancia mínima es de ${minNoches} noches` });
+        }
+        if (noches > maxNoches) {
+            return res.status(400).json({ error: `Para estancias de más de ${maxNoches} noches, escríbenos a info@mhtorremolinos.com` });
         }
 
         // 2. Availability and rate: checked on the server, the client is never trusted
@@ -375,11 +381,14 @@ router.post('/', async (req, res) => {
         const [[cfgMascota]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'precio_mascota'`) as any[];
         const [[cfgDescuento]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'descuento_no_cancelable'`) as any[];
         const [[cfgComision]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'comision_cancelacion'`) as any[];
+        const [[cfgIva]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'iva_porcentaje'`) as any[];
 
         const diasCancelacion = parseInt(cfgDias?.valor || '30', 10);
         const precioMascotaNoche = parseFloat(cfgMascota?.valor || '10');
         // The percentage in force is copied: changing it tomorrow must not alter today's bookings
         const comisionPct = parseFloat(cfgComision?.valor) || 0;
+        // VAT included in the price, copied like the rest of the conditions
+        const ivaPct = ivaParaEstancia(noches, parseFloat(cfgIva?.valor ?? '10') || 0);
 
         // Booking with less notice than the cancellation window means that window is already
         // closed. Charging the flexible rate there would be charging extra for a right that never
@@ -400,13 +409,13 @@ router.post('/', async (req, res) => {
         const insertar = (codigo: string) => pool.query(
             `INSERT INTO reservas
                (codigo, id_usuario, cliente_nombre, cliente_apellidos, cliente_email, cliente_prefijo, cliente_telefono,
-                cliente_idioma, fecha_inicio, fecha_fin, n_personas, bebe, mascota, nota_adicional, precio_total,
+                cliente_idioma, fecha_inicio, fecha_fin, n_personas, bebe, mascota, nota_adicional, precio_total, iva_pct,
                 tipo_tarifa, descuento_aplicado, comision_cancelacion_pct, dias_cancelacion,
                 precio_mascota_noche, estado_pago, token_acceso, condiciones_aceptadas)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, NOW())`,
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, NOW())`,
             [codigo, null, nombre, apellidos, email, prefijo, telefono, clienteIdioma,
              fechaInicio, fechaFin, numeroHuespedes, conBebe ? 1 : 0, conMascota ? 1 : 0, nota || null,
-             precio_total, tarifaFinal, descuentoPct, comisionPct, diasCancelacion,
+             precio_total, ivaPct, tarifaFinal, descuentoPct, comisionPct, diasCancelacion,
              precioMascotaNoche, tokenAcceso]
         ) as Promise<any[]>;
         // Random short code; drawing a repeated one is very unlikely, and then another is drawn
@@ -445,7 +454,7 @@ router.post('/', async (req, res) => {
                     unit_amount: Math.round(precio_total * 100),
                     product_data: {
                         name: `M&H Torremolinos · ${fechaInicioFmt} → ${fechaFinFmt}`,
-                        description: `${noches} noches · ${numeroHuespedes} huéspedes · Tarifa ${tarifaFinal === 'no_cancelable' ? 'No cancelable' : 'Cancelable'}`
+                        description: `${noches} noches · ${numeroHuespedes} huéspedes · Tarifa ${tarifaFinal === 'no_cancelable' ? 'No cancelable' : 'Cancelable'}${ivaPct > 0 ? ` · IVA ${ivaPct} % incluido` : ''}`
                     }
                 }
             }],

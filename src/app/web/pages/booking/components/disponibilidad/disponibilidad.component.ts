@@ -71,11 +71,26 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 	diasCancelacion = 30;
 	precioMascotaNoche = 10;
 	minNoches = 1;
+	// Longest stay that can be booked here; longer ones are arranged by email (the server checks it too)
+	maxNoches = 30;
+	// VAT included in the price of stays of up to 30 nights; longer ones are exempt
+	ivaPorcentaje = 10;
+	readonly nochesMaxIva = 30;
 	comisionPct = 0;
 	// Acceptance of the booking terms: payment is not possible without it
 	aceptaCondiciones = false;
 	horaCheckin = '16:00';
 	horaCheckout = '11:00';
+
+	get ivaPct(): number {
+		return this.numeroNoches > 0 && this.numeroNoches <= this.nochesMaxIva ? this.ivaPorcentaje : 0;
+	}
+
+	// VAT contained in the total (prices are final, VAT included)
+	get ivaImporte(): number {
+		if (!this.ivaPct || this.precioTotal <= 0) return 0;
+		return Math.round((this.precioTotal - this.precioTotal / (1 + this.ivaPct / 100)) * 100) / 100;
+	}
 
 	get precioConDescuento(): number {
 		const habitacionDescontada = Math.round((this.precioHabitacion * (1 - this.descuentoNoCancelable / 100)) * 100) / 100;
@@ -206,6 +221,14 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		this.configuracionService.getValor('min_noches').subscribe({
 			next: (cfg) => { this.minNoches = parseInt(cfg.valor) || 1; },
 			error: () => { this.minNoches = 1; }
+		});
+		this.configuracionService.getValor('max_noches').subscribe({
+			next: (cfg) => { this.maxNoches = parseInt(cfg.valor) || 30; },
+			error: () => { this.maxNoches = 30; }
+		});
+		this.configuracionService.getValor('iva_porcentaje').subscribe({
+			next: (cfg) => { const v = parseFloat(cfg.valor); this.ivaPorcentaje = Number.isFinite(v) ? v : 10; },
+			error: () => { this.ivaPorcentaje = 10; }
 		});
 		this.configuracionService.getValor('comision_cancelacion').subscribe({
 			next: (cfg) => { this.comisionPct = parseFloat(cfg.valor) || 0; },
@@ -395,7 +418,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		this.numeroNoches = diasEsperados;
 		this.dias = fechas;
 
-		this.precioHabitacion = (fechas.length === diasEsperados && diasEsperados >= this.minNoches)
+		this.precioHabitacion = (fechas.length === diasEsperados && diasEsperados >= this.minNoches && diasEsperados <= this.maxNoches)
 			? fechas.reduce((total, d) => total + d.precio, 0)
 			: 0;
 
@@ -483,7 +506,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		// only dimmed, not struck through like taken days, which made them look booked
 		if (this.fechaInicio && !this.fechaFin && date > this.fechaInicio) {
 			const noches = Math.round((date.getTime() - this.fechaInicio.getTime()) / 86400000);
-			if (noches < this.minNoches && this.nochesLibres(this.fechaInicio, date)) clases.push('dia-corta');
+			if ((noches < this.minNoches || noches > this.maxNoches) && this.nochesLibres(this.fechaInicio, date)) clases.push('dia-corta');
 		}
 		return clases.join(' ');
 	};
@@ -556,7 +579,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 			if (date <= this.fechaInicio) return this.esCheckInValido(date);
 
 			const noches = Math.round((date.getTime() - this.fechaInicio.getTime()) / 86400000);
-			if (noches < this.minNoches) return false;
+			if (noches < this.minNoches || noches > this.maxNoches) return false;
 
 			const cursor = new Date(this.fechaInicio);
 			while (cursor < date) {

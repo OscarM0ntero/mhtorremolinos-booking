@@ -77,8 +77,28 @@ export function desglosePrecio(r: any) {
     const trasDescuento = round2(total - mascota);
     const alojamiento = pct > 0 && pct < 100 ? round2(trasDescuento / (1 - pct / 100)) : trasDescuento;
     const descuento = round2(alojamiento - trasDescuento);
-    return { noches, alojamiento, descuentoPct: pct, descuento, mascota, precioMascota, total };
+    return { noches, alojamiento, descuentoPct: pct, descuento, mascota, precioMascota, total, iva: ivaIncluido(r) };
 }
+
+/**
+ * VAT included in the price of a booking, from the rate copied when it was made. Since 1 December
+ * 2026 stays of up to 30 nights pay 10 % (Real Decreto-ley 29/2026); longer ones are still exempt.
+ * Null for bookings made before the rate was recorded: nothing is said about VAT for them.
+ */
+export function ivaIncluido(r: any): { pct: number; importe: number } | null {
+    if (r.iva_pct === null || r.iva_pct === undefined) return null;
+    const pct = Number(r.iva_pct) || 0;
+    const total = Number(r.precio_total) || 0;
+    return { pct, importe: pct > 0 ? Math.round((total - total / (1 + pct / 100)) * 100) / 100 : 0 };
+}
+
+/** VAT rate for a new booking: the configured one up to 30 nights, exempt beyond. */
+export function ivaParaEstancia(noches: number, ivaConfigurado: number): number {
+    return noches <= NOCHES_MAX_IVA ? ivaConfigurado : 0;
+}
+
+// Longest stay taxed as short-term accommodation (art. 20.Uno.23 LIVA as amended by RDL 29/2026)
+export const NOCHES_MAX_IVA = 30;
 
 // ---- Pieces of the emails ------------------------------------------------------------------
 
@@ -135,7 +155,11 @@ function filasPrecio(r: any, t: ReturnType<typeof textosEmail>, etiquetaTotal: s
     const filas: [string, string][] = [[t.alojamiento(d.noches), importeEmail(d.alojamiento, idioma)]];
     if (d.descuento > 0) filas.push([t.descuentoNoCancelable(porcentajeEmail(d.descuentoPct)), `−${importeEmail(d.descuento, idioma)}`]);
     if (d.mascota > 0) filas.push([t.suplementoMascota(d.noches, importeEmail(d.precioMascota, idioma)), importeEmail(d.mascota, idioma)]);
-    filas.push([t.ivaExento, importeEmail(0, idioma)]);
+    if (d.iva) {
+        filas.push(d.iva.pct > 0
+            ? [t.ivaIncluido(porcentajeEmail(d.iva.pct)), importeEmail(d.iva.importe, idioma)]
+            : [t.ivaExento, importeEmail(0, idioma)]);
+    }
     return filas.map(([e, v], i) => filaEmail(e, v, i % 2 === 0)).join('') + filaTotal(etiquetaTotal, importeEmail(importeTotal, idioma));
 }
 

@@ -132,7 +132,14 @@
         "PET-HINT": "+{{ price }} €/natt. Assistansehunder uten tillegg",
         "CAPACITY": "Kapasitet: {{n}} gjester og 1 baby i barneseng. 1 kjæledyr tillatt.",
         "LESS": "Færre",
-        "MORE": "Flere"
+        "MORE": "Flere",
+        "VAT-INCLUDED": "Inkludert MVA ({{pct}} %)",
+        "VAT-NOTE-INCLUDED": "Totalpris inkludert MVA.",
+        "CHOOSE-CHECKOUT-RANGE": "Velg nå avreisedag ({{min}} til {{max}} netter)",
+        "STAY-RANGE": "Opphold på {{min}} til {{max}} netter",
+        "MAX-NIGHTS-ERROR": "På nettsiden kan du bestille opphold på opptil {{max}} netter.",
+        "LONG-STAY": "Mer enn {{max}} netter, for eksempel en vinter i sola?",
+        "LONG-STAY-LINK": "Skriv til oss for et pristilbud"
     },
     "CONTACT": {
         "TITLE": "Kontaktskjema",

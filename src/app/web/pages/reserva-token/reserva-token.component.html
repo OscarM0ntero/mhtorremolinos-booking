@@ -98,9 +98,17 @@
             </div>
           }
         }
-        <div class="manage-row">
-          <span>{{ 'BOOKING.VAT' | translate }}</span><strong>0,00 €</strong>
-        </div>
+        <!-- VAT included, as recorded with the booking; nothing for bookings made before it was -->
+        @if (reserva.desglose?.iva; as iva) {
+          <div class="manage-row">
+            @if (iva.pct > 0) {
+              <span>{{ 'BOOKING.VAT-INCLUDED' | translate: { pct: iva.pct } }}</span>
+              <strong>{{ iva.importe | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+            } @else {
+              <span>{{ 'BOOKING.VAT' | translate }}</span><strong>0,00 €</strong>
+            }
+          </div>
+        }
         <div class="manage-row manage-total">
           <span>{{ 'BOOKING.TOTAL' | translate }}</span>
           <strong>{{ reserva.precio_total | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>

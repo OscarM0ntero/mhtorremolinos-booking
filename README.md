@@ -170,8 +170,15 @@ Emails sent after something has already happened (payment confirmed, refund made
 send into an error for that action: the failure is logged and, for a confirmation, the administrators'
 email says so, so it can be resent from the panel.
 
-Prices are VAT-exempt (art. 20.Uno.23 of Spanish Act 37/1992: a holiday dwelling let without hotel
-services), shown as an explicit `IVA (exento) 0,00 €` line rather than silently omitted.
+Prices in the calendar are final, VAT included. Since 1 December 2026 (Real Decreto-ley 29/2026) stays of up
+to 30 nights in a dwelling that is not the owner's home pay the reduced 10 % VAT; longer stays without hotel
+services stay exempt. The rate is a setting (`iva_porcentaje`), each booking copies the rate it was made with
+(`reservas.iva_pct`), and the summary, the emails and the private page show the VAT it contains. Bookings made
+before the rate was recorded show no VAT line.
+
+Stays longer than `max_noches` (30 by default) cannot be booked online: the form sends the guest to the contact
+page instead. Beyond 30 nights the tax treatment changes, and beyond two months in a row a stay is no longer a
+tourist one (Decreto 28/2016 of Andalusia) but a seasonal let under the LAU.
 
 ## Background jobs
 
@@ -221,7 +228,7 @@ from npm packages and served by the site, so no page asks Google Fonts for anyth
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `018_codigo_reserva.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `019_reglas_reserva.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a

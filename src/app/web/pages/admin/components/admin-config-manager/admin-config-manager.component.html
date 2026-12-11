@@ -126,6 +126,34 @@
                 </mat-form-field>
             </div>
         </div>
+
+        <div class="config-row">
+            <div class="config-label">
+                <strong>Máximo de noches</strong>
+                <span>Estancia más larga que se puede reservar en la web. Por encima, el formulario invita a escribiros para preparar un precio. Más de 30 noches no lleva IVA y, a partir de dos meses seguidos, deja de ser vivienda turística (se rige por la LAU como alquiler de temporada), así que conviene dejarlo en 30.</span>
+            </div>
+            <div class="config-input">
+                <mat-form-field appearance="outline">
+                    <mat-label>Noches</mat-label>
+                    <input matInput type="number" [(ngModel)]="maxNoches" min="1" max="60" step="1" />
+                    <span matSuffix>noches</span>
+                </mat-form-field>
+            </div>
+        </div>
+
+        <div class="config-row">
+            <div class="config-label">
+                <strong>IVA incluido (%)</strong>
+                <span>IVA que contienen los precios de las estancias de hasta 30 noches (10 % desde el 1 de diciembre de 2026). Los precios del calendario son finales: el IVA va dentro, no se suma. Las estancias de más de 30 noches se muestran exentas. Cada reserva guarda el porcentaje con el que se hizo.</span>
+            </div>
+            <div class="config-input">
+                <mat-form-field appearance="outline">
+                    <mat-label>IVA (%)</mat-label>
+                    <input matInput type="number" [(ngModel)]="ivaPorcentaje" min="0" max="21" step="1" />
+                    <span matSuffix>%</span>
+                </mat-form-field>
+            </div>
+        </div>
     </div>
 
     <div class="config-actions">

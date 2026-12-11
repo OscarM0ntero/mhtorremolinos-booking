@@ -132,11 +132,18 @@
         "PET-HINT": "+{{ price }} €/noche. Los perros de asistencia no pagan suplemento",
         "CAPACITY": "Capacidad: {{n}} huéspedes y 1 bebé en cuna. Se admite 1 mascota.",
         "LESS": "Quitar",
-        "MORE": "Añadir"
+        "MORE": "Añadir",
+        "VAT-INCLUDED": "IVA incluido ({{pct}} %)",
+        "VAT-NOTE-INCLUDED": "Precio final con IVA incluido.",
+        "CHOOSE-CHECKOUT-RANGE": "Ahora elige el día de salida (de {{min}} a {{max}} noches)",
+        "STAY-RANGE": "Estancias de {{min}} a {{max}} noches",
+        "MAX-NIGHTS-ERROR": "En la web se reservan estancias de hasta {{max}} noches.",
+        "LONG-STAY": "¿Más de {{max}} noches, por ejemplo un invierno al sol?",
+        "LONG-STAY-LINK": "Escríbenos y te preparamos un precio"
     },
     "CONTACT": {
         "TITLE": "Formulario de contacto",
-        "HELP": "¿En que podemos ayudarle?"
+        "HELP": "¿En qué podemos ayudarte?"
     },
     "LEGAL": {
         "INFO": "INFORMACIÓN LEGAL"
