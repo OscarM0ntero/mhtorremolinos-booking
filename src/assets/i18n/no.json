@@ -258,5 +258,15 @@
             "TITLE": "Fant ikke siden | M&H Torremolinos",
             "DESCRIPTION": "Siden du leter etter finnes ikke eller har flyttet."
         }
+    },
+    "SLIDER": {
+        "PHOTO": "Bilde {{n}} av {{total}}",
+        "PREVIOUS": "Forrige bilde",
+        "NEXT": "Neste bilde",
+        "GO-TO": "Vis bilde {{n}} av {{total}}",
+        "PAUSE": "Sett lysbildeserien på pause",
+        "PLAY": "Fortsett lysbildeserien",
+        "APARTMENT": "Bilder av leiligheten",
+        "POOL": "Bilder av bassenget og anlegget"
     }
 }

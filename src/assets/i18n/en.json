@@ -258,5 +258,15 @@
             "TITLE": "Page not found | M&H Torremolinos",
             "DESCRIPTION": "The page you are looking for does not exist or has moved."
         }
+    },
+    "SLIDER": {
+        "PHOTO": "Photo {{n}} of {{total}}",
+        "PREVIOUS": "Previous photo",
+        "NEXT": "Next photo",
+        "GO-TO": "Show photo {{n}} of {{total}}",
+        "PAUSE": "Pause the slideshow",
+        "PLAY": "Resume the slideshow",
+        "APARTMENT": "Photos of the apartment",
+        "POOL": "Photos of the pool and the grounds"
     }
 }

@@ -35,6 +35,7 @@ import { LoginMenuComponent } from './pages/login/login-menu/login-menu.componen
 import { ReservaTokenComponent } from './pages/reserva-token/reserva-token.component';
 import { CookieBannerComponent } from './pages/layout/components/cookie-banner/cookie-banner.component';
 import { SelectorPaisComponent } from './components/selector-pais/selector-pais.component';
+import { SliderFotosComponent } from './components/slider-fotos/slider-fotos.component';
 
 registerLocaleData(localeEs);
 
@@ -58,6 +59,7 @@ registerLocaleData(localeEs);
         ReservaTokenComponent,
         CookieBannerComponent,
         SelectorPaisComponent,
+        SliderFotosComponent,
         // AdminModule and ClientModule are lazy-loaded → not declared here
     ],
     imports: [

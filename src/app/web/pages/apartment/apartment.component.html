@@ -1,17 +1,8 @@
-<!-- "The apartment" section: key information about it and some images in sliders.
-Each slider used to exist twice (a 300px one for desktop and a hidden 200px one for phones),
-showing the 4-8 MB originals; now there is one per block, its height set in CSS, and the
-browser picks a resized copy that fits the screen. -->
-<div class="slider-apartamento">
-    <p-galleria [value]="images1" numVisible="1" [circular]="true" [showIndicators]="false"
-        [showItemNavigatorsOnHover]="true" [shouldStopAutoplayByClick]="false" [showItemNavigators]="true" [autoPlay]="true"
-        [transitionInterval]="3000" [showThumbnails]="false" baseZIndex="1">
-        <ng-template #item let-item>
-            <img class="slider-img" [src]="item.src" [attr.srcset]="item.srcset" sizes="100vw" [alt]="item.alt"
-                decoding="async" />
-        </ng-template>
-    </p-galleria>
-</div>
+<!-- "The apartment" section: key information about it and two photo sliders. The sliders are
+app-slider-fotos (cross-fade, timer restarted on every change, paused on hover, focus, off screen
+or with its button); the browser picks a resized copy of each photo that fits the screen. -->
+<app-slider-fotos [fotos]="images1" [prioritario]="true"
+    [etiqueta]="'SLIDER.APARTMENT' | translate"></app-slider-fotos>
 
 <div class="spacer-big"></div>
 @if (itemApartamento) {
@@ -46,16 +37,7 @@ browser picks a resized copy that fits the screen. -->
     </section>
 }
 
-<div class="slider-apartamento">
-    <p-galleria [value]="images2" numVisible="1" [circular]="true" [showIndicators]="false"
-        [showItemNavigatorsOnHover]="true" [shouldStopAutoplayByClick]="false" [showItemNavigators]="true" [autoPlay]="true"
-        [transitionInterval]="3000" [showThumbnails]="false" baseZIndex="1">
-        <ng-template #item let-item>
-            <img class="slider-img" [src]="item.src" [attr.srcset]="item.srcset" sizes="100vw" [alt]="item.alt"
-                loading="lazy" decoding="async" />
-        </ng-template>
-    </p-galleria>
-</div>
+<app-slider-fotos [fotos]="images2" [etiqueta]="'SLIDER.POOL' | translate"></app-slider-fotos>
 
 <div class="spacer-big"></div>
 
