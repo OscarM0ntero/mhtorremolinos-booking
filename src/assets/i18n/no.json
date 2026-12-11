@@ -8,7 +8,8 @@
         "CONTACT": "KONTAKT",
         "LOGIN": "LOGG INN",
         "CLIENT": "MIN KONTO",
-        "ADMIN": "ADMIN"
+        "ADMIN": "ADMIN",
+        "FAQ": "Ofte stilte spørsmål"
     },
     "FOOTER": {
         "LEGAL": "Juridisk Merknad",
@@ -27,12 +28,22 @@
         "WELCOME": "Velkommen til",
         "VACATION": "For en ideell ferie.",
         "MORE": "SE MER",
-        "FROM_PRICE": "Fra {{precio}}€/natt"
+        "FROM_PRICE": "Fra {{precio}}€/natt",
+        "WINTER-TITLE": "Vinter i solen",
+        "WINTER-TEXT": "Milde vintre med temperaturer rundt 17 °C på dagtid, og en leilighet som er klar for dem: klimaanlegg med varme, to ekstra ovner, Wi-Fi, fullt utstyrt kjøkken og vaskemaskin.",
+        "WINTER-LONG": "Opptil to måneder kan du bestille rett her. Lenger? Skriv til oss, så lager vi en pris til deg.",
+        "WINTER-LINK": "Kontakt oss"
     },
     "LOCATION": {
         "MAP_TITLE": "Kart over området rundt M&H Torremolinos",
         "MAP_LOADING": "Laster inn kartet…",
-        "OPEN_MAP": "Åpne kartet i Google Maps"
+        "OPEN_MAP": "Åpne kartet i Google Maps",
+        "HOW-TITLE": "Slik kommer du hit",
+        "HOW-PLANE": "Fra flyplassen i Málaga: Cercanías-toget C1 mot Fuengirola til Montemar Alto (omtrent 13 minutter; omtrent hvert 20. minutt). Leiligheten ligger 3 minutters gange fra stasjonen.",
+        "HOW-CAR": "Med taxi eller bil: omtrent 15 minutter fra flyplassen.",
+        "HOW-MALAGA": "Málaga sentrum: omtrent 25 minutter med det samme C1-toget.",
+        "HOW-BEACH": "La Carihuela-stranden: 700 m. Sentrum av Torremolinos: 1,2 km.",
+        "HOW-PARKING": "Gratis offentlig parkering i gatene rundt."
     },
     "BOOKING": {
         "TITLE": "Bestill oppholdet ditt",
@@ -154,6 +165,7 @@
         "CODE-NO_CANCELABLE": "Denne koden gjelder ikke for ikke-refunderbar pris; du kan bruke den med fleksibel pris.",
         "CODE-LIMITE": "For mange forsøk. Prøv igjen om noen minutter.",
         "CODE-ERROR": "Koden kunne ikke kontrolleres. Prøv igjen.",
+        "DIRECT": "Bestill direkte hos oss for den beste prisen.",
         "RATE-LONG-STAY": "Opphold på mer enn {{n}} netter kan bare bestilles med ikke-refunderbar pris."
     },
     "CONTACT": {
@@ -305,6 +317,39 @@
         "NOT_FOUND": {
             "TITLE": "Fant ikke siden | M&H Torremolinos",
             "DESCRIPTION": "Siden du leter etter finnes ikke eller har flyttet."
+        },
+        "FAQ": {
+            "TITLE": "Ofte stilte spørsmål | M&H Torremolinos",
+            "DESCRIPTION": "Inn- og utsjekk, reise fra flyplassen, parkering, kjæledyr, basseng, barneseng, avbestilling og mer om leiligheten M&H Torremolinos."
         }
+    },
+    "FAQ": {
+        "TITLE": "Ofte stilte spørsmål",
+        "CHECKIN-Q": "Når er innsjekk og utsjekk?",
+        "CHECKIN-A": "Innsjekk fra kl. {{checkin}} og utsjekk innen kl. {{checkout}}. Noen dager før ankomst sender vi deg en lenke til den lovpålagte gjesteregistreringen på nett, sammen med instruksjoner for å komme inn.",
+        "ARRIVAL-Q": "Hvordan kommer jeg dit fra flyplassen i Málaga?",
+        "ARRIVAL-A": "Med lokaltoget Cercanías, linje C1 mot Fuengirola: fra flyplasstasjonen til Montemar Alto tar det omtrent 13 minutter, og derfra er det 3 minutters gange til leiligheten. Med taxi eller bil tar det omtrent 15 minutter.",
+        "ARRIVAL-LINK": "Se veibeskrivelse",
+        "PARKING-Q": "Finnes det parkering?",
+        "PARKING-A": "Ja, det er gratis offentlig parkering i gatene rundt leiligheten.",
+        "PET-Q": "Kan jeg ta med kjæledyret mitt?",
+        "PET-A": "Ja, ett kjæledyr (hund, katt eller annet husdyr) er tillatt per bestilling. Oppgi det når du bestiller; tillegget er {{mascota}} € per natt. Førerhunder og servicehunder betaler ikke tillegg.",
+        "BABY-Q": "Hvor mange får plass? Og med en baby?",
+        "BABY-A": "Opptil 5 gjester, pluss en baby under 3 år som sover i barneseng. Barnesengen er gratis; oppgi den når du bestiller.",
+        "POOL-Q": "Når er bassenget åpent?",
+        "POOL-A": "Bassenget tilhører boligområdet. Den offisielle sesongen går fra 1. juni til slutten av september, men det er vanligvis klart fra mai og til slutten av oktober, avhengig av været.",
+        "WINTER-Q": "Er leiligheten klar for vinteren?",
+        "WINTER-A": "Ja. Klimaanlegget varmer også, og om vinteren er det i tillegg to flyttbare ovner. Det er Wi-Fi, fullt utstyrt kjøkken og vaskemaskin.",
+        "STAY-Q": "Hvor mange netter kan jeg bestille?",
+        "STAY-A": "Fra {{minNoches}} til {{maxNoches}} netter på nettsiden. Opphold på mer enn {{maxCancelable}} netter kan bare bestilles med ikke-refunderbar pris. Vil du bli lenger, skriv til oss, så lager vi en pris til deg.",
+        "STAY-LINK": "Skriv til oss",
+        "CANCEL-Q": "Kan jeg avbestille?",
+        "CANCEL-A": "Med fleksibel pris kan du avbestille inntil {{dias}} dager før innsjekk, og vi refunderer det du har betalt minus et avbestillingsgebyr på {{comision}} %. Ikke-refunderbar pris er billigere, men refunderes ikke. For opphold på mer enn {{maxCancelable}} netter finnes bare ikke-refunderbar pris. Den nøyaktige datoen ser du når du velger datoer.",
+        "DIRECT-Q": "Hvorfor bestille her og ikke på en plattform?",
+        "DIRECT-A": "Fordi det er billigere: bestillingsplattformene tar provisjon både fra gjesten og fra utleier, og når du bestiller her, slipper du den. I tillegg har du direkte kontakt med oss.",
+        "QUESTIONS": "Har du spørsmål?",
+        "SEE": "Se ofte stilte spørsmål",
+        "MORE": "Finner du ikke det du leter etter?",
+        "MORE-LINK": "Skriv til oss"
     }
 }

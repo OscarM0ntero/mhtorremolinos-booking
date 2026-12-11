@@ -29,6 +29,7 @@ import { GridOverlayComponent } from './pages/home/components/grid-overlay/grid-
 import { SeoService } from '../services/seo.service';
 import { IdiomaService } from '../services/idioma.service';
 import { ResenasCarruselComponent } from './pages/home/components/resenas-carrusel/resenas-carrusel.component';
+import { PreguntasFrecuentesComponent } from './components/preguntas-frecuentes/preguntas-frecuentes.component';
 import { DisponibilidadComponent } from './pages/booking/components/disponibilidad/disponibilidad.component';
 import { RecoverPasswordComponent } from './pages/login/recover-password/recover-password.component';
 import { LoginMenuComponent } from './pages/login/login-menu/login-menu.component';
@@ -52,6 +53,7 @@ registerLocaleData(localeEs);
         LegalComponent,
         GridOverlayComponent,
         ResenasCarruselComponent,
+        PreguntasFrecuentesComponent,
         DisponibilidadComponent,
         RecoverPasswordComponent,
         LoginMenuComponent,

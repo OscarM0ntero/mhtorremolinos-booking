@@ -7,6 +7,7 @@ import { ImagenesService } from '../../../services/imagenes.service';
 import { ContenidoService } from '../../../services/contenido.service';
 import { DisponibilidadService } from '../../../services/disponibilidad.service';
 import { ResenasService, Resena } from '../../../services/resenas.service';
+import { IdiomaService } from '../../../services/idioma.service';
 
 
 @Component({
@@ -39,7 +40,8 @@ export class HomeComponent extends ContenidoBaseComponent {
 		imagenes: ImagenesService,
 		translate: TranslateService,
 		private disponibilidadService: DisponibilidadService,
-		private resenasService: ResenasService
+		private resenasService: ResenasService,
+		public idioma: IdiomaService
 	) {
 		super(contenido, contenidoWeb, imagenes, translate, 'home');
 		// Browser only: afterNextRender never runs during the server render

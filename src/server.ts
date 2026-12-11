@@ -88,7 +88,7 @@ registrarLectorTraducciones((idioma) => {
 // robots.txt and sitemap.xml. Until now both addresses fell through to the Angular app and
 // answered 200 with the home page as HTML, which crawlers read as an invalid robots.txt.
 const URL_PUBLICA = (process.env['BASE_URL'] || 'https://www.mhtorremolinos.com').replace(/\/+$/, '');
-const PAGINAS_PUBLICAS = ['/', '/apartamento', '/galeria', '/localizacion', '/reservar', '/contacto', '/legal'];
+const PAGINAS_PUBLICAS = ['/', '/apartamento', '/galeria', '/localizacion', '/reservar', '/preguntas-frecuentes', '/contacto', '/legal'];
 
 // Pages that are not to be listed, in every language
 const PRIVADAS = ['/admin', '/iniciar-sesion', '/reserva/'];

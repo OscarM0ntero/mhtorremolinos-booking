@@ -3,4 +3,9 @@
     <div class="spacer-big"></div>
     <app-disponibilidad></app-disponibilidad>
     <div class="spacer-big"></div>
+    <p class="enlace-faq">
+        {{ 'FAQ.QUESTIONS' | translate }}
+        <a [routerLink]="idioma.ruta('/preguntas-frecuentes')">{{ 'FAQ.SEE' | translate }}</a>
+    </p>
+    <div class="spacer-big"></div>
 </div>

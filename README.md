@@ -238,7 +238,7 @@ from npm packages and served by the site, so no page asks Google Fonts for anyth
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `020_codigos_descuento.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `021_lema_home.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a

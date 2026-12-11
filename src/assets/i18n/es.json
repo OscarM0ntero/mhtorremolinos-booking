@@ -8,7 +8,8 @@
         "CONTACT": "CONTACTO",
         "LOGIN": "INICIAR SESIÓN",
         "CLIENT": "MI CUENTA",
-        "ADMIN": "ADMIN"
+        "ADMIN": "ADMIN",
+        "FAQ": "Preguntas frecuentes"
     },
     "FOOTER": {
         "LEGAL": "Aviso Legal",
@@ -27,12 +28,22 @@
         "WELCOME": "Bienvenido a",
         "VACATION": "Para unas vacaciones ideales.",
         "MORE": "VER MÁS",
-        "FROM_PRICE": "Desde {{precio}}€/noche"
+        "FROM_PRICE": "Desde {{precio}}€/noche",
+        "WINTER-TITLE": "Invierno al sol",
+        "WINTER-TEXT": "Inviernos suaves, con máximas de unos 17 °C, y un apartamento preparado para ellos: aire acondicionado con calefacción, dos estufas extra, Wi-Fi, cocina equipada y lavadora.",
+        "WINTER-LONG": "Hasta dos meses puedes reservarlo aquí mismo. ¿Más tiempo? Escríbenos y te preparamos un precio.",
+        "WINTER-LINK": "Contactar"
     },
     "LOCATION": {
         "MAP_TITLE": "Mapa de la zona de M&H Torremolinos",
         "MAP_LOADING": "Cargando el mapa…",
-        "OPEN_MAP": "Abrir el mapa en Google Maps"
+        "OPEN_MAP": "Abrir el mapa en Google Maps",
+        "HOW-TITLE": "Cómo llegar",
+        "HOW-PLANE": "Desde el aeropuerto de Málaga: tren de Cercanías C1 dirección Fuengirola hasta Montemar Alto (unos 13 minutos; pasa cada 20 minutos aproximadamente). El apartamento está a 3 minutos a pie de la estación.",
+        "HOW-CAR": "En taxi o coche: unos 15 minutos desde el aeropuerto.",
+        "HOW-MALAGA": "Málaga centro: unos 25 minutos en el mismo tren C1.",
+        "HOW-BEACH": "Playa de La Carihuela: 700 m. Centro de Torremolinos: 1,2 km.",
+        "HOW-PARKING": "Aparcamiento público gratuito en las calles de alrededor."
     },
     "BOOKING": {
         "TITLE": "Reserva tu estancia",
@@ -154,6 +165,7 @@
         "CODE-NO_CANCELABLE": "Este código no es válido con la tarifa no cancelable; puedes usarlo con la tarifa flexible.",
         "CODE-LIMITE": "Demasiados intentos. Prueba de nuevo dentro de unos minutos.",
         "CODE-ERROR": "No se ha podido comprobar el código. Inténtalo de nuevo.",
+        "DIRECT": "Reserva directamente con nosotros y consigue el mejor precio.",
         "RATE-LONG-STAY": "Las estancias de más de {{n}} noches solo admiten la tarifa no cancelable."
     },
     "CONTACT": {
@@ -305,6 +317,39 @@
         "NOT_FOUND": {
             "TITLE": "Página no encontrada | M&H Torremolinos",
             "DESCRIPTION": "La página que buscas no existe o ha cambiado de dirección."
+        },
+        "FAQ": {
+            "TITLE": "Preguntas frecuentes | M&H Torremolinos",
+            "DESCRIPTION": "Entrada y salida, cómo llegar desde el aeropuerto, aparcamiento, mascotas, piscina, cuna, cancelación y más sobre el apartamento M&H Torremolinos."
         }
+    },
+    "FAQ": {
+        "TITLE": "Preguntas frecuentes",
+        "CHECKIN-Q": "¿A qué hora son la entrada y la salida?",
+        "CHECKIN-A": "La entrada es a partir de las {{checkin}} y la salida, antes de las {{checkout}}. Unos días antes de llegar te enviamos un enlace para hacer en línea el registro de viajeros que exige la ley, y te damos las indicaciones para entrar.",
+        "ARRIVAL-Q": "¿Cómo llego desde el aeropuerto de Málaga?",
+        "ARRIVAL-A": "En tren de Cercanías, línea C1 dirección Fuengirola: desde la estación del aeropuerto hasta Montemar Alto son unos 13 minutos, y desde allí el apartamento está a 3 minutos a pie. En taxi o coche se tarda unos 15 minutos.",
+        "ARRIVAL-LINK": "Ver cómo llegar",
+        "PARKING-Q": "¿Hay aparcamiento?",
+        "PARKING-A": "Sí, hay aparcamiento público gratuito en las calles de alrededor del apartamento.",
+        "PET-Q": "¿Puedo traer a mi mascota?",
+        "PET-A": "Sí, se admite una mascota (perro, gato u otro animal doméstico) por reserva. Indícalo al reservar; el suplemento es de {{mascota}} € por noche. Los perros de asistencia no pagan suplemento.",
+        "BABY-Q": "¿Cuántas personas caben? ¿Y con un bebé?",
+        "BABY-A": "Hasta 5 huéspedes, más un bebé menor de 3 años que duerme en cuna. La cuna es gratuita; indícalo al reservar.",
+        "POOL-Q": "¿Cuándo está abierta la piscina?",
+        "POOL-A": "La piscina es de la urbanización. Su temporada oficial va del 1 de junio a finales de septiembre, aunque normalmente está lista desde mayo y hasta finales de octubre, según el tiempo.",
+        "WINTER-Q": "¿El apartamento está preparado para el invierno?",
+        "WINTER-A": "Sí. El aire acondicionado también da calor y en invierno hay además dos estufas portátiles. Hay Wi-Fi, cocina equipada y lavadora.",
+        "STAY-Q": "¿Cuántas noches puedo reservar?",
+        "STAY-A": "Desde {{minNoches}} hasta {{maxNoches}} noches en la web. Las estancias de más de {{maxCancelable}} noches solo admiten la tarifa no cancelable. Si quieres quedarte más tiempo, escríbenos y te preparamos un precio.",
+        "STAY-LINK": "Escríbenos",
+        "CANCEL-Q": "¿Puedo cancelar?",
+        "CANCEL-A": "Con la tarifa flexible puedes cancelar hasta {{dias}} días antes de la entrada y te devolvemos lo pagado menos un {{comision}} % de gastos de cancelación. La tarifa no cancelable es más barata, pero no admite devoluciones. Para estancias de más de {{maxCancelable}} noches solo está la no cancelable. Al elegir las fechas verás la fecha exacta.",
+        "DIRECT-Q": "¿Por qué reservar aquí y no en una plataforma?",
+        "DIRECT-A": "Porque te sale más barato: las plataformas de reserva cobran comisiones, tanto al huésped como al alojamiento, y al reservar aquí no las pagas. Además, tratas directamente con nosotros.",
+        "QUESTIONS": "¿Tienes alguna duda?",
+        "SEE": "Consulta las preguntas frecuentes",
+        "MORE": "¿No encuentras lo que buscas?",
+        "MORE-LINK": "Escríbenos"
     }
 }

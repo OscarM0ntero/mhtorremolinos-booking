@@ -1031,3 +1031,78 @@ app-selector-pais {
         display: none !important;
     }
 }
+// Winter section of the home page (kept here: the home styles are at their size budget)
+.invierno {
+    width: min(760px, 90vw);
+    margin: 0 auto;
+    text-align: center;
+
+    h2 {
+        color: var(--color-primary);
+        margin-bottom: 16px;
+    }
+
+    p {
+        font-size: 18px;
+        line-height: 1.6;
+        margin: 0 0 10px;
+    }
+
+    .invierno-largo a {
+        color: var(--color-primary);
+        font-weight: 600;
+        margin-left: 4px;
+    }
+}
+
+// FAQ icon next to the language flag (kept here: the layout styles are at their size budget)
+.faq-icono {
+	display: flex;
+	align-items: center;
+	margin-right: 12px;
+	/* Same vertical centre as the flag, which sits at the top of its 50 px selector */
+	transform: translateY(-5px);
+	color: var(--color-primary);
+	text-decoration: none;
+
+	.material-symbols-outlined {
+		font-size: 28px;
+	}
+
+	&:hover,
+	&:focus-visible {
+		opacity: 0.75;
+	}
+}
+
+// Mobile menu entries are written in capitals in the translations; the FAQ one reuses the
+// footer text, so it is turned to capitals here
+.mobile-menu .nav-item.faq-menu {
+    text-transform: uppercase;
+}
+
+// Booking form pay button (here because the form styles are at their size budget)
+/* Material fixes its buttons at 40px, so a long label (German) was squeezed into two lines
+   inside that height. The button now grows with its text, and the price always goes on a second
+   line of its own, so it looks the same in every language. */
+.boton-pagar {
+    width: 100%;
+    height: auto !important;
+    min-height: 54px;
+    padding: 8px 20px !important;
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+
+    .mdc-button__label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+.boton-pagar-precio {
+    font-size: 15px;
+    font-weight: 500;
+    opacity: 0.9;
+    white-space: nowrap;
+}
