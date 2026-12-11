@@ -1,5 +1,7 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { DateRange, MatCalendar, MatCalendarCellClassFunction } from '@angular/material/datepicker';
+import { DisponibilidadService } from '../../../../../services/disponibilidad.service';
 import { NuevaOferta, Oferta, OfertasService } from '../../../../../services/ofertas.service';
 
 /**
@@ -21,6 +23,16 @@ export class AdminOfertasManagerComponent implements OnInit {
 	enviando: number | null = null;
 	form: NuevaOferta = this.formVacio();
 
+	// Calendar of the new offer
+	@ViewChild('calendario') calendario?: MatCalendar<Date>;
+	dias = new Map<string, { estado: string; precio: number }>();
+	cargandoDias = false;
+	fechaInicio: Date | null = null;
+	fechaFin: Date | null = null;
+	rango: DateRange<Date> | null = null;
+	inicioCalendario = new Date();
+	readonly manana = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 1); return d; })();
+
 	readonly idiomas = [
 		{ valor: 'es', texto: 'Español' },
 		{ valor: 'en', texto: 'Inglés' },
@@ -35,7 +47,11 @@ export class AdminOfertasManagerComponent implements OnInit {
 		anulada: 'Anulada'
 	};
 
-	constructor(private ofertasService: OfertasService, private snackBar: MatSnackBar) { }
+	constructor(
+		private ofertasService: OfertasService,
+		private disponibilidadService: DisponibilidadService,
+		private snackBar: MatSnackBar
+	) { }
 
 	ngOnInit(): void {
 		this.cargar();
@@ -51,6 +67,93 @@ export class AdminOfertasManagerComponent implements OnInit {
 	nueva(): void {
 		this.creando = true;
 		this.form = this.formVacio();
+		this.fechaInicio = this.fechaFin = null;
+		this.rango = null;
+		this.cargarDias();
+	}
+
+	/** Every day with its state, so the calendar shows what is free right now */
+	private cargarDias(): void {
+		this.cargandoDias = true;
+		this.disponibilidadService.getDisponibilidad().subscribe({
+			next: (data) => {
+				this.dias = new Map(data.map(d => [String(d.fecha).slice(0, 10), { estado: d.estado, precio: Number(d.precio) || 0 }]));
+				const primero = data.find(d => d.estado === 'disponible' && String(d.fecha).slice(0, 10) >= this.texto(this.manana));
+				this.inicioCalendario = primero ? new Date(`${String(primero.fecha).slice(0, 10)}T00:00:00`) : this.manana;
+				this.cargandoDias = false;
+			},
+			error: () => { this.cargandoDias = false; this.aviso('Error al cargar la disponibilidad', true); }
+		});
+	}
+
+	private libre(d: Date): boolean {
+		return this.dias.get(this.texto(d))?.estado === 'disponible';
+	}
+
+	/** Every night from the check-in to the day before the given one is free */
+	private nochesLibres(desde: Date, hasta: Date): boolean {
+		const c = new Date(desde);
+		while (c < hasta) {
+			if (!this.libre(c)) return false;
+			c.setDate(c.getDate() + 1);
+		}
+		return true;
+	}
+
+	filtroDias = (d: Date | null): boolean => {
+		if (!d) return false;
+		// Choosing the check-out: every night in between must be free (the check-out day itself
+		// can be taken, nobody sleeps there). Earlier days start a new range.
+		if (this.fechaInicio && !this.fechaFin && d > this.fechaInicio) return this.nochesLibres(this.fechaInicio, d);
+		return this.libre(d);
+	};
+
+	claseDia: MatCalendarCellClassFunction<Date> = (d: Date) => {
+		const estado = this.dias.get(this.texto(d))?.estado;
+		return estado ? `dia-${estado}` : '';
+	};
+
+	/* First click: check-in. Second click after it: check-out. A click on an earlier day, or once
+	   both are set, starts again. */
+	alElegirDia(d: Date | null): void {
+		if (!d) return;
+		if (!this.fechaInicio || this.fechaFin || d <= this.fechaInicio) {
+			this.fechaInicio = d;
+			this.fechaFin = null;
+		} else {
+			this.fechaFin = d;
+		}
+		this.rango = new DateRange(this.fechaInicio, this.fechaFin);
+		this.form.fecha_inicio = this.fechaInicio ? this.texto(this.fechaInicio) : '';
+		this.form.fecha_fin = this.fechaFin ? this.texto(this.fechaFin) : '';
+		this.calendario?.updateTodaysDate();
+	}
+
+	borrarFechas(): void {
+		this.fechaInicio = this.fechaFin = null;
+		this.rango = null;
+		this.form.fecha_inicio = this.form.fecha_fin = '';
+		this.calendario?.updateTodaysDate();
+	}
+
+	/** What the chosen nights cost at the calendar's prices, as a reference for the closed price */
+	get precioCalendario(): number {
+		if (!this.fechaInicio || !this.fechaFin) return 0;
+		let total = 0;
+		const c = new Date(this.fechaInicio);
+		while (c < this.fechaFin) {
+			total += this.dias.get(this.texto(c))?.precio || 0;
+			c.setDate(c.getDate() + 1);
+		}
+		return total;
+	}
+
+	fechaLarga(d: Date): string {
+		return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+	}
+
+	private texto(d: Date): string {
+		return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 	}
 
 	cancelar(): void {

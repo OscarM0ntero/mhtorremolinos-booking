@@ -6,7 +6,7 @@
 
 <!-- Filters -->
 <div class="booking-filters">
-  <mat-form-field appearance="outline" class="filter-estado">
+  <mat-form-field appearance="fill" class="filter-estado">
     <mat-label>Estado</mat-label>
     <mat-select [(value)]="estadoFiltro" (selectionChange)="cargarReservas()">
       <mat-option value="">Todas</mat-option>
@@ -22,7 +22,7 @@
     Solo reservas relevantes
   </mat-checkbox>
 
-  <mat-form-field appearance="outline" class="filter-search">
+  <mat-form-field appearance="fill" class="filter-search">
     <mat-label>Buscar por nombre, email o ID</mat-label>
     <input matInput [(ngModel)]="textoBusqueda" (ngModelChange)="aplicarFiltroTexto()">
     <mat-icon matSuffix>search</mat-icon>

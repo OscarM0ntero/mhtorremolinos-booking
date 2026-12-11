@@ -1,7 +1,8 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig, MatDialogModule } from '@angular/material/dialog';
+import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -64,6 +65,13 @@ import { AddUserDialogComponent } from './components/admin-users-manager/dialogs
             provide: DateAdapter,
             useFactory: adapterFactory,
         }),
+    ],
+    providers: [
+        // The panel uses the same light fields as the booking and contact forms (.form-claro in
+        // styles.scss): filled boxes with the label inside, instead of outlined ones whose label
+        // cut the border. Dialogs open outside the layout, so they get the class themselves.
+        { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'fill' } },
+        { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { ...new MatDialogConfig(), panelClass: 'form-claro' } },
     ],
 })
 export class AdminModule { }

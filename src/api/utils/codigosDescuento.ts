@@ -1,7 +1,7 @@
 // Discount codes: the rules a code must meet and what it takes off. Used when a booking is
 // created and by the form's "apply" button, so both always agree.
 
-export type MotivoCodigo = 'NO_EXISTE' | 'CADUCADO' | 'FECHAS' | 'MIN_NOCHES' | 'AGOTADO' | 'NO_CANCELABLE' | 'IMPORTE';
+export type MotivoCodigo = 'NO_EXISTE' | 'CADUCADO' | 'FECHAS' | 'MIN_NOCHES' | 'AGOTADO' | 'CANCELABLE' | 'IMPORTE';
 
 export interface CodigoDescuento {
     id_codigo: number;
@@ -15,7 +15,7 @@ export interface CodigoDescuento {
     estancia_hasta: string | null;
     min_noches: number | null;
     max_usos: number | null;
-    acumulable_no_cancelable: number;
+    valido_cancelable: number;
     activo: number;
 }
 
@@ -23,7 +23,7 @@ export interface CodigoDescuento {
 export const COLUMNAS_CODIGO = `id_codigo, codigo, campana, tipo, valor,
     DATE_FORMAT(valido_desde, '%Y-%m-%d') AS valido_desde, DATE_FORMAT(valido_hasta, '%Y-%m-%d') AS valido_hasta,
     DATE_FORMAT(estancia_desde, '%Y-%m-%d') AS estancia_desde, DATE_FORMAT(estancia_hasta, '%Y-%m-%d') AS estancia_hasta,
-    min_noches, max_usos, acumulable_no_cancelable, activo`;
+    min_noches, max_usos, valido_cancelable, activo`;
 
 /** Upper case without spaces; null if it cannot be a code at all. */
 export function normalizarCodigo(texto: unknown): string | null {
@@ -45,10 +45,13 @@ function sumarDias(fecha: string, dias: number): string {
 /**
  * Whether a code can be used for a stay. Returns the reason when it cannot.
  * `usos` is the number of bookings that already use it (cancelled ones not counted).
+ * Every code works with the non-refundable rate; the flexible one only takes codes marked for it.
+ * Without `tarifa` (the form's "apply" button) the rate is not checked: the form applies the code
+ * to the rate the guest picks, and the booking checks it again with the rate.
  */
 export function comprobarCodigo(
     c: CodigoDescuento,
-    estancia: { inicio: string; fin: string; noches: number; noCancelableConDescuento: boolean },
+    estancia: { inicio: string; fin: string; noches: number; tarifa?: 'cancelable' | 'no_cancelable' },
     usos: number
 ): MotivoCodigo | null {
     if (!c.activo) return 'NO_EXISTE';
@@ -59,7 +62,7 @@ export function comprobarCodigo(
     if ((c.estancia_desde && estancia.inicio < c.estancia_desde) || (c.estancia_hasta && ultimaNoche > c.estancia_hasta)) return 'FECHAS';
     if (c.min_noches && estancia.noches < c.min_noches) return 'MIN_NOCHES';
     if (c.max_usos !== null && c.max_usos !== undefined && usos >= c.max_usos) return 'AGOTADO';
-    if (estancia.noCancelableConDescuento && !c.acumulable_no_cancelable) return 'NO_CANCELABLE';
+    if (estancia.tarifa === 'cancelable' && !c.valido_cancelable) return 'CANCELABLE';
     return null;
 }
 

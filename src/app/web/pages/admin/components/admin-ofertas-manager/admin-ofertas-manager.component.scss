@@ -67,6 +67,63 @@ h4 .nota {
     padding: 24px 0;
 }
 
+.calendario-oferta {
+    max-width: 460px;
+    background: #fff;
+    border: 1px solid #e2ded4;
+    border-radius: 12px;
+    padding: 10px 12px 12px;
+    margin-bottom: 8px;
+
+    .resumen {
+        text-align: center;
+        margin: 8px 0 0;
+    }
+}
+
+.calendario-guia {
+    text-align: center;
+    font-size: 15px;
+    margin: 4px 0;
+}
+
+.enlace-boton {
+    background: none;
+    border: none;
+    padding: 0 4px;
+    color: var(--color-primary);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+}
+
+.calendario-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    font-size: 13px;
+    color: #5c5c5c;
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .muestra {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 1px solid var(--color-primary);
+
+        &.ocupado {
+            border-color: #aaa;
+            background: linear-gradient(transparent 45%, #888 45%, #888 55%, transparent 55%);
+        }
+    }
+}
+
 .oferta-form {
     max-width: 820px;
 

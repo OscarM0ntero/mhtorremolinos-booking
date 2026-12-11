@@ -6,8 +6,8 @@
   @if (!creando && !editando) {
     <p class="explicacion">
       Un código descuenta un porcentaje o un importe fijo del <strong>alojamiento</strong> (nunca del suplemento de
-      mascota). Sirve en las dos tarifas; en la no cancelable se aplica después de su descuento, salvo que lo
-      desactives para esa tarifa. Cada reserva guarda el código y lo que descontó, así que cambiar o desactivar un código
+      mascota). Siempre vale con la tarifa no cancelable, y se aplica después de su descuento; con la tarifa
+      cancelable solo si lo indicas al crearlo. Cada reserva guarda el código y lo que descontó, así que cambiar o desactivar un código
       no afecta a las reservas ya hechas.
     </p>
     <button mat-raised-button color="primary" (click)="nuevo()" class="btn-nuevo">
@@ -41,9 +41,7 @@
                 </td>
                 <td>
                   {{ descuentoTexto(c) }}
-                  @if (!c.acumulable_no_cancelable) {
-                    <span class="nota">solo tarifa flexible</span>
-                  }
+                  <span class="nota">{{ c.valido_cancelable ? 'las dos tarifas' : 'solo no cancelable' }}</span>
                   @if (c.min_noches) {
                     <span class="nota">mín. {{ c.min_noches }} noches</span>
                   }
@@ -110,33 +108,47 @@
           <span matSuffix>{{ form.tipo === 'fijo' ? '€' : '%' }}</span>
         </mat-form-field>
         <div class="toggle-field">
-          <mat-slide-toggle [(ngModel)]="form.acumulable_no_cancelable">
-            También en la tarifa no cancelable
+          <mat-slide-toggle [(ngModel)]="form.valido_cancelable">
+            También con la tarifa cancelable
           </mat-slide-toggle>
         </div>
       </div>
 
       <h4>Cuándo se puede usar <span class="nota">(día en que se hace la reserva)</span></h4>
       <div class="form-row">
-        <mat-form-field class="small-field">
-          <mat-label>Desde</mat-label>
-          <input matInput type="date" [(ngModel)]="form.valido_desde" />
-        </mat-form-field>
-        <mat-form-field class="small-field">
-          <mat-label>Hasta</mat-label>
-          <input matInput type="date" [(ngModel)]="form.valido_hasta" />
+        <mat-form-field class="rango-field">
+          <mat-label>Días en que se puede reservar</mat-label>
+          <mat-date-range-input [rangePicker]="pickerUso">
+            <input matStartDate [(ngModel)]="fechas.usoDesde" placeholder="Desde" />
+            <input matEndDate [(ngModel)]="fechas.usoHasta" placeholder="Hasta" />
+          </mat-date-range-input>
+          @if (fechas.usoDesde || fechas.usoHasta) {
+            <button mat-icon-button matSuffix type="button" (click)="fechas.usoDesde = null; fechas.usoHasta = null" matTooltip="Quitar el límite">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+          <mat-datepicker-toggle matSuffix [for]="pickerUso"></mat-datepicker-toggle>
+          <mat-date-range-picker #pickerUso></mat-date-range-picker>
+          <mat-hint>Vacío = sin límite</mat-hint>
         </mat-form-field>
       </div>
 
       <h4>Para qué estancias <span class="nota">(todas las noches deben caer dentro)</span></h4>
       <div class="form-row">
-        <mat-form-field class="small-field">
-          <mat-label>Desde</mat-label>
-          <input matInput type="date" [(ngModel)]="form.estancia_desde" />
-        </mat-form-field>
-        <mat-form-field class="small-field">
-          <mat-label>Hasta</mat-label>
-          <input matInput type="date" [(ngModel)]="form.estancia_hasta" />
+        <mat-form-field class="rango-field">
+          <mat-label>Noches de la estancia</mat-label>
+          <mat-date-range-input [rangePicker]="pickerEstancia">
+            <input matStartDate [(ngModel)]="fechas.estanciaDesde" placeholder="Desde" />
+            <input matEndDate [(ngModel)]="fechas.estanciaHasta" placeholder="Hasta" />
+          </mat-date-range-input>
+          @if (fechas.estanciaDesde || fechas.estanciaHasta) {
+            <button mat-icon-button matSuffix type="button" (click)="fechas.estanciaDesde = null; fechas.estanciaHasta = null" matTooltip="Quitar el límite">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+          <mat-datepicker-toggle matSuffix [for]="pickerEstancia"></mat-datepicker-toggle>
+          <mat-date-range-picker #pickerEstancia></mat-date-range-picker>
+          <mat-hint>Vacío = sin límite</mat-hint>
         </mat-form-field>
         <mat-form-field class="small-field">
           <mat-label>Mínimo de noches</mat-label>
@@ -152,6 +164,7 @@
         </mat-form-field>
         <div class="toggle-field">
           <mat-slide-toggle [(ngModel)]="form.activo">Activo</mat-slide-toggle>
+          <span class="nota">Si lo apagas, la web deja de aceptarlo sin borrarlo; las reservas hechas lo conservan</span>
         </div>
       </div>
 

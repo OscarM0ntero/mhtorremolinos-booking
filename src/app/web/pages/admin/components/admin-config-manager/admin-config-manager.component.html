@@ -10,7 +10,7 @@
                 <span>Número de días antes de la llegada en que el cliente puede cancelar sin coste. Aparece en el formulario de reserva como "Cancela hasta X días antes de tu llegada".</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Días</mat-label>
                     <input matInput type="number" [(ngModel)]="diasCancelacion" min="0" max="365" step="1" />
                     <span matSuffix>días</span>
@@ -24,7 +24,7 @@
                 <span>Porcentaje del importe que se retiene cuando el huésped cancela una reserva cancelable. Se le muestra el importe exacto antes de pagar y queda congelado en cada reserva, así que cambiarlo aquí no afecta a las que ya están hechas. Como referencia para fijarlo: Stripe no devuelve su comisión al reembolsar, en torno a un 1,5&nbsp;% en tarjetas europeas y hasta un 3&nbsp;% en el resto.</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Comisión (%)</mat-label>
                     <input matInput type="number" [(ngModel)]="comisionCancelacion" min="0" max="10" step="0.1" />
                     <span matSuffix>%</span>
@@ -38,7 +38,7 @@
                 <span>Porcentaje de descuento aplicado al seleccionar la tarifa no cancelable en el formulario de reserva.</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Descuento (%)</mat-label>
                     <input matInput type="number" [(ngModel)]="descuentoNoCancelable" min="0" max="100" step="1" />
                     <span matSuffix>%</span>
@@ -57,7 +57,7 @@
                 <span>Hora a partir de la cual los huéspedes pueden entrar en el apartamento. Se muestra en el formulario de reserva, en la página de gestión de la reserva y en el email de confirmación.</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Check-in</mat-label>
                     <input matInput type="time" [(ngModel)]="horaCheckin" />
                 </mat-form-field>
@@ -70,7 +70,7 @@
                 <span>Hora límite para dejar el apartamento el día de salida.</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Check-out</mat-label>
                     <input matInput type="time" [(ngModel)]="horaCheckout" />
                 </mat-form-field>
@@ -87,7 +87,7 @@
                 <span>Coste adicional por noche que se aplica cuando el huésped indica que trae mascota. Aparece en el formulario de reserva y en el resumen del precio.</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Precio (€)</mat-label>
                     <input matInput type="number" [(ngModel)]="precioMascota" min="0" step="1" />
                     <span matSuffix>€/noche</span>
@@ -105,7 +105,7 @@
                 <span>Precio que se asigna automáticamente a los nuevos días generados en el calendario. Se puede ajustar día a día desde el panel de calendario.</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Precio (€)</mat-label>
                     <input matInput type="number" [(ngModel)]="precioBase" min="0" step="1" />
                     <span matSuffix>€</span>
@@ -119,7 +119,7 @@
                 <span>Duración mínima de la estancia. Los huecos de días disponibles más cortos que este mínimo no se pueden seleccionar en el formulario de reserva (siguen disponibles en el calendario por si se quiere gestionar una reserva manualmente).</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Noches</mat-label>
                     <input matInput type="number" [(ngModel)]="minNoches" min="1" max="30" step="1" />
                     <span matSuffix>noches</span>
@@ -133,7 +133,7 @@
                 <span>Estancia más larga que se puede reservar en la web. Por encima, el formulario invita a escribiros para preparar un precio. Más de 30 noches no lleva IVA. A partir de dos meses seguidos deja de ser vivienda turística y pasa a ser un alquiler de temporada (LAU, con contrato y fianza), así que el máximo es 60.</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Noches</mat-label>
                     <input matInput type="number" [(ngModel)]="maxNoches" min="1" max="60" step="1" />
                     <span matSuffix>noches</span>
@@ -147,7 +147,7 @@
                 <span>Número con prefijo de país (por ejemplo +34 600 000 000). Vacío, la página no muestra WhatsApp.</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Número</mat-label>
                     <input matInput type="tel" [(ngModel)]="whatsapp" maxlength="20" />
                 </mat-form-field>
@@ -160,7 +160,7 @@
                 <span>Las estancias de más noches que esto solo se pueden reservar con la tarifa no cancelable (con su descuento).</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>Noches</mat-label>
                     <input matInput type="number" [(ngModel)]="maxNochesCancelable" min="1" max="60" step="1" />
                     <span matSuffix>noches</span>
@@ -174,7 +174,7 @@
                 <span>IVA que contienen los precios de las estancias de hasta 30 noches (10 % desde el 1 de diciembre de 2026). Los precios del calendario son finales: el IVA va dentro, no se suma. Las estancias de más de 30 noches se muestran exentas. Cada reserva guarda el porcentaje con el que se hizo.</span>
             </div>
             <div class="config-input">
-                <mat-form-field appearance="outline">
+                <mat-form-field appearance="fill">
                     <mat-label>IVA (%)</mat-label>
                     <input matInput type="number" [(ngModel)]="ivaPorcentaje" min="0" max="21" step="1" />
                     <span matSuffix>%</span>

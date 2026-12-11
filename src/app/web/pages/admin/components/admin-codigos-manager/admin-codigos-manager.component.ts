@@ -5,7 +5,8 @@ import { CodigoDescuento, CodigosService } from '../../../../../services/codigos
 /**
  * Discount codes of the admin panel: create, edit, deactivate and see how much each one has
  * been used. A code takes a percentage or a fixed amount off the accommodation (never off the
- * pet supplement) and works on both rates, unless it is kept off the non-refundable one.
+ * pet supplement). It always works with the non-refundable rate, and with the flexible one only
+ * when it is marked for it.
  */
 @Component({
 	selector: 'app-admin-codigos-manager',
@@ -20,6 +21,8 @@ export class AdminCodigosManagerComponent implements OnInit {
 	creando = false;
 	guardando = false;
 	form: CodigoDescuento = this.formVacio();
+	/** The two date ranges as the range pickers edit them; saved as YYYY-MM-DD */
+	fechas: { usoDesde: Date | null; usoHasta: Date | null; estanciaDesde: Date | null; estanciaHasta: Date | null } = this.fechasDe(null);
 
 	constructor(private codigosService: CodigosService, private snackBar: MatSnackBar) { }
 
@@ -38,6 +41,7 @@ export class AdminCodigosManagerComponent implements OnInit {
 		this.creando = true;
 		this.editando = null;
 		this.form = this.formVacio();
+		this.fechas = this.fechasDe(null);
 	}
 
 	editar(c: CodigoDescuento): void {
@@ -46,19 +50,20 @@ export class AdminCodigosManagerComponent implements OnInit {
 		this.form = {
 			...c,
 			valor: Number(c.valor),
-			acumulable_no_cancelable: !!c.acumulable_no_cancelable,
+			valido_cancelable: !!c.valido_cancelable,
 			activo: !!c.activo
 		};
+		this.fechas = this.fechasDe(c);
 	}
 
 	guardar(): void {
 		const datos: CodigoDescuento = {
 			...this.form,
 			codigo: (this.form.codigo || '').trim().toUpperCase(),
-			valido_desde: this.form.valido_desde || null,
-			valido_hasta: this.form.valido_hasta || null,
-			estancia_desde: this.form.estancia_desde || null,
-			estancia_hasta: this.form.estancia_hasta || null,
+			valido_desde: this.aTexto(this.fechas.usoDesde),
+			valido_hasta: this.aTexto(this.fechas.usoHasta),
+			estancia_desde: this.aTexto(this.fechas.estanciaDesde),
+			estancia_hasta: this.aTexto(this.fechas.estanciaHasta),
 			min_noches: this.form.min_noches || null,
 			max_usos: this.form.max_usos || null
 		};
@@ -126,11 +131,22 @@ export class AdminCodigosManagerComponent implements OnInit {
 		this.snackBar.open(texto, undefined, { duration: 3500, panelClass: [error ? 'snackbar-error' : 'snackbar-success'] });
 	}
 
+	private fechasDe(c: CodigoDescuento | null) {
+		const d = (s: string | null | undefined) => (s ? new Date(`${s}T00:00:00`) : null);
+		return { usoDesde: d(c?.valido_desde), usoHasta: d(c?.valido_hasta), estanciaDesde: d(c?.estancia_desde), estanciaHasta: d(c?.estancia_hasta) };
+	}
+
+	/** Local calendar day as YYYY-MM-DD, or null */
+	private aTexto(d: Date | null): string | null {
+		if (!d || isNaN(d.getTime())) return null;
+		return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+	}
+
 	private formVacio(): CodigoDescuento {
 		return {
 			codigo: '', campana: '', tipo: 'porcentaje', valor: 10,
 			valido_desde: null, valido_hasta: null, estancia_desde: null, estancia_hasta: null,
-			min_noches: null, max_usos: null, acumulable_no_cancelable: true, activo: true
+			min_noches: null, max_usos: null, valido_cancelable: false, activo: true
 		};
 	}
 }

@@ -165,7 +165,7 @@
         "CODE-FECHAS": "Este código no es válido para estas fechas.",
         "CODE-MIN_NOCHES": "Este código necesita una estancia de al menos {{n}} noches.",
         "CODE-AGOTADO": "Este código ya se ha usado el máximo de veces.",
-        "CODE-NO_CANCELABLE": "Este código no es válido con la tarifa no cancelable; puedes usarlo con la tarifa flexible.",
+        "CODE-CANCELABLE": "Este código solo es válido con la tarifa no cancelable.",
         "CODE-LIMITE": "Demasiados intentos. Prueba de nuevo dentro de unos minutos.",
         "CODE-ERROR": "No se ha podido comprobar el código. Inténtalo de nuevo.",
         "DIRECT": "Reserva directamente con nosotros y consigue el mejor precio.",

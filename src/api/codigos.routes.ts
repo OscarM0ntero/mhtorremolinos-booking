@@ -54,16 +54,13 @@ router.post('/validar', async (req, res) => {
         const [filas] = await pool.query(`SELECT ${COLUMNAS_CODIGO} FROM codigos_descuento WHERE codigo = ?`, [codigo]) as any[];
         const c: CodigoDescuento | undefined = filas[0];
         if (!c) return res.status(422).json({ motivo: 'NO_EXISTE' });
-        const motivo = comprobarCodigo(c, {
-            inicio, fin, noches,
-            noCancelableConDescuento: req.body?.tipo_tarifa === 'no_cancelable' && !!req.body?.conDescuentoNoCancelable
-        }, await usosCodigo(c.id_codigo));
+        const motivo = comprobarCodigo(c, { inicio, fin, noches }, await usosCodigo(c.id_codigo));
         if (motivo) return res.status(422).json({ motivo, minNoches: c.min_noches });
         return res.json({
             codigo: c.codigo,
             tipo: c.tipo,
             valor: Number(c.valor),
-            acumulable_no_cancelable: !!c.acumulable_no_cancelable
+            valido_cancelable: !!c.valido_cancelable
         });
     } catch (err) {
         console.error('[POST /api/codigos/validar]', err);
@@ -100,7 +97,7 @@ function leerCodigo(body: any): { datos: any[] } | { error: string } {
     return {
         datos: [codigo, campana, tipo, valor, validoDesde, validoHasta, estanciaDesde, estanciaHasta,
             enteroONull(body?.min_noches), enteroONull(body?.max_usos),
-            body?.acumulable_no_cancelable === false || body?.acumulable_no_cancelable === 0 ? 0 : 1,
+            body?.valido_cancelable === true || body?.valido_cancelable === 1 ? 1 : 0,
             body?.activo === false || body?.activo === 0 ? 0 : 1]
     };
 }
@@ -112,7 +109,7 @@ router.get('/', verificarAdmin, async (_req, res) => {
             `SELECT c.id_codigo, c.codigo, c.campana, c.tipo, c.valor,
                     DATE_FORMAT(c.valido_desde, '%Y-%m-%d') AS valido_desde, DATE_FORMAT(c.valido_hasta, '%Y-%m-%d') AS valido_hasta,
                     DATE_FORMAT(c.estancia_desde, '%Y-%m-%d') AS estancia_desde, DATE_FORMAT(c.estancia_hasta, '%Y-%m-%d') AS estancia_hasta,
-                    c.min_noches, c.max_usos, c.acumulable_no_cancelable, c.activo,
+                    c.min_noches, c.max_usos, c.valido_cancelable, c.activo,
                     COUNT(r.id_reserva) AS usos,
                     COALESCE(SUM(r.descuento_codigo), 0) AS total_descontado,
                     COALESCE(SUM(r.precio_total), 0) AS total_reservado
@@ -136,7 +133,7 @@ router.post('/', verificarAdmin, async (req, res) => {
         const [resultado] = await pool.query(
             `INSERT INTO codigos_descuento
                (codigo, campana, tipo, valor, valido_desde, valido_hasta, estancia_desde, estancia_hasta,
-                min_noches, max_usos, acumulable_no_cancelable, activo)
+                min_noches, max_usos, valido_cancelable, activo)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, leido.datos
         ) as any[];
         return res.status(201).json({ id_codigo: resultado.insertId });
@@ -154,7 +151,7 @@ router.put('/:id', verificarAdmin, async (req, res) => {
     try {
         const [resultado] = await pool.query(
             `UPDATE codigos_descuento SET codigo = ?, campana = ?, tipo = ?, valor = ?, valido_desde = ?, valido_hasta = ?,
-                    estancia_desde = ?, estancia_hasta = ?, min_noches = ?, max_usos = ?, acumulable_no_cancelable = ?, activo = ?
+                    estancia_desde = ?, estancia_hasta = ?, min_noches = ?, max_usos = ?, valido_cancelable = ?, activo = ?
               WHERE id_codigo = ?`, [...leido.datos, req.params['id']]
         ) as any[];
         if (resultado.affectedRows === 0) return res.status(404).json({ error: 'Código no encontrado' });

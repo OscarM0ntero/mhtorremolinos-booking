@@ -15,7 +15,7 @@ export interface CodigoDescuento {
 	estancia_hasta: string | null;
 	min_noches: number | null;
 	max_usos: number | null;
-	acumulable_no_cancelable: boolean | number;
+	valido_cancelable: boolean | number;
 	activo: boolean | number;
 	// Only in the list: bookings that used it, euros taken off and euros booked with it
 	usos?: number;

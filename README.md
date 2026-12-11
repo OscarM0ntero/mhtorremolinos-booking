@@ -184,8 +184,9 @@ terms later never changes what a past booking accepted; the panel shows it with 
 this change have no stored wording.
 
 Discount codes (`/admin/codigos`, migration `020_codigos_descuento.sql`) take a percentage or a fixed amount off
-the accommodation, never off the pet supplement. They work on both rates; on the non-refundable one they come off
-after that rate's discount, and each code can be kept off it. A code can be limited by the days it can be used,
+the accommodation, never off the pet supplement. Every code works with the non-refundable rate, where it comes off
+after that rate's discount; the flexible rate only takes the codes marked for it (`valido_cancelable`, migration
+`025_codigos_tarifa_cancelable.sql`). A code can be limited by the days it can be used,
 the nights the stay must fall within, a minimum stay and a number of uses (cancelled bookings give their use back).
 The form checks a code with `POST /api/codigos/validar` (limited per IP); the booking checks it again inside a
 transaction that locks the code, and copies the code and the euros it took off (`reservas.codigo_descuento`,
@@ -255,7 +256,7 @@ from npm packages and served by the site, so no page asks Google Fonts for anyth
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `024_ofertas.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `025_codigos_tarifa_cancelable.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a

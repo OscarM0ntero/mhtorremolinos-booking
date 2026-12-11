@@ -466,10 +466,15 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		// pet supplement: the same calculation the server makes when the booking is created
 		const base = round2(this.precioHabitacion - this.descuentoEuros);
 		const c = this.codigoAplicado;
-		const vale = !!c && this.precioHabitacion > 0 && (!this.hayDescuentoNoCancelable || c.acumulable_no_cancelable);
+		const vale = !!c && this.precioHabitacion > 0 && this.codigoValeConTarifa;
 		this.descuentoCodigoEuros = !vale || !c ? 0
 			: c.tipo === 'fijo' ? round2(Math.min(c.valor, base)) : round2(base * Math.min(c.valor, 100) / 100);
 		this.precioTotal = round2(base - this.descuentoCodigoEuros + this.precioMascota);
+	}
+
+	/** Every code works with the non-refundable rate; the flexible one only takes some. */
+	get codigoValeConTarifa(): boolean {
+		return this.tipoTarifa === 'no_cancelable' || !!this.codigoAplicado?.valido_cancelable;
 	}
 
 	aplicarCodigo(): void {
@@ -500,8 +505,6 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 			codigo,
 			fechaInicio: this.formatearFechaLocal(this.fechaInicio),
 			fechaFin: this.formatearFechaLocal(this.fechaFin),
-			tipo_tarifa: this.tipoTarifa,
-			conDescuentoNoCancelable: this.hayDescuentoNoCancelable
 		}).subscribe({
 			next: (valido) => {
 				this.comprobandoCodigo = false;
@@ -513,7 +516,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 			error: (err) => {
 				this.comprobandoCodigo = false;
 				const motivo = err?.error?.motivo;
-				const conocidos = ['NO_EXISTE', 'CADUCADO', 'FECHAS', 'MIN_NOCHES', 'AGOTADO', 'NO_CANCELABLE', 'LIMITE'];
+				const conocidos = ['NO_EXISTE', 'CADUCADO', 'FECHAS', 'MIN_NOCHES', 'AGOTADO', 'LIMITE'];
 				this.codigoError = { clave: 'BOOKING.CODE-' + (conocidos.includes(motivo) ? motivo : 'ERROR'), n: err?.error?.minNoches };
 				this.codigoAplicado = null;
 				this.aplicarDescuento();
