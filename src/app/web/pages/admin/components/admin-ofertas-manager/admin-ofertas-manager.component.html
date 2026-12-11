@@ -1,0 +1,185 @@
+<!-- Custom offers of the admin panel -->
+<h2>Ofertas personalizadas</h2>
+
+<div class="ofertas-container">
+
+  @if (!creando) {
+    <p class="explicacion">
+      Un precio cerrado para unas fechas concretas, para un cliente: estancias largas, de más de las noches que admite la
+      web, o un precio acordado por correo. Al crearla, sus fechas quedan <strong>bloqueadas</strong> en la web y en
+      Booking y Airbnb hasta que caduca. El cliente recibe un enlace privado, rellena sus datos y paga con tarjeta; la
+      reserva se confirma sola, igual que las de la web. Si caduca o la anulas, las fechas vuelven a quedar libres.
+    </p>
+    <button mat-raised-button color="primary" (click)="nueva()" class="btn-nuevo">
+      <mat-icon>add</mat-icon> Nueva oferta
+    </button>
+
+    @if (ofertas.length === 0) {
+      <div class="empty-state">Todavía no hay ofertas.</div>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="ofertas-table">
+          <thead>
+            <tr>
+              <th>Fechas</th>
+              <th>Cliente</th>
+              <th>Precio</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of ofertas; track o.id_oferta) {
+              <tr [class.inactiva]="o.estado === 'caducada' || o.estado === 'anulada'">
+                <td>
+                  <span class="bloque">{{ fecha(o.fecha_inicio) }} → {{ fecha(o.fecha_fin) }}</span>
+                  <span class="nota">{{ o.tipo_tarifa === 'cancelable' ? 'Cancelable' : 'No cancelable' }} · {{ o.idioma | uppercase }}</span>
+                </td>
+                <td>
+                  <span class="bloque">{{ o.cliente_nombre || '—' }}</span>
+                  @if (o.cliente_email) {
+                    <span class="nota">{{ o.cliente_email }}</span>
+                  }
+                </td>
+                <td>
+                  <span class="bloque">{{ o.precio_total | currency:'EUR':'symbol':'1.0-2':'es-ES' }}</span>
+                  @if (o.mascota_permitida) {
+                    <span class="nota">+ {{ o.precio_mascota | currency:'EUR':'symbol':'1.0-2':'es-ES' }} mascota</span>
+                  }
+                </td>
+                <td>
+                  <span class="estado" [class]="'estado estado--' + o.estado">{{ estados[o.estado] }}</span>
+                  @if (o.estado === 'pendiente') {
+                    <span class="nota">Caduca {{ fecha(o.caduca) }}</span>
+                    <span class="nota">{{ o.enviada ? 'Enviada ' + fecha(o.enviada) : 'Sin enviar' }}</span>
+                  }
+                  @if (o.estado === 'pagada' && o.reserva_codigo) {
+                    <span class="nota">Reserva {{ o.reserva_codigo }}</span>
+                  }
+                </td>
+                <td class="acciones">
+                  @if (o.estado === 'pendiente') {
+                    <button mat-icon-button (click)="copiar(o.url)" matTooltip="Copiar enlace">
+                      <mat-icon>link</mat-icon>
+                    </button>
+                    @if (o.cliente_email) {
+                      <button mat-icon-button (click)="enviar(o.id_oferta)" [disabled]="enviando === o.id_oferta"
+                        [matTooltip]="o.enviada ? 'Reenviar por correo' : 'Enviar por correo'">
+                        <mat-icon>send</mat-icon>
+                      </button>
+                    }
+                    <button mat-icon-button (click)="anular(o)" matTooltip="Anular y liberar fechas" color="warn">
+                      <mat-icon>block</mat-icon>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  @if (creando) {
+    <div class="oferta-form">
+      <h3>Nueva oferta</h3>
+
+      <h4>Estancia</h4>
+      <div class="form-row">
+        <mat-form-field class="small-field">
+          <mat-label>Entrada</mat-label>
+          <input matInput type="date" [(ngModel)]="form.fecha_inicio" />
+        </mat-form-field>
+        <mat-form-field class="small-field">
+          <mat-label>Salida</mat-label>
+          <input matInput type="date" [(ngModel)]="form.fecha_fin" [min]="form.fecha_inicio" />
+        </mat-form-field>
+        @if (noches) {
+          <p class="resumen">{{ noches }} noches{{ noches > 30 ? ' · IVA exento (más de 30 noches)' : ' · IVA incluido en el precio' }}</p>
+        }
+      </div>
+
+      <h4>Precio</h4>
+      <div class="form-row">
+        <mat-form-field class="small-field">
+          <mat-label>Precio total</mat-label>
+          <input matInput type="number" [(ngModel)]="form.precio_total" min="1" step="1" />
+          <span matSuffix>€</span>
+          @if (porNoche) {
+            <mat-hint>{{ porNoche | currency:'EUR':'symbol':'1.0-2':'es-ES' }} por noche</mat-hint>
+          }
+        </mat-form-field>
+        <mat-form-field class="small-field">
+          <mat-label>Tarifa</mat-label>
+          <mat-select [(ngModel)]="form.tipo_tarifa">
+            <mat-option value="no_cancelable">No cancelable</mat-option>
+            <mat-option value="cancelable">Cancelable (como en la web)</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="form-row">
+        <div class="toggle-field">
+          <mat-slide-toggle [(ngModel)]="form.mascota_permitida">Puede venir con mascota</mat-slide-toggle>
+        </div>
+        @if (form.mascota_permitida) {
+          <mat-form-field class="small-field">
+            <mat-label>Precio de la mascota</mat-label>
+            <input matInput type="number" [(ngModel)]="form.precio_mascota" min="0" step="1" />
+            <span matSuffix>€</span>
+            <mat-hint>Por toda la estancia, si viene</mat-hint>
+          </mat-form-field>
+        }
+      </div>
+
+      <h4>Cliente</h4>
+      <div class="form-row">
+        <mat-form-field>
+          <mat-label>Nombre (opcional)</mat-label>
+          <input matInput [(ngModel)]="form.cliente_nombre" maxlength="100" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Email</mat-label>
+          <input matInput type="email" [(ngModel)]="form.cliente_email" maxlength="150" />
+          <mat-hint>Para enviarle la oferta desde aquí</mat-hint>
+        </mat-form-field>
+        <mat-form-field class="small-field">
+          <mat-label>Idioma</mat-label>
+          <mat-select [(ngModel)]="form.idioma">
+            @for (i of idiomas; track i.valor) {
+              <mat-option [value]="i.valor">{{ i.texto }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <h4>Condiciones de la oferta <span class="nota">(opcional; el cliente las acepta junto con las condiciones de reserva)</span></h4>
+      <mat-form-field class="campo-condiciones">
+        <mat-label>Condiciones</mat-label>
+        <textarea matInput [(ngModel)]="form.condiciones" rows="5" maxlength="5000"
+          placeholder="Por ejemplo: consumo de luz incluido hasta 150 kWh al mes; limpieza a mitad de estancia."></textarea>
+        <mat-hint>Escríbelas en el idioma del cliente</mat-hint>
+      </mat-form-field>
+
+      <div class="form-row">
+        <mat-form-field class="small-field">
+          <mat-label>Válida durante</mat-label>
+          <input matInput type="number" [(ngModel)]="form.dias_validez" min="1" max="30" step="1" />
+          <span matSuffix>días</span>
+          <mat-hint>Mientras tanto las fechas quedan bloqueadas</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button mat-raised-button color="primary" (click)="guardar(true)" [disabled]="!puedeEnviar || guardando">
+          <mat-icon>send</mat-icon> Crear y enviar por correo
+        </button>
+        <button mat-stroked-button (click)="guardar(false)" [disabled]="!valido || guardando">
+          <mat-icon>link</mat-icon> Crear y copiar el enlace
+        </button>
+        <button mat-button (click)="cancelar()">Cancelar</button>
+      </div>
+    </div>
+  }
+
+</div>

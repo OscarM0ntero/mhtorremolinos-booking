@@ -368,5 +368,29 @@
         "SEE": "Consulta las preguntas frecuentes",
         "MORE": "¿No encuentras lo que buscas?",
         "MORE-LINK": "Escríbenos"
+    },
+    "OFFER": {
+        "TITLE": "Tu oferta personalizada",
+        "INTRO-NAME": "Hola {{name}}, estas fechas están reservadas para ti hasta el {{date}}.",
+        "INTRO": "Estas fechas están reservadas para ti hasta el {{date}}.",
+        "STAY": "Tu estancia",
+        "PRICE": "Precio",
+        "ACCOMMODATION": "Alojamiento · {{n}} noches",
+        "PET": "Mascota (toda la estancia)",
+        "PET-CHECK": "Vengo con mi mascota (+{{price}})",
+        "CONDITIONS": "Condiciones de la oferta",
+        "DETAILS": "Tus datos",
+        "NON-CANCELABLE": "No cancelable: esta reserva no admite cancelación ni reembolso.",
+        "ACCEPT-WITH-CONDITIONS": "He leído y acepto las condiciones de esta oferta y las",
+        "NOT-FOUND-TITLE": "No encontramos esta oferta",
+        "NOT-FOUND-TEXT": "Comprueba el enlace del correo o escríbenos.",
+        "UNAVAILABLE-TITLE": "Esta oferta ya no está disponible",
+        "UNAVAILABLE-TEXT": "Ha caducado o se ha retirado. Escríbenos y te preparamos otra.",
+        "PAID-TITLE": "Oferta reservada",
+        "PAID-TEXT": "Esta oferta ya está pagada y la reserva confirmada. Tienes todos los datos en el correo de confirmación.",
+        "PROCESSING-TITLE": "Pago recibido",
+        "PROCESSING-TEXT": "En unos minutos te llegará la confirmación de la reserva por correo.",
+        "VIEW-BOOKING": "Ver mi reserva",
+        "PAYMENT-ERROR": "No se ha podido iniciar el pago. Inténtalo de nuevo o escríbenos."
     }
 }

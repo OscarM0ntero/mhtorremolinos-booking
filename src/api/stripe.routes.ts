@@ -153,14 +153,23 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
 
     const dias = generarDiasArray(new Date(reserva.fecha_inicio), new Date(reserva.fecha_fin));
 
-    // Check the days are still available (another guest may have booked while this one paid)
+    // Check the days are still available (another guest may have booked while this one paid).
+    // A custom offer's days are held for it (closed with its id), and they count as available;
+    // but only while the offer is still pending: a withdrawn or expired offer is not honoured.
+    const idOferta = reserva.id_oferta ?? null;
+    let ofertaValida = true;
+    if (idOferta) {
+        const [[oferta]] = await pool.query(`SELECT estado FROM ofertas WHERE id_oferta = ?`, [idOferta]) as any[];
+        ofertaValida = oferta?.estado === 'pendiente';
+    }
     const placeholders = dias.map(() => '?').join(',');
     const [disponibles] = await pool.query(
-        `SELECT id_disponibilidad FROM disponibilidad WHERE fecha IN (${placeholders}) AND estado = 'disponible'`,
-        dias
+        `SELECT id_disponibilidad FROM disponibilidad WHERE fecha IN (${placeholders})
+           AND (estado = 'disponible' OR (estado = 'cerrada' AND id_oferta = ?))`,
+        [...dias, idOferta]
     ) as any[];
 
-    if (disponibles.length !== dias.length) {
+    if (!ofertaValida || disponibles.length !== dias.length) {
         // Conflict: automatic refund
         if (paymentIntentId) {
             await stripe.refunds.create({ payment_intent: paymentIntentId });
@@ -189,8 +198,15 @@ async function procesarPagoCompletado(stripe: Stripe, session: Stripe.Checkout.S
     // Confirm: mark the days as booked and update the booking
     for (const fecha of dias) {
         await pool.query(
-            `UPDATE disponibilidad SET estado = 'reservada', fuente = 'local', id_reserva = ? WHERE fecha = ? AND estado = 'disponible'`,
-            [idReserva, fecha]
+            `UPDATE disponibilidad SET estado = 'reservada', fuente = 'local', id_reserva = ?, id_oferta = NULL
+             WHERE fecha = ? AND (estado = 'disponible' OR (estado = 'cerrada' AND id_oferta = ?))`,
+            [idReserva, fecha, idOferta]
+        );
+    }
+    if (idOferta) {
+        await pool.query(
+            `UPDATE ofertas SET estado = 'pagada', id_reserva = ? WHERE id_oferta = ? AND estado = 'pendiente'`,
+            [idReserva, idOferta]
         );
     }
 

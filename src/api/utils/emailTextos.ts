@@ -77,6 +77,17 @@ interface TextosEmail {
     contactoTitulo: string;
     contactoTexto: string;
     contactoNoResponder: string;
+
+    // Custom offer sent from the panel
+    asuntoOferta: string;
+    ofertaTitulo: string;
+    ofertaIntro: string;
+    ofertaPrecio: string;
+    ofertaMascota: (precio: string) => string;
+    ofertaCondiciones: string;
+    ofertaCaduca: (fecha: string) => string;
+    ofertaBoton: string;
+    ofertaNota: string;
 }
 
 const es: TextosEmail = {
@@ -131,7 +142,17 @@ const es: TextosEmail = {
     asuntoContacto: 'Hemos recibido tu mensaje — M&H Torremolinos',
     contactoTitulo: 'Gracias por escribirnos',
     contactoTexto: 'Hemos recibido tu mensaje y te responderemos lo antes posible.',
-    contactoNoResponder: 'Si quieres añadir algo, puedes responder a este correo.'
+    contactoNoResponder: 'Si quieres añadir algo, puedes responder a este correo.',
+
+    asuntoOferta: 'Tu oferta personalizada — M&H Torremolinos',
+    ofertaTitulo: 'Tu oferta personalizada',
+    ofertaIntro: 'te hemos preparado una oferta para estas fechas y las tenemos reservadas para ti hasta la fecha que ves abajo.',
+    ofertaPrecio: 'Precio total',
+    ofertaMascota: p => `Si viene tu mascota: ${p} más`,
+    ofertaCondiciones: 'Condiciones de la oferta',
+    ofertaCaduca: f => `La oferta es válida hasta el ${f}. Después, las fechas vuelven a quedar libres.`,
+    ofertaBoton: 'Ver la oferta y reservar',
+    ofertaNota: 'En el enlace completas tus datos y pagas con tarjeta. Al terminar recibirás la confirmación de la reserva.'
 };
 
 const en: TextosEmail = {
@@ -186,7 +207,17 @@ const en: TextosEmail = {
     asuntoContacto: 'We have received your message — M&H Torremolinos',
     contactoTitulo: 'Thank you for writing to us',
     contactoTexto: 'We have received your message and will reply as soon as possible.',
-    contactoNoResponder: 'If you want to add anything, just reply to this email.'
+    contactoNoResponder: 'If you want to add anything, just reply to this email.',
+
+    asuntoOferta: 'Your personal offer — M&H Torremolinos',
+    ofertaTitulo: 'Your personal offer',
+    ofertaIntro: 'we have prepared an offer for these dates and are holding them for you until the date shown below.',
+    ofertaPrecio: 'Total price',
+    ofertaMascota: p => `If your pet comes: ${p} extra`,
+    ofertaCondiciones: 'Conditions of the offer',
+    ofertaCaduca: f => `The offer is valid until ${f}. After that, the dates become available again.`,
+    ofertaBoton: 'View the offer and book',
+    ofertaNota: 'Through the link you fill in your details and pay by card. When you finish, you will receive the booking confirmation.'
 };
 
 const de: TextosEmail = {
@@ -241,7 +272,17 @@ const de: TextosEmail = {
     asuntoContacto: 'Wir haben Ihre Nachricht erhalten — M&H Torremolinos',
     contactoTitulo: 'Vielen Dank für Ihre Nachricht',
     contactoTexto: 'Wir haben Ihre Nachricht erhalten und antworten Ihnen so bald wie möglich.',
-    contactoNoResponder: 'Wenn Sie etwas ergänzen möchten, antworten Sie einfach auf diese E-Mail.'
+    contactoNoResponder: 'Wenn Sie etwas ergänzen möchten, antworten Sie einfach auf diese E-Mail.',
+
+    asuntoOferta: 'Ihr persönliches Angebot — M&H Torremolinos',
+    ofertaTitulo: 'Ihr persönliches Angebot',
+    ofertaIntro: 'wir haben für diese Daten ein Angebot für Sie vorbereitet und halten sie bis zu dem unten genannten Datum für Sie frei.',
+    ofertaPrecio: 'Gesamtpreis',
+    ofertaMascota: p => `Wenn Ihr Haustier mitkommt: ${p} zusätzlich`,
+    ofertaCondiciones: 'Bedingungen des Angebots',
+    ofertaCaduca: f => `Das Angebot gilt bis zum ${f}. Danach werden die Daten wieder freigegeben.`,
+    ofertaBoton: 'Angebot ansehen und buchen',
+    ofertaNota: 'Über den Link geben Sie Ihre Daten ein und bezahlen mit Karte. Danach erhalten Sie die Buchungsbestätigung.'
 };
 
 const no: TextosEmail = {
@@ -296,7 +337,17 @@ const no: TextosEmail = {
     asuntoContacto: 'Vi har mottatt meldingen din — M&H Torremolinos',
     contactoTitulo: 'Takk for at du skrev til oss',
     contactoTexto: 'Vi har mottatt meldingen din og svarer så snart som mulig.',
-    contactoNoResponder: 'Vil du legge til noe, kan du svare på denne e-posten.'
+    contactoNoResponder: 'Vil du legge til noe, kan du svare på denne e-posten.',
+
+    asuntoOferta: 'Ditt personlige tilbud — M&H Torremolinos',
+    ofertaTitulo: 'Ditt personlige tilbud',
+    ofertaIntro: 'vi har laget et tilbud til deg for disse datoene og holder dem av for deg frem til datoen nedenfor.',
+    ofertaPrecio: 'Totalpris',
+    ofertaMascota: p => `Hvis kjæledyret ditt blir med: ${p} i tillegg`,
+    ofertaCondiciones: 'Vilkår for tilbudet',
+    ofertaCaduca: f => `Tilbudet gjelder til ${f}. Etter det blir datoene ledige igjen.`,
+    ofertaBoton: 'Se tilbudet og bestill',
+    ofertaNota: 'Via lenken fyller du inn opplysningene dine og betaler med kort. Når du er ferdig, får du bekreftelsen på bestillingen.'
 };
 
 const IDIOMAS: Record<Idioma, TextosEmail> = { es, en, de, no };

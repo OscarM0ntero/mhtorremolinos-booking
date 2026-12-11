@@ -368,5 +368,29 @@
         "SEE": "Se ofte stilte spørsmål",
         "MORE": "Finner du ikke det du leter etter?",
         "MORE-LINK": "Skriv til oss"
+    },
+    "OFFER": {
+        "TITLE": "Ditt personlige tilbud",
+        "INTRO-NAME": "Hei {{name}}, disse datoene er holdt av til deg til {{date}}.",
+        "INTRO": "Disse datoene er holdt av til deg til {{date}}.",
+        "STAY": "Oppholdet ditt",
+        "PRICE": "Pris",
+        "ACCOMMODATION": "Overnatting · {{n}} netter",
+        "PET": "Kjæledyr (hele oppholdet)",
+        "PET-CHECK": "Jeg tar med kjæledyret mitt (+{{price}})",
+        "CONDITIONS": "Vilkår for tilbudet",
+        "DETAILS": "Dine opplysninger",
+        "NON-CANCELABLE": "Ikke refunderbar: denne bestillingen kan ikke avbestilles eller refunderes.",
+        "ACCEPT-WITH-CONDITIONS": "Jeg har lest og godtar vilkårene for dette tilbudet og",
+        "NOT-FOUND-TITLE": "Vi fant ikke dette tilbudet",
+        "NOT-FOUND-TEXT": "Sjekk lenken i e-posten eller skriv til oss.",
+        "UNAVAILABLE-TITLE": "Dette tilbudet er ikke lenger tilgjengelig",
+        "UNAVAILABLE-TEXT": "Det har utløpt eller blitt trukket tilbake. Skriv til oss, så lager vi et nytt.",
+        "PAID-TITLE": "Tilbudet er bestilt",
+        "PAID-TEXT": "Dette tilbudet er betalt, og bestillingen er bekreftet. Du finner alle detaljene i bekreftelsen på e-post.",
+        "PROCESSING-TITLE": "Betaling mottatt",
+        "PROCESSING-TEXT": "Om noen minutter får du bekreftelsen på bestillingen på e-post.",
+        "VIEW-BOOKING": "Se bestillingen min",
+        "PAYMENT-ERROR": "Betalingen kunne ikke startes. Prøv igjen eller skriv til oss."
     }
 }
