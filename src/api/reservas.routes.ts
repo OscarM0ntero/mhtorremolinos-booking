@@ -28,6 +28,7 @@ const MENSAJES_CODIGO: Record<MotivoCodigo, string> = {
 };
 import { horasEstancia } from './utils/horasEstancia.js';
 import { inicioReservable } from './utils/fechas.js';
+import { versionCondiciones } from './utils/versionCondiciones.js';
 import { urlSitio } from './utils/urlSitio.js';
 import { MAX_HUESPEDES } from '../app/shared/capacidad.js';
 
@@ -430,6 +431,12 @@ router.post('/', async (req, res) => {
             return res.status(422).json({ error: MENSAJES_CODIGO.NO_EXISTE, motivo: 'NO_EXISTE' });
         }
         const tokenAcceso = crypto.randomBytes(32).toString('hex');
+        // The wording of the terms the guest has just accepted, in the language they read them.
+        // Not being able to store it must not lose the booking: it is logged and left empty.
+        const idCondicionesVersion = await versionCondiciones(pool, clienteIdioma).catch(err => {
+            console.error('[POST /api/reservas] Could not store the terms version:', err);
+            return null;
+        });
         const conexion = await pool.getConnection();
         let insertResult: any;
         let precio_total = 0;
@@ -466,12 +473,12 @@ router.post('/', async (req, res) => {
                     cliente_idioma, fecha_inicio, fecha_fin, n_personas, bebe, mascota, nota_adicional, precio_total, iva_pct,
                     id_codigo, codigo_descuento, descuento_codigo,
                     tipo_tarifa, descuento_aplicado, comision_cancelacion_pct, dias_cancelacion,
-                    precio_mascota_noche, estado_pago, token_acceso, condiciones_aceptadas)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, NOW())`,
+                    precio_mascota_noche, estado_pago, token_acceso, condiciones_aceptadas, id_condiciones_version)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, NOW(), ?)`,
                 [codigo, null, nombre, apellidos, email, prefijo, telefono, clienteIdioma,
                  fechaInicio, fechaFin, numeroHuespedes, conBebe ? 1 : 0, conMascota ? 1 : 0, nota || null,
                  precio_total, ivaPct, idCodigo, idCodigo ? textoCodigo : null, idCodigo ? descuentoCodigo : null, tarifaFinal, descuentoPct, comisionPct, diasCancelacion,
-                 precioMascotaNoche, tokenAcceso]
+                 precioMascotaNoche, tokenAcceso, idCondicionesVersion]
             ) as Promise<any[]>;
             // Random short code; drawing a repeated one is very unlikely, and then another is drawn
             for (let intento = 0; ; intento++) {
@@ -625,6 +632,25 @@ router.put('/:id', verificarAdmin, async (req, res) => {
 });
 
 // POST /api/reservas/:id/reenviar-confirmacion — resends the email with the management link
+// Admin: the exact terms a booking accepted (migration 022), as stored when it was made
+router.get('/:id/condiciones', verificarAdmin, async (req, res) => {
+    const id = parseInt(req.params['id'], 10);
+    if (!Number.isInteger(id)) return res.status(400).json({ error: 'Reserva no válida' });
+    try {
+        const [[fila]] = await pool.query(
+            `SELECT r.codigo, r.condiciones_aceptadas, v.idioma, v.texto, v.creada
+             FROM reservas r LEFT JOIN condiciones_versiones v ON v.id_version = r.id_condiciones_version
+             WHERE r.id_reserva = ?`, [id]
+        ) as any[];
+        if (!fila) return res.status(404).json({ error: 'Reserva no encontrada' });
+        if (!fila.texto) return res.status(404).json({ error: 'Esta reserva no tiene guardado el texto de las condiciones' });
+        return res.json(fila);
+    } catch (err) {
+        console.error('[GET /api/reservas/:id/condiciones]', err);
+        return res.status(500).json({ error: 'Error al obtener las condiciones' });
+    }
+});
+
 router.post('/:id/reenviar-confirmacion', verificarAdmin, async (req, res) => {
     const { id } = req.params;
     try {

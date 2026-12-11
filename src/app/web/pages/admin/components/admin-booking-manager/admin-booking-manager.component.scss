@@ -441,3 +441,13 @@
     color: #999;
     font-style: italic;
 }
+
+.ver-condiciones {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--color-primary);
+    text-decoration: underline;
+    cursor: pointer;
+}

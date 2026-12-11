@@ -26,6 +26,25 @@ export class AdminBookingManagerComponent implements OnInit {
 	// "awaiting approval" but a payment the guest never finished).
 	soloRelevantes = true;
 
+	// Opens the exact terms this booking accepted in a new tab (only on click, so never on the server)
+	verCondiciones(reserva: any): void {
+		const ventana = window.open('', '_blank');
+		this.reservasService.getCondicionesAceptadas(reserva.id_reserva).subscribe({
+			next: (c) => {
+				if (!ventana) return;
+				const fecha = new Date(c.condiciones_aceptadas).toLocaleString('es-ES');
+				ventana.document.title = `Condiciones aceptadas · ${c.codigo || reserva.id_reserva}`;
+				ventana.document.body.innerHTML = `<main style="max-width:760px;margin:32px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.55;color:#222">
+					<p style="color:#555;font-size:14px">Reserva ${c.codigo || reserva.id_reserva} · aceptadas el ${fecha} · idioma ${c.idioma.toUpperCase()}</p>
+					${c.texto}</main>`;
+			},
+			error: (err) => {
+				ventana?.close();
+				this.snackBar.open(err?.error?.error || 'No se pudo cargar el texto de las condiciones', undefined, { duration: 4000, panelClass: ['snackbar-error'] });
+			}
+		});
+	}
+
 	constructor(
 		private reservasService: ReservasService,
 		private dialog: MatDialog,
