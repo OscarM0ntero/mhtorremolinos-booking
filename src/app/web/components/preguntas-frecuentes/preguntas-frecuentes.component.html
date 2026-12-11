@@ -1,4 +1,4 @@
-<!-- Frequently asked questions page (/preguntas-frecuentes), linked from the header, the footer and
+<!-- Frequently asked questions page (/faq), linked from the header, the footer and
 the booking page. Native <details>, so the answers open without JavaScript and with the keyboard. -->
 <div class="spacer-big"></div>
 <section class="faq" aria-labelledby="faq-titulo">
@@ -9,17 +9,17 @@ the booking page. Native <details>, so the answers open without JavaScript and w
       <p>
         {{ 'FAQ.' + p + '-A' | translate: valores }}
         @if (p === 'ARRIVAL') {
-          <a [href]="idioma.ruta('/localizacion') + '#como-llegar'">{{ 'FAQ.ARRIVAL-LINK' | translate }}</a>
+          <a [href]="idioma.ruta('/location') + '#como-llegar'">{{ 'FAQ.ARRIVAL-LINK' | translate }}</a>
         }
         @if (p === 'STAY') {
-          <a [href]="idioma.ruta('/contacto')">{{ 'FAQ.STAY-LINK' | translate }}</a>
+          <a [href]="idioma.ruta('/contact')">{{ 'FAQ.STAY-LINK' | translate }}</a>
         }
       </p>
     </details>
   }
   <p class="faq-mas">
     {{ 'FAQ.MORE' | translate }}
-    <a [href]="idioma.ruta('/contacto')">{{ 'FAQ.MORE-LINK' | translate }}</a>
+    <a [href]="idioma.ruta('/contact')">{{ 'FAQ.MORE-LINK' | translate }}</a>
   </p>
 </section>
 <div class="spacer-big"></div>

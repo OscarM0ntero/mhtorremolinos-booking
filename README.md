@@ -21,13 +21,14 @@ run the whole business from their own back office.
   and a reconciliation job recovers payments whose webhook was lost.
 - **Channel sync with Booking.com and Airbnb** via iCal in both directions, with collision detection
   that never overwrites a day already sold on the website.
-- **No guest accounts.** Each booking gets a private link (`/reserva/<token>`) to review it and, if the
+- **No guest accounts.** Each booking gets a private link (`/booking/<token>`) to review it and, if the
   rate allows, cancel it and be refunded automatically.
 - **Two rates per stay**: refundable (minus a disclosed cancellation fee) and a cheaper non-refundable one.
 - **Back office** for the calendar and prices, bookings, users, texts, images, reviews and settings.
 - **Server-side rendering** in four languages (Spanish, English, German, Norwegian), each at its own
-  address (`/apartamento`, `/en/apartamento`, `/de/…`, `/no/…`) with `hreflang`, and translations read
-  from disk during SSR.
+  address (`/apartment`, `/en/apartment`, `/de/…`, `/no/…`) with `hreflang`, and translations read
+  from disk during SSR. Page addresses are in English in every language; the Spanish ones used until
+  December 2026 (`/reservar`, `/reserva/<token>`…) answer with a 301 to the new address.
 - **Transactional emails** in the guest's language, sharing a single HTML template, with a plain-text
   version and every guest-typed value escaped. The booking emails are built in one place
   (`src/api/utils/correosReserva.ts`); the confirmation carries the price breakdown, the exact
@@ -81,7 +82,7 @@ ImageMagick command (`convert` by default; `magick` for ImageMagick 7).
 Each public route names its page in `data: { seo: ... }` (`web-routing.module.ts`), and `SeoService`
 sets the title, description, canonical URL and social-preview tags from the `SEO` texts of the
 translation files, on the server and on every navigation or language change. The login, admin and
-`/reserva/<token>` pages are `noindex` and have no canonical URL, and unknown addresses answer with a real
+`/booking/<token>` pages are `noindex` and have no canonical URL, and unknown addresses answer with a real
 404. The server also answers `/robots.txt` and `/sitemap.xml` itself, built from `BASE_URL`; a new public
 page has to be added to `PAGINAS_PUBLICAS` in `src/server.ts` to appear in the sitemap.
 

@@ -23,7 +23,7 @@ export async function crearUsuario(nombre: string, apellidos: string, email: str
         <h2 style="margin:0 0 12px;font-family:Georgia,serif;color:#3F4B3A;font-size:20px;">Hola ${escaparHtml(nombre)},</h2>
         <p style="margin:0 0 12px;color:#555;font-size:15px;">Tu cuenta ha sido creada. Puedes iniciar sesión con estos datos y cambiar la contraseña desde tu perfil:</p>
         <p style="margin:0 0 16px;color:#333;font-size:15px;"><b>Correo:</b> ${escaparHtml(email)}<br/><b>Contraseña:</b> <span style="font-family:monospace;">${escaparHtml(passAuto)}</span></p>
-        <p style="text-align:center;margin:24px 0 0;"><a href="${base}/iniciar-sesion" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">Iniciar sesión</a></p>
+        <p style="text-align:center;margin:24px 0 0;"><a href="${base}/login" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">Iniciar sesión</a></p>
     `));
 
     return id_usuario;

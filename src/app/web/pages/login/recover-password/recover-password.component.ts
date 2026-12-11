@@ -48,6 +48,6 @@ export class RecoverPasswordComponent {
 	}
 
 	irALogin() {
-		this.router.navigate(['/iniciar-sesion']);
+		this.router.navigate(['/login']);
 	}
 }

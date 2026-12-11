@@ -269,7 +269,7 @@ router.get('/recover/confirmar', (req: Request, res: Response) => {
 	res.setHeader('X-Robots-Tag', 'noindex');
 	if (!verificarTokenRecuperar(token)) {
 		return res.status(400).send(paginaRecuperar('Enlace no válido',
-			`<p style="color:#555;font-size:15px;">El enlace ha caducado o ya se ha usado. Puedes pedir otro desde <a href="${BASE_URL}/iniciar-sesion/recover" style="color:#3F4B3A;">la página de acceso</a>.</p>`));
+			`<p style="color:#555;font-size:15px;">El enlace ha caducado o ya se ha usado. Puedes pedir otro desde <a href="${BASE_URL}/login/recover" style="color:#3F4B3A;">la página de acceso</a>.</p>`));
 	}
 	return res.send(paginaRecuperar('Restablecer contraseña', `
 		<p style="color:#555;font-size:15px;">Pulsa el botón y te enviaremos por correo una contraseña temporal nueva.</p>
@@ -284,7 +284,7 @@ router.post('/recover/confirmar', express.urlencoded({ extended: false }), async
 	res.setHeader('Cache-Control', 'no-store');
 	const datos = verificarTokenRecuperar(req.body?.token);
 	const invalido = () => res.status(400).send(paginaRecuperar('Enlace no válido',
-		`<p style="color:#555;font-size:15px;">El enlace ha caducado o ya se ha usado. Puedes pedir otro desde <a href="${BASE_URL}/iniciar-sesion/recover" style="color:#3F4B3A;">la página de acceso</a>.</p>`));
+		`<p style="color:#555;font-size:15px;">El enlace ha caducado o ya se ha usado. Puedes pedir otro desde <a href="${BASE_URL}/login/recover" style="color:#3F4B3A;">la página de acceso</a>.</p>`));
 	if (!datos) return invalido();
 
 	try {
@@ -306,11 +306,11 @@ router.post('/recover/confirmar', express.urlencoded({ extended: false }), async
 			`Hola ${escaparHtml(usuario.nombre)},`,
 			`<p style="margin:0 0 12px;color:#555;font-size:15px;">Tu nueva contraseña temporal es:</p>
 			 <p style="margin:0 0 16px;font-size:18px;font-family:monospace;color:#333;"><strong>${escaparHtml(nuevaPassword)}</strong></p>
-			 <p style="margin:0;color:#555;font-size:15px;">Inicia sesión y cámbiala desde tu perfil: <a href="${BASE_URL}/iniciar-sesion" style="color:#3F4B3A;">Iniciar sesión</a></p>`
+			 <p style="margin:0;color:#555;font-size:15px;">Inicia sesión y cámbiala desde tu perfil: <a href="${BASE_URL}/login" style="color:#3F4B3A;">Iniciar sesión</a></p>`
 		));
 
 		return res.send(paginaRecuperar('Contraseña enviada',
-			`<p style="color:#555;font-size:15px;">Te hemos enviado por correo una contraseña temporal. <a href="${BASE_URL}/iniciar-sesion" style="color:#3F4B3A;">Iniciar sesión</a></p>`));
+			`<p style="color:#555;font-size:15px;">Te hemos enviado por correo una contraseña temporal. <a href="${BASE_URL}/login" style="color:#3F4B3A;">Iniciar sesión</a></p>`));
 	} catch (error) {
 		console.error('Error confirming password recovery:', error);
 		return res.status(500).send(paginaRecuperar('Algo ha fallado', '<p style="color:#555;font-size:15px;">No se ha podido completar. Inténtalo de nuevo en unos minutos.</p>'));

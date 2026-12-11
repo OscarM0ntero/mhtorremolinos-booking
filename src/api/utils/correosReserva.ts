@@ -185,7 +185,7 @@ function llegada(t: ReturnType<typeof textosEmail>): string {
 }
 
 function enlaceReserva(r: any): string {
-    return urlSitio(baseUrl(), `/reserva/${r.token_acceso}`, r.cliente_idioma);
+    return urlSitio(baseUrl(), `/booking/${r.token_acceso}`, r.cliente_idioma);
 }
 
 // ---- Calendar file -------------------------------------------------------------------------
@@ -327,7 +327,7 @@ export function correoConflicto(r: any, importe: number): Correo {
         ${saludo(t, r.cliente_nombre)}
         <p style="${P}">${t.conflictoTexto(fechaCorta(r.fecha_inicio, idioma), fechaCorta(r.fecha_fin, idioma))}</p>
         <p style="${P}">${t.conflictoReembolso(importeEmail(importe, idioma))}</p>
-        <p style="${P}">${t.conflictoOtrasFechas} <a href="${urlSitio(baseUrl(), '/reservar', idioma)}" style="color:${VERDE};">mhtorremolinos.com</a>.</p>
+        <p style="${P}">${t.conflictoOtrasFechas} <a href="${urlSitio(baseUrl(), '/book', idioma)}" style="color:${VERDE};">mhtorremolinos.com</a>.</p>
     `, idioma);
     return { asunto: t.asuntoConflicto, html };
 }

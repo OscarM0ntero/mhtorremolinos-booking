@@ -532,8 +532,8 @@ router.post('/', async (req, res) => {
             invoice_creation: { enabled: true },
             metadata: { id_reserva: String(idReserva), ...(descuentoCodigo > 0 && textoCodigo ? { codigo_descuento: textoCodigo } : {}) },
             expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
-            success_url: urlSitio(BASE_URL, '/reservar?pago=ok', clienteIdioma),
-            cancel_url: urlSitio(BASE_URL, '/reservar?pago=cancelado', clienteIdioma)
+            success_url: urlSitio(BASE_URL, '/book?pago=ok', clienteIdioma),
+            cancel_url: urlSitio(BASE_URL, '/book?pago=cancelado', clienteIdioma)
         });
 
         await pool.query(
