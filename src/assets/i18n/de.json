@@ -139,7 +139,8 @@
         "STAY-RANGE": "Aufenthalte von {{min}} bis {{max}} Nächten",
         "MAX-NIGHTS-ERROR": "Online buchbar sind Aufenthalte bis {{max}} Nächte.",
         "LONG-STAY": "Mehr als {{max}} Nächte, zum Beispiel ein Winter in der Sonne?",
-        "LONG-STAY-LINK": "Schreiben Sie uns für ein Angebot"
+        "LONG-STAY-LINK": "Schreiben Sie uns für ein Angebot",
+        "RATE-LONG-STAY": "Aufenthalte von mehr als {{n}} Nächten sind nur zum nicht stornierbaren Tarif buchbar."
     },
     "CONTACT": {
         "TITLE": "Kontaktformular",

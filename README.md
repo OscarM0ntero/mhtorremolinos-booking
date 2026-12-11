@@ -176,9 +176,11 @@ services stay exempt. The rate is a setting (`iva_porcentaje`), each booking cop
 (`reservas.iva_pct`), and the summary, the emails and the private page show the VAT it contains. Bookings made
 before the rate was recorded show no VAT line.
 
-Stays longer than `max_noches` (30 by default) cannot be booked online: the form sends the guest to the contact
-page instead. Beyond 30 nights the tax treatment changes, and beyond two months in a row a stay is no longer a
-tourist one (Decreto 28/2016 of Andalusia) but a seasonal let under the LAU.
+Stays of up to `max_noches` (60 by default) can be booked online; longer ones are sent to the contact page,
+because beyond two months in a row a stay is no longer a tourist one (Decreto 28/2016 of Andalusia) but a
+seasonal let under the LAU, with its own contract and deposit. Stays longer than `max_noches_cancelable` (30 by
+default) are only offered with the non-refundable rate, and the server refuses the flexible one; stays of more
+than 30 nights carry no VAT.
 
 ## Background jobs
 

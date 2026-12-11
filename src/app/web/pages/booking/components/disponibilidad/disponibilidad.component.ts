@@ -72,7 +72,8 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 	precioMascotaNoche = 10;
 	minNoches = 1;
 	// Longest stay that can be booked here; longer ones are arranged by email (the server checks it too)
-	maxNoches = 30;
+	maxNoches = 60;
+	maxNochesCancelable = 30;
 	// VAT included in the price of stays of up to 30 nights; longer ones are exempt
 	ivaPorcentaje = 10;
 	readonly nochesMaxIva = 30;
@@ -121,8 +122,13 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		return new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()) <= limite;
 	}
 
+	// Long stays are only offered with the non-refundable rate (the server checks it too)
+	get estanciaLarga(): boolean {
+		return this.numeroNoches > this.maxNochesCancelable;
+	}
+
 	get ofreceTarifaCancelable(): boolean {
-		return this.todosLosDiasCancelables && this.ventanaCancelacionAbierta;
+		return this.todosLosDiasCancelables && this.ventanaCancelacionAbierta && !this.estanciaLarga;
 	}
 
 	// The non-refundable discount only makes sense if the range could have been
@@ -223,8 +229,12 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 			error: () => { this.minNoches = 1; }
 		});
 		this.configuracionService.getValor('max_noches').subscribe({
-			next: (cfg) => { this.maxNoches = parseInt(cfg.valor) || 30; },
-			error: () => { this.maxNoches = 30; }
+			next: (cfg) => { this.maxNoches = parseInt(cfg.valor) || 60; },
+			error: () => { this.maxNoches = 60; }
+		});
+		this.configuracionService.getValor('max_noches_cancelable').subscribe({
+			next: (cfg) => { this.maxNochesCancelable = parseInt(cfg.valor) || 30; this.onRangoChange(); },
+			error: () => { this.maxNochesCancelable = 30; }
 		});
 		this.configuracionService.getValor('iva_porcentaje').subscribe({
 			next: (cfg) => { const v = parseFloat(cfg.valor); this.ivaPorcentaje = Number.isFinite(v) ? v : 10; },
