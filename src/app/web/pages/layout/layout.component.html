@@ -85,7 +85,7 @@
         (click)="closeMobileMenu()">{{
         'NAVBAR.CONTACT' | translate
       }}</a>
-      <a class="nav-item" [routerLink]="idioma.ruta('/preguntas-frecuentes')" routerLinkActive="active-nav-mobile"
+      <a class="nav-item faq-menu" [routerLink]="idioma.ruta('/preguntas-frecuentes')" routerLinkActive="active-nav-mobile"
         (click)="closeMobileMenu()">{{ 'NAVBAR.FAQ' | translate }}</a>
       @if (esAdmin) {
         <a class="nav-item" style="color: var(--color-neutral); background-color: var(--color-primary)"

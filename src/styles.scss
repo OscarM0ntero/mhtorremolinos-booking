@@ -1060,6 +1060,8 @@ app-selector-pais {
 	display: flex;
 	align-items: center;
 	margin-right: 12px;
+	/* Same vertical centre as the flag, which sits at the top of its 50 px selector */
+	transform: translateY(-5px);
 	color: var(--color-primary);
 	text-decoration: none;
 
@@ -1071,4 +1073,10 @@ app-selector-pais {
 	&:focus-visible {
 		opacity: 0.75;
 	}
+}
+
+// Mobile menu entries are written in capitals in the translations; the FAQ one reuses the
+// footer text, so it is turned to capitals here
+.mobile-menu .nav-item.faq-menu {
+    text-transform: uppercase;
 }
