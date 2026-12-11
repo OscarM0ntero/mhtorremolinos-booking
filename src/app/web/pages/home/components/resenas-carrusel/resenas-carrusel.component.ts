@@ -21,8 +21,8 @@ interface Hueco {
  * moving forward, without rewinding across the whole list) and an autoplay every 6 s.
  * - The real cards are surrounded by copies of the last and first ones. When the track ends on
  *   a copy, it jumps without animation to the real card in the same place, so nothing moves.
- * - Any change by hand restarts the timer. It pauses while the pointer is over the cards (they
- *   are meant to be read), while a keyboard user is on its buttons, off screen, with the tab
+ * - Any change by hand restarts the timer. The pointer over the cards does not stop it. It pauses
+ *   while a keyboard user is on its buttons, off screen, with the tab
  *   hidden, and does not move on its own with "reduce motion".
  * - Three cards above 1100 px, two down to 769 px, then one; arrows, dots and swiping.
  */
@@ -46,7 +46,6 @@ export class ResenasCarruselComponent implements OnChanges, AfterViewInit, OnDes
 	sinTransicion = false;
 
 	private moviendo = false;
-	private sobre = false;
 	private conFoco = false;
 	private visible = false;
 	private pestanaOculta = false;
@@ -166,16 +165,6 @@ export class ResenasCarruselComponent implements OnChanges, AfterViewInit, OnDes
 		}
 	}
 
-	alEntrar(): void {
-		this.sobre = true;
-		this.programar();
-	}
-
-	alSalir(): void {
-		this.sobre = false;
-		this.programar();
-	}
-
 	alRecibirFoco(evento: FocusEvent): void {
 		if ((evento.target as HTMLElement | null)?.matches?.(':focus-visible')) {
 			this.conFoco = true;
@@ -293,7 +282,7 @@ export class ResenasCarruselComponent implements OnChanges, AfterViewInit, OnDes
 		clearTimeout(this.temporizador);
 		this.temporizador = undefined;
 		if (!this.navegador || !this.enBucle || this.movimientoReducido || !this.visible || this.pestanaOculta
-			|| this.sobre || this.conFoco) {
+			|| this.conFoco) {
 			return;
 		}
 		this.zone.runOutsideAngular(() => {
