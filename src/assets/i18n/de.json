@@ -140,6 +140,20 @@
         "MAX-NIGHTS-ERROR": "Online buchbar sind Aufenthalte bis {{max}} Nächte.",
         "LONG-STAY": "Mehr als {{max}} Nächte, zum Beispiel ein Winter in der Sonne?",
         "LONG-STAY-LINK": "Schreiben Sie uns für ein Angebot",
+        "CODE-QUESTION": "Haben Sie einen Rabattcode?",
+        "CODE-LABEL": "Rabattcode",
+        "CODE-APPLY": "Einlösen",
+        "CODE-REMOVE": "Entfernen",
+        "CODE-APPLIED": "Code {{code}}",
+        "CODE-NEED-DATES": "Wählen Sie zuerst die Daten Ihres Aufenthalts.",
+        "CODE-NO_EXISTE": "Dieser Code existiert nicht oder ist nicht mehr aktiv.",
+        "CODE-CADUCADO": "Dieser Code kann nicht mehr verwendet werden.",
+        "CODE-FECHAS": "Dieser Code gilt nicht für diese Daten.",
+        "CODE-MIN_NOCHES": "Dieser Code gilt ab einem Aufenthalt von {{n}} Nächten.",
+        "CODE-AGOTADO": "Dieser Code wurde bereits so oft wie möglich verwendet.",
+        "CODE-NO_CANCELABLE": "Dieser Code gilt nicht für den nicht stornierbaren Tarif; mit dem flexiblen Tarif können Sie ihn verwenden.",
+        "CODE-LIMITE": "Zu viele Versuche. Bitte versuchen Sie es in einigen Minuten erneut.",
+        "CODE-ERROR": "Der Code konnte nicht geprüft werden. Bitte versuchen Sie es erneut.",
         "RATE-LONG-STAY": "Aufenthalte von mehr als {{n}} Nächten sind nur zum nicht stornierbaren Tarif buchbar."
     },
     "CONTACT": {
@@ -248,7 +262,8 @@
         "ADD-CALENDAR": "Zum Kalender hinzufügen",
         "CHANGE-TEXT": "Möchten Sie die Daten oder die Anzahl der Gäste ändern? Schreiben Sie uns, und wir prüfen es gemeinsam mit Ihnen.",
         "CHANGE-BUTTON": "Änderung anfragen",
-        "CHANGE-SUBJECT": "Änderung der Buchung {{code}}"
+        "CHANGE-SUBJECT": "Änderung der Buchung {{code}}",
+        "DISCOUNT-CODE": "Rabattcode {{code}}"
     },
     "COOKIES": {
         "TITLE": "Cookies",

@@ -128,6 +128,11 @@
             <span>Descuento aplicado</span><span>-{{ r.descuento_aplicado }}%</span>
           </div>
         }
+        @if (r.descuento_codigo) {
+          <div class="detail-row discount-row">
+            <span>Código {{ r.codigo_descuento }}</span><span>-{{ r.descuento_codigo | number:'1.2-2' }} €</span>
+          </div>
+        }
         <!-- Refunded: the refunded amount goes next to the status, and separately the amount withheld,
         which is what has to match what Stripe kept -->
         @if (r.estado_pago === 'reembolsado' && gastosRetenidos(r) > 0) {

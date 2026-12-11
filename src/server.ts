@@ -22,6 +22,7 @@ import contactRouter from './api/contact.routes.js';
 import icalRouter from './api/ical.routes.js';
 import configuracionRouter from './api/configuracion.routes.js';
 import resenasRouter from './api/resenas.routes.js';
+import codigosRouter from './api/codigos.routes.js';
 import stripeRouter, { reconciliarReservasPendientes } from './api/stripe.routes.js';
 import { registrarLectorTraducciones } from './app/traducciones-ssr.js';
 import { pool } from './db.js';
@@ -178,6 +179,7 @@ app.use('/api/contact', contactRouter);
 app.use('/api/ical', icalRouter);
 app.use('/api/configuracion', configuracionRouter);
 app.use('/api/resenas', resenasRouter);
+app.use('/api/codigos', codigosRouter);
 
 // Health check for the deploy script and the uptime monitor. It renders nothing and calls
 // nothing external: it only proves that this process answers and reaches the database.

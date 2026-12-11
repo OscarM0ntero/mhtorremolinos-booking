@@ -91,6 +91,12 @@
               <strong>−{{ d.descuento | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
             </div>
           }
+          @if (d.codigoDescuento) {
+            <div class="manage-row descuento-row">
+              <span>{{ 'MANAGE.DISCOUNT-CODE' | translate: { code: d.codigoDescuento } }}</span>
+              <strong>−{{ d.descuentoCodigo | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+            </div>
+          }
           @if (d.mascota > 0) {
             <div class="manage-row">
               <span>{{ 'MANAGE.PET-FEE' | translate: { n: d.noches } }}</span>

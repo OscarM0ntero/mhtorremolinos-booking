@@ -140,6 +140,20 @@
         "MAX-NIGHTS-ERROR": "Stays of up to {{max}} nights can be booked online.",
         "LONG-STAY": "More than {{max}} nights, such as a winter in the sun?",
         "LONG-STAY-LINK": "Write to us for a price",
+        "CODE-QUESTION": "Have a discount code?",
+        "CODE-LABEL": "Discount code",
+        "CODE-APPLY": "Apply",
+        "CODE-REMOVE": "Remove",
+        "CODE-APPLIED": "Code {{code}}",
+        "CODE-NEED-DATES": "Choose the dates of your stay first.",
+        "CODE-NO_EXISTE": "That code does not exist or is no longer active.",
+        "CODE-CADUCADO": "This code can no longer be used.",
+        "CODE-FECHAS": "This code is not valid for these dates.",
+        "CODE-MIN_NOCHES": "This code needs a stay of at least {{n}} nights.",
+        "CODE-AGOTADO": "This code has already been used the maximum number of times.",
+        "CODE-NO_CANCELABLE": "This code is not valid with the non-refundable rate; you can use it with the flexible rate.",
+        "CODE-LIMITE": "Too many attempts. Please try again in a few minutes.",
+        "CODE-ERROR": "The code could not be checked. Please try again.",
         "RATE-LONG-STAY": "Stays of more than {{n}} nights can only be booked with the non-refundable rate."
     },
     "CONTACT": {
@@ -248,7 +262,8 @@
         "ADD-CALENDAR": "Add to calendar",
         "CHANGE-TEXT": "Would you like to change the dates or the number of guests? Write to us and we will look at it with you.",
         "CHANGE-BUTTON": "Request a change",
-        "CHANGE-SUBJECT": "Change to booking {{code}}"
+        "CHANGE-SUBJECT": "Change to booking {{code}}",
+        "DISCOUNT-CODE": "Discount code {{code}}"
     },
     "COOKIES": {
         "TITLE": "Cookies",
