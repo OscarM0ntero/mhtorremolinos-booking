@@ -368,5 +368,29 @@
         "SEE": "See the frequently asked questions",
         "MORE": "Can't find what you are looking for?",
         "MORE-LINK": "Write to us"
+    },
+    "OFFER": {
+        "TITLE": "Your personal offer",
+        "INTRO-NAME": "Hi {{name}}, these dates are held for you until {{date}}.",
+        "INTRO": "These dates are held for you until {{date}}.",
+        "STAY": "Your stay",
+        "PRICE": "Price",
+        "ACCOMMODATION": "Accommodation · {{n}} nights",
+        "PET": "Pet (whole stay)",
+        "PET-CHECK": "I am bringing my pet (+{{price}})",
+        "CONDITIONS": "Conditions of the offer",
+        "DETAILS": "Your details",
+        "NON-CANCELABLE": "Non-refundable: this booking cannot be cancelled or refunded.",
+        "ACCEPT-WITH-CONDITIONS": "I have read and accept the conditions of this offer and the",
+        "NOT-FOUND-TITLE": "We could not find this offer",
+        "NOT-FOUND-TEXT": "Check the link in the email or write to us.",
+        "UNAVAILABLE-TITLE": "This offer is no longer available",
+        "UNAVAILABLE-TEXT": "It has expired or been withdrawn. Write to us and we will prepare another one.",
+        "PAID-TITLE": "Offer booked",
+        "PAID-TEXT": "This offer has been paid and the booking is confirmed. You have all the details in the confirmation email.",
+        "PROCESSING-TITLE": "Payment received",
+        "PROCESSING-TEXT": "You will receive the booking confirmation by email in a few minutes.",
+        "VIEW-BOOKING": "View my booking",
+        "PAYMENT-ERROR": "The payment could not be started. Try again or write to us."
     }
 }

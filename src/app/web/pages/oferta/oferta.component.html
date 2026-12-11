@@ -1,0 +1,154 @@
+<!-- Custom offer: a closed price for some dates, booked and paid from here -->
+<div class="spacer-big"></div>
+
+<div class="oferta-page">
+
+  @if (cargando) {
+    <p class="oferta-cargando">{{ 'MANAGE.LOADING' | translate }}</p>
+  }
+
+  @if (!cargando && noEncontrada) {
+    <div class="oferta-card oferta-aviso">
+      <h1>{{ 'OFFER.NOT-FOUND-TITLE' | translate }}</h1>
+      <p>{{ 'OFFER.NOT-FOUND-TEXT' | translate }}</p>
+      <a [routerLink]="idioma.ruta('/contact')" mat-stroked-button>{{ 'NAVBAR.CONTACT' | translate }}</a>
+    </div>
+  }
+
+  @if (oferta; as o) {
+    @if (pagoRecibido || o.estado === 'pagada') {
+      <div class="oferta-card oferta-aviso">
+        <div class="oferta-check" aria-hidden="true">✓</div>
+        <h1>{{ (o.estado === 'pagada' ? 'OFFER.PAID-TITLE' : 'OFFER.PROCESSING-TITLE') | translate }}</h1>
+        <p>{{ (o.estado === 'pagada' ? 'OFFER.PAID-TEXT' : 'OFFER.PROCESSING-TEXT') | translate }}</p>
+        @if (o.token_reserva) {
+          <a [routerLink]="idioma.ruta('/booking/' + o.token_reserva)" mat-flat-button color="primary">{{ 'OFFER.VIEW-BOOKING' | translate }}</a>
+        }
+      </div>
+    } @else if (o.estado !== 'pendiente') {
+      <div class="oferta-card oferta-aviso">
+        <h1>{{ 'OFFER.UNAVAILABLE-TITLE' | translate }}</h1>
+        <p>{{ 'OFFER.UNAVAILABLE-TEXT' | translate }}</p>
+        <a [routerLink]="idioma.ruta('/contact')" mat-stroked-button>{{ 'NAVBAR.CONTACT' | translate }}</a>
+      </div>
+    } @else {
+      <header class="oferta-header">
+        <h1>{{ 'OFFER.TITLE' | translate }}</h1>
+        <p>
+          @if (o.cliente_nombre) {
+            {{ 'OFFER.INTRO-NAME' | translate: { name: o.cliente_nombre, date: fecha(o.caduca) } }}
+          } @else {
+            {{ 'OFFER.INTRO' | translate: { date: fecha(o.caduca) } }}
+          }
+        </p>
+      </header>
+
+      <form #formulario="ngForm" class="oferta-grid" (ngSubmit)="pagar(formulario)" novalidate>
+        <!-- The offer -->
+        <section class="oferta-card">
+          <h2 class="oferta-card-titulo">{{ 'OFFER.STAY' | translate }}</h2>
+          <div class="fila"><span>Check-in</span><strong>{{ fecha(o.fecha_inicio) }} · {{ horaCheckin }}</strong></div>
+          <div class="fila"><span>Check-out</span><strong>{{ fecha(o.fecha_fin) }} · {{ horaCheckout }}</strong></div>
+          <div class="fila"><span>{{ 'BOOKING.NIGHTS' | translate }}</span><strong>{{ o.noches }}</strong></div>
+          <p class="tarifa" [class.no-cancelable]="o.tipo_tarifa === 'no_cancelable'">
+            @if (o.tipo_tarifa === 'cancelable') {
+              {{ 'BOOKING.CANCEL-UNTIL' | translate: { date: fecha(o.fecha_limite_cancelacion, { day: '2-digit', month: '2-digit', year: 'numeric' }) } }}
+            } @else {
+              {{ 'OFFER.NON-CANCELABLE' | translate }}
+            }
+          </p>
+
+          <h2 class="oferta-card-titulo">{{ 'OFFER.PRICE' | translate }}</h2>
+          <div class="fila"><span>{{ 'OFFER.ACCOMMODATION' | translate: { n: o.noches } }}</span><strong>{{ o.precio_total | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+          @if (form.conMascota && o.mascota_permitida) {
+            <div class="fila"><span>{{ 'OFFER.PET' | translate }}</span><strong>{{ o.precio_mascota | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+          }
+          <div class="fila fila-suave">
+            @if (o.iva_pct > 0) {
+              <span>{{ 'BOOKING.VAT-INCLUDED' | translate: { pct: o.iva_pct } }}</span><span>{{ ivaImporte | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</span>
+            } @else {
+              <span>{{ 'BOOKING.VAT' | translate }}</span><span>0,00 €</span>
+            }
+          </div>
+          <div class="fila fila-total"><strong>{{ 'BOOKING.TOTAL' | translate }}</strong><strong>{{ total | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong></div>
+          @if (o.tipo_tarifa === 'cancelable' && comision > 0) {
+            <p class="nota">{{ 'BOOKING.FEE-WARN' | translate: { pct: o.comision_cancelacion_pct, amount: (comision | number:'1.2-2') } }}</p>
+          }
+
+          @if (o.condiciones) {
+            <h2 class="oferta-card-titulo">{{ 'OFFER.CONDITIONS' | translate }}</h2>
+            <p class="condiciones">{{ o.condiciones }}</p>
+          }
+        </section>
+
+        <!-- The guest -->
+        <section class="oferta-card">
+          <h2 class="oferta-card-titulo">{{ 'OFFER.DETAILS' | translate }}</h2>
+          <div class="campos">
+            <mat-form-field appearance="fill">
+              <mat-label>{{ 'BOOKING.NAME' | translate }}</mat-label>
+              <input matInput name="nombre" [(ngModel)]="form.nombre" required autocomplete="given-name" />
+            </mat-form-field>
+            <mat-form-field appearance="fill">
+              <mat-label>{{ 'BOOKING.LAST-NAME' | translate }}</mat-label>
+              <input matInput name="apellidos" [(ngModel)]="form.apellidos" required autocomplete="family-name" />
+            </mat-form-field>
+            <mat-form-field appearance="fill" class="ancho">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" name="email" [(ngModel)]="form.email" required email autocomplete="email" />
+            </mat-form-field>
+            <div class="tlf-container ancho">
+              <app-selector-pais class="pre" idCampo="oferta-prefijo" [prefijo]="form.prefijo"
+                (prefijoChange)="form.prefijo = $event"></app-selector-pais>
+              <mat-form-field appearance="fill" class="tlf">
+                <mat-label>{{ 'BOOKING.PHONE' | translate }}</mat-label>
+                <input matInput name="telefono" type="tel" [(ngModel)]="form.telefono" required autocomplete="tel-national" />
+              </mat-form-field>
+            </div>
+            <mat-form-field appearance="fill">
+              <mat-label>{{ 'BOOKING.GUESTS-LABEL' | translate }}</mat-label>
+              <mat-select name="huespedes" [(ngModel)]="form.huespedes">
+                @for (n of opcionesHuespedes; track n) {
+                  <mat-option [value]="n">{{ n }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint>{{ 'BOOKING.GUESTS-HINT' | translate }}</mat-hint>
+            </mat-form-field>
+          </div>
+          <div class="opciones">
+            <mat-checkbox name="conBebe" [(ngModel)]="form.conBebe">
+              {{ 'BOOKING.BABY-LABEL' | translate }} <span class="nota-inline">· {{ 'BOOKING.BABY-HINT' | translate }}</span>
+            </mat-checkbox>
+            @if (o.mascota_permitida) {
+              <mat-checkbox name="conMascota" [(ngModel)]="form.conMascota">
+                {{ 'OFFER.PET-CHECK' | translate: { price: (o.precio_mascota | currency:'EUR':'symbol':'1.0-2':'es-ES') } }}
+              </mat-checkbox>
+            }
+          </div>
+          <mat-form-field appearance="fill" class="nota-campo">
+            <mat-label>{{ 'BOOKING.NOTE' | translate }}</mat-label>
+            <textarea matInput name="nota" [(ngModel)]="form.nota" rows="3" maxlength="2000"></textarea>
+          </mat-form-field>
+
+          <div class="acepta">
+            <mat-checkbox name="aceptaCondiciones" [(ngModel)]="form.aceptaCondiciones">
+              {{ (o.condiciones ? 'OFFER.ACCEPT-WITH-CONDITIONS' : 'BOOKING.ACCEPT-TERMS') | translate }}
+              <a [href]="idioma.ruta('/legal') + '#booking'" target="_blank" rel="noopener">{{ 'BOOKING.TERMS-LINK' | translate }}</a>
+            </mat-checkbox>
+          </div>
+
+          @if (intento && faltan.length) {
+            <div class="faltan" role="alert">
+              <strong>{{ 'BOOKING.MISSING' | translate }}</strong> {{ faltan.join(', ') }}
+            </div>
+          }
+          <button mat-raised-button type="submit" class="boton-pagar" [disabled]="pagando">
+            <span>{{ 'BOOKING.PAY' | translate }}</span><span class="boton-pagar-precio">{{ total | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</span>
+          </button>
+        </section>
+      </form>
+    }
+  }
+</div>
+
+<div class="spacer-big"></div>

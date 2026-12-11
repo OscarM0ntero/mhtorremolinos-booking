@@ -14,6 +14,7 @@ import { PreguntasFrecuentesComponent } from './components/preguntas-frecuentes/
 import { RecoverPasswordComponent } from './pages/login/recover-password/recover-password.component';
 import { LoginMenuComponent } from './pages/login/login-menu/login-menu.component';
 import { ReservaTokenComponent } from './pages/reserva-token/reserva-token.component';
+import { OfertaComponent } from './pages/oferta/oferta.component';
 
 import { PublicGuard } from '../guards/public.guard';
 import { AdminGuard } from '../guards/admin.guard';
@@ -33,6 +34,7 @@ const routes: Routes = [
             { path: 'legal', component: LegalComponent, data: { seo: 'LEGAL' }, canActivate: [PublicGuard] },
             { path: 'faq', component: PreguntasFrecuentesComponent, data: { seo: 'FAQ' }, canActivate: [PublicGuard] },
             { path: 'booking/:token', component: ReservaTokenComponent, data: { seo: 'PRIVADA' }, canActivate: [PublicGuard] },
+            { path: 'offer/:token', component: OfertaComponent, data: { seo: 'PRIVADA' }, canActivate: [PublicGuard] },
             {
                 path: 'login',
                 component: LoginComponent,

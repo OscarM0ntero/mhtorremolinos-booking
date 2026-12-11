@@ -34,6 +34,7 @@ import { DisponibilidadComponent } from './pages/booking/components/disponibilid
 import { RecoverPasswordComponent } from './pages/login/recover-password/recover-password.component';
 import { LoginMenuComponent } from './pages/login/login-menu/login-menu.component';
 import { ReservaTokenComponent } from './pages/reserva-token/reserva-token.component';
+import { OfertaComponent } from './pages/oferta/oferta.component';
 import { CookieBannerComponent } from './pages/layout/components/cookie-banner/cookie-banner.component';
 import { SelectorPaisComponent } from './components/selector-pais/selector-pais.component';
 
@@ -58,6 +59,7 @@ registerLocaleData(localeEs);
         RecoverPasswordComponent,
         LoginMenuComponent,
         ReservaTokenComponent,
+        OfertaComponent,
         CookieBannerComponent,
         SelectorPaisComponent,
         // AdminModule and ClientModule are lazy-loaded → not declared here

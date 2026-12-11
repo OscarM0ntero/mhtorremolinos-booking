@@ -23,6 +23,7 @@ import icalRouter from './api/ical.routes.js';
 import configuracionRouter from './api/configuracion.routes.js';
 import resenasRouter from './api/resenas.routes.js';
 import codigosRouter from './api/codigos.routes.js';
+import ofertasRouter, { caducarOfertas } from './api/ofertas.routes.js';
 import stripeRouter, { reconciliarReservasPendientes } from './api/stripe.routes.js';
 import { registrarLectorTraducciones } from './app/traducciones-ssr.js';
 import { pool } from './db.js';
@@ -91,7 +92,7 @@ const URL_PUBLICA = (process.env['BASE_URL'] || 'https://www.mhtorremolinos.com'
 const PAGINAS_PUBLICAS = ['/', '/apartment', '/gallery', '/location', '/book', '/faq', '/contact', '/legal'];
 
 // Pages that are not to be listed, in every language
-const PRIVADAS = ['/admin', '/login', '/booking/'];
+const PRIVADAS = ['/admin', '/login', '/booking/', '/offer/'];
 
 app.get('/robots.txt', (_req, res) => {
 	const bloqueadas = IDIOMAS.flatMap(idioma => PRIVADAS.map(ruta => `Disallow: ${conPrefijo(ruta, idioma)}`));
@@ -180,6 +181,7 @@ app.use('/api/ical', icalRouter);
 app.use('/api/configuracion', configuracionRouter);
 app.use('/api/resenas', resenasRouter);
 app.use('/api/codigos', codigosRouter);
+app.use('/api/ofertas', ofertasRouter);
 
 // Health check for the deploy script and the uptime monitor. It renders nothing and calls
 // nothing external: it only proves that this process answers and reaches the database.
@@ -323,6 +325,10 @@ if (isMainModule(import.meta.url)) {
 	const INTERVALO_RECONCILIACION_MS = 15 * 60 * 1000; // 15 minutos
 	reconciliarReservasPendientes();
 	setInterval(reconciliarReservasPendientes, INTERVALO_RECONCILIACION_MS);
+
+	// Custom offers past their date give their held days back
+	caducarOfertas();
+	setInterval(caducarOfertas, INTERVALO_RECONCILIACION_MS);
 
 	// Calendar: fills in any missing days up to 12 months ahead (self-healing)
 	const INTERVALO_CALENDARIO_MS = 6 * 60 * 60 * 1000; // 6 horas

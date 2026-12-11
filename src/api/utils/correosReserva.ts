@@ -72,7 +72,9 @@ export function desglosePrecio(r: any) {
     const noches = nochesReserva(r);
     const total = Number(r.precio_total) || 0;
     const precioMascota = Number(r.precio_mascota_noche) || 0;
-    const mascota = r.mascota ? round2(noches * precioMascota) : 0;
+    // A custom offer sets one price for the pet for the whole stay instead of a price per night
+    const mascotaFija = r.importe_mascota !== null && r.importe_mascota !== undefined;
+    const mascota = r.mascota ? (mascotaFija ? Number(r.importe_mascota) || 0 : round2(noches * precioMascota)) : 0;
     const pct = Number(r.descuento_aplicado) || 0;
     // The discount code came off after the non-refundable discount, so it is added back first
     const descuentoCodigo = Number(r.descuento_codigo) || 0;
@@ -80,7 +82,7 @@ export function desglosePrecio(r: any) {
     const alojamiento = pct > 0 && pct < 100 ? round2(trasDescuento / (1 - pct / 100)) : trasDescuento;
     const descuento = round2(alojamiento - trasDescuento);
     return {
-        noches, alojamiento, descuentoPct: pct, descuento, mascota, precioMascota, total, iva: ivaIncluido(r),
+        noches, alojamiento, descuentoPct: pct, descuento, mascota, precioMascota, mascotaFija, total, iva: ivaIncluido(r),
         codigoDescuento: descuentoCodigo > 0 ? String(r.codigo_descuento || '') : null, descuentoCodigo
     };
 }
@@ -160,7 +162,9 @@ function filasPrecio(r: any, t: ReturnType<typeof textosEmail>, etiquetaTotal: s
     const filas: [string, string][] = [[t.alojamiento(d.noches), importeEmail(d.alojamiento, idioma)]];
     if (d.descuento > 0) filas.push([t.descuentoNoCancelable(porcentajeEmail(d.descuentoPct)), `−${importeEmail(d.descuento, idioma)}`]);
     if (d.codigoDescuento) filas.push([t.codigoDescuento(escaparHtml(d.codigoDescuento)), `−${importeEmail(d.descuentoCodigo, idioma)}`]);
-    if (d.mascota > 0) filas.push([t.suplementoMascota(d.noches, importeEmail(d.precioMascota, idioma)), importeEmail(d.mascota, idioma)]);
+    if (d.mascota > 0) {
+        filas.push([d.mascotaFija ? t.mascota : t.suplementoMascota(d.noches, importeEmail(d.precioMascota, idioma)), importeEmail(d.mascota, idioma)]);
+    }
     if (d.iva) {
         filas.push(d.iva.pct > 0
             ? [t.ivaIncluido(porcentajeEmail(d.iva.pct)), importeEmail(d.iva.importe, idioma)]
@@ -345,6 +349,39 @@ export function correoAcuseContacto(nombre: string, idioma?: string | null): Cor
     return { asunto: t.asuntoContacto, html };
 }
 
+// Custom offer sent from the panel. The link is the guest's private access to it.
+export function correoOferta(o: any, url: string, horas: { entrada: string; salida: string }): Correo {
+    const idioma = o.idioma;
+    const t = textosEmail(idioma);
+    const noches = nochesReserva(o);
+    const intro = o.cliente_nombre
+        ? `${t.hola(escaparHtml(o.cliente_nombre))} ${t.ofertaIntro}`
+        : t.ofertaIntro.charAt(0).toUpperCase() + t.ofertaIntro.slice(1);
+    const filas: [string, string][] = [
+        [t.checkIn, `${fechaLarga(o.fecha_inicio, idioma)} · ${t.desdeHora(horas.entrada)}`],
+        [t.checkOut, `${fechaLarga(o.fecha_fin, idioma)} · ${t.antesHora(horas.salida)}`],
+        [t.noches, String(noches)]
+    ];
+    const precio = filas.map(([e, v], i) => filaEmail(e, v, i % 2 === 0)).join('')
+        + filaTotal(t.ofertaPrecio, importeEmail(o.precio_total, idioma));
+    const mascota = o.mascota_permitida
+        ? `<p style="margin:8px 0 0;font-size:14px;color:#555;">${t.ofertaMascota(importeEmail(o.precio_mascota, idioma))}</p>` : '';
+    const condiciones = o.condiciones
+        ? `${seccion(t.ofertaCondiciones)}<p style="${P}white-space:pre-line;">${escaparHtml(o.condiciones)}</p>` : '';
+    const html = plantillaEmail(`
+        <h2 style="margin:0 0 8px;font-family:Georgia,serif;color:${VERDE};font-size:22px;">${t.ofertaTitulo}</h2>
+        <p style="${P}">${intro}</p>
+        ${tabla(precio)}
+        ${mascota}
+        ${politica({ ...o, cliente_idioma: idioma }, t)}
+        ${condiciones}
+        ${boton(url, t.ofertaBoton, t.ofertaCaduca(fechaCorta(o.caduca, idioma)))}
+        <p style="${P}">${t.ofertaNota}</p>
+        ${contacto(t.dudasGeneral)}
+    `, idioma);
+    return { asunto: t.asuntoOferta, html };
+}
+
 // ---- Administrator emails (Spanish) --------------------------------------------------------
 
 // Booking rows for the administrators' emails, with every guest-typed value escaped
@@ -361,6 +398,7 @@ export function filasAdmin(r: any, extra: [string, string][] = []): string {
         ['Tarifa', r.tipo_tarifa === 'no_cancelable' ? 'No cancelable' : 'Cancelable'],
         ...extra
     ];
+    if (r.id_oferta) filas.push(['Oferta personalizada', `#${r.id_oferta}`]);
     if (Number(r.descuento_codigo) > 0) filas.push(['Código de descuento', `${e(r.codigo_descuento || '')} (−${importeEmail(Number(r.descuento_codigo), 'es')})`]);
     if (r.nota_adicional) filas.push(['Nota', e(r.nota_adicional)]);
     return tabla(filas.map(([a, b], i) => filaEmail(a, b, i % 2 === 0)).join(''));

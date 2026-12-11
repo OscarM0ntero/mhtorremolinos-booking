@@ -773,12 +773,19 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
 
         // 6. When confirming: block the days and notify the guest
         if (estado === 'Confirmada') {
+            // A custom offer's days are held for it: they are taken too, and the offer is paid
             for (const fecha of dias) {
                 await pool.query(`
                     UPDATE disponibilidad
-                    SET estado = 'reservada', fuente = 'local', id_reserva = ?
-                    WHERE fecha = ? AND estado = 'disponible'
-                `, [id, fecha]);
+                    SET estado = 'reservada', fuente = 'local', id_reserva = ?, id_oferta = NULL
+                    WHERE fecha = ? AND (estado = 'disponible' OR (estado = 'cerrada' AND id_oferta = ?))
+                `, [id, fecha, reserva.id_oferta ?? null]);
+            }
+            if (reserva.id_oferta) {
+                await pool.query(
+                    `UPDATE ofertas SET estado = 'pagada', id_reserva = ? WHERE id_oferta = ? AND estado = 'pendiente'`,
+                    [id, reserva.id_oferta]
+                );
             }
 
             // Email to the guest: the same confirmation as after an online payment

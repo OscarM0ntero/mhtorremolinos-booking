@@ -197,6 +197,15 @@ seasonal let under the LAU, with its own contract and deposit. Stays longer than
 default) are only offered with the non-refundable rate, and the server refuses the flexible one; stays of more
 than 30 nights carry no VAT.
 
+Custom offers (`/admin/ofertas`, migration `024_ofertas.sql`) cover what the form does not: a closed price for
+some dates, for one guest (a long stay, or a price agreed by email). The panel sets the dates, the total, whether a
+pet can come and for how much (one price for the whole stay, `reservas.importe_mascota`), the rate, the offer's
+own conditions and how many days it lasts, and emails the private link `/offer/<token>` or copies it. While an
+offer is pending its days are closed with `disponibilidad.id_oferta` set, so the website and the channels (through
+the iCal export) stop selling them. The guest fills in their details and pays by card through Stripe Checkout;
+the payment webhook takes the held days, confirms the booking (`reservas.id_oferta`) and marks the offer as paid.
+An expired or withdrawn offer reopens only the days it still holds, and a payment for one is refunded.
+
 ## Background jobs
 
 They run inside the Node server, independently of incoming requests:
@@ -204,6 +213,7 @@ They run inside the Node server, independently of incoming requests:
 | Job | Interval | Purpose |
 |---|---|---|
 | `sincronizarIcal` | 15 min | Imports the Booking.com and Airbnb calendars. A channel's old blocks are only released once its new calendar has been downloaded and parsed |
+| `caducarOfertas` | 15 min | Expires custom offers past their date and reopens their days, unless the guest opened a payment in the last 35 minutes |
 | `reconciliarReservasPendientes` | 15 min | Asks Stripe about bookings still pending: confirms the ones actually paid (recovering lost webhooks) and cancels the ones whose checkout expired |
 | `asegurarCalendario` | 6 h | Makes sure every day exists up to 12 months ahead, filling any gap left while the server was stopped |
 | `mantenerCalendario` | 1 h | Marks confirmed bookings as `Finalizada` once their check-out day arrives, and closes days that can no longer be booked (it replaced the database events, dropped in `016_drop_eventos.sql`) |
@@ -245,7 +255,7 @@ from npm packages and served by the site, so no page asks Google Fonts for anyth
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `023_whatsapp_contacto.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `024_ofertas.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a
