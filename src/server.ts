@@ -22,6 +22,8 @@ import contactRouter from './api/contact.routes.js';
 import icalRouter from './api/ical.routes.js';
 import configuracionRouter from './api/configuracion.routes.js';
 import resenasRouter from './api/resenas.routes.js';
+import codigosRouter from './api/codigos.routes.js';
+import ofertasRouter, { caducarOfertas } from './api/ofertas.routes.js';
 import stripeRouter, { reconciliarReservasPendientes } from './api/stripe.routes.js';
 import { registrarLectorTraducciones } from './app/traducciones-ssr.js';
 import { pool } from './db.js';
@@ -87,10 +89,10 @@ registrarLectorTraducciones((idioma) => {
 // robots.txt and sitemap.xml. Until now both addresses fell through to the Angular app and
 // answered 200 with the home page as HTML, which crawlers read as an invalid robots.txt.
 const URL_PUBLICA = (process.env['BASE_URL'] || 'https://www.mhtorremolinos.com').replace(/\/+$/, '');
-const PAGINAS_PUBLICAS = ['/', '/apartamento', '/galeria', '/localizacion', '/reservar', '/contacto', '/legal'];
+const PAGINAS_PUBLICAS = ['/', '/apartment', '/gallery', '/location', '/book', '/faq', '/contact', '/legal'];
 
 // Pages that are not to be listed, in every language
-const PRIVADAS = ['/admin', '/iniciar-sesion', '/reserva/'];
+const PRIVADAS = ['/admin', '/login', '/booking/', '/offer/'];
 
 app.get('/robots.txt', (_req, res) => {
 	const bloqueadas = IDIOMAS.flatMap(idioma => PRIVADAS.map(ruta => `Disallow: ${conPrefijo(ruta, idioma)}`));
@@ -178,6 +180,8 @@ app.use('/api/contact', contactRouter);
 app.use('/api/ical', icalRouter);
 app.use('/api/configuracion', configuracionRouter);
 app.use('/api/resenas', resenasRouter);
+app.use('/api/codigos', codigosRouter);
+app.use('/api/ofertas', ofertasRouter);
 
 // Health check for the deploy script and the uptime monitor. It renders nothing and calls
 // nothing external: it only proves that this process answers and reaches the database.
@@ -227,6 +231,26 @@ app.use(express.static(browserDistFolder, {
 app.use((req, res, next) => {
 	console.log('[SSR] Request:', req.url);
 	next();
+});
+
+// The public pages used Spanish addresses until December 2026 ("/reservar", "/no/galeria"...). They
+// are now in English in every language; the old ones answer with a permanent redirect to the same
+// page, so links already shared, search results and the private booking links in emails sent
+// before the change keep working. The language prefix and the query string are kept.
+const RUTAS_ANTIGUAS: Record<string, string> = {
+	'apartamento': 'apartment', 'galeria': 'gallery', 'localizacion': 'location', 'contacto': 'contact',
+	'reservar': 'book', 'preguntas-frecuentes': 'faq', 'reserva': 'booking', 'iniciar-sesion': 'login',
+};
+
+app.use((req, res, next) => {
+	if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+	const segmentos = req.path.split('/');
+	// ["", "reservar", ...] or ["", "no", "reservar", ...]
+	const i = esIdioma(segmentos[1]) ? 2 : 1;
+	const nueva = RUTAS_ANTIGUAS[segmentos[i]];
+	if (!nueva) return next();
+	segmentos[i] = nueva;
+	return res.redirect(301, segmentos.join('/') + req.originalUrl.slice(req.path.length));
 });
 
 // Language of the Spanish (unprefixed) addresses. A visitor who chose a language in the selector
@@ -301,6 +325,10 @@ if (isMainModule(import.meta.url)) {
 	const INTERVALO_RECONCILIACION_MS = 15 * 60 * 1000; // 15 minutos
 	reconciliarReservasPendientes();
 	setInterval(reconciliarReservasPendientes, INTERVALO_RECONCILIACION_MS);
+
+	// Custom offers past their date give their held days back
+	caducarOfertas();
+	setInterval(caducarOfertas, INTERVALO_RECONCILIACION_MS);
 
 	// Calendar: fills in any missing days up to 12 months ahead (self-healing)
 	const INTERVALO_CALENDARIO_MS = 6 * 60 * 60 * 1000; // 6 horas

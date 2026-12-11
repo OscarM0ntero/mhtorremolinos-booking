@@ -11,7 +11,7 @@ picking the size for the screen, and it fades in over the poster once it is actu
     preload="none" aria-hidden="true" (playing)="videoReproduciendo = true"></video>
 
   <div class="hero-cta">
-    <button class="book-button" [routerLink]="['reservar']">{{ 'HOME.BOOK' | translate }}</button>
+    <button class="book-button" [routerLink]="['book']">{{ 'HOME.BOOK' | translate }}</button>
     <!-- The price comes raw from the DB and was shown as "90.00" (English decimal point and
     two decimals that are almost never needed). The number pipe formats it with the
     app's 'es' LOCALE_ID: 90 -> "90", 90.5 -> "90,5".
@@ -97,8 +97,21 @@ picking the size for the screen, and it fades in over the poster once it is actu
 
 <div class="spacer-big"></div>
 
+<!-- Winter and long stays: the page the winter campaigns point to (#invierno). Stays of more
+than max_noches are arranged by email, so it only invites to write. -->
+<section class="invierno" id="invierno">
+  <h2>{{ 'HOME.WINTER-TITLE' | translate }}</h2>
+  <p>{{ 'HOME.WINTER-TEXT' | translate }}</p>
+  <p class="invierno-largo">
+    {{ 'HOME.WINTER-LONG' | translate }}
+    <a [href]="idioma.ruta('/contact')">{{ 'HOME.WINTER-LINK' | translate }}</a>
+  </p>
+</section>
+
+<div class="spacer-big"></div>
+
 <div class="more-container">
-  <button [routerLink]="['apartamento']" class="more">
+  <button [routerLink]="['apartment']" class="more">
     <h3>{{ 'HOME.MORE' | translate }}</h3>
   </button>
 </div>

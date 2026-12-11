@@ -9,12 +9,12 @@ export const AdminGuard: CanActivateFn = () => {
 
 	if (!auth.isLoggedIn()) {
 		auth.logout();
-		router.navigate(['/iniciar-sesion']);
+		router.navigate(['/login']);
 		return false;
 	}
 
 	if (auth.getRol() !== 'administrador') {
-		router.navigate(['/iniciar-sesion']);
+		router.navigate(['/login']);
 		return false;
 	}
 

@@ -43,7 +43,7 @@
     <!-- Card header -->
     <div class="card-header">
       <div class="card-header-left">
-        <span class="booking-id">#{{ r.id_reserva }}</span>
+        <span class="booking-id">@if (r.codigo) {MH-{{ r.codigo }} · }#{{ r.id_reserva }}</span>
         <span class="booking-dates">
           {{ r.fecha_inicio | date:'dd MMM yyyy' }} → {{ r.fecha_fin | date:'dd MMM yyyy' }}
           <span class="nights-badge">{{ calcularNoches(r.fecha_inicio, r.fecha_fin) }} noches</span>
@@ -105,7 +105,13 @@
         <div class="detail-row">
           <span>Condiciones aceptadas</span>
           @if (r.condiciones_aceptadas) {
-            <span>{{ r.condiciones_aceptadas | date:'dd/MM/yyyy HH:mm' }}</span>
+            <span>
+              {{ r.condiciones_aceptadas | date:'dd/MM/yyyy HH:mm' }}
+              <!-- The wording itself, stored with the booking since migration 022 -->
+              @if (r.id_condiciones_version) {
+                · <button type="button" class="ver-condiciones" (click)="verCondiciones(r)">ver texto</button>
+              }
+            </span>
           }
           @if (!r.condiciones_aceptadas) {
             <span class="sin-constancia">sin constancia</span>
@@ -126,6 +132,11 @@
         @if (r.descuento_aplicado) {
           <div class="detail-row discount-row">
             <span>Descuento aplicado</span><span>-{{ r.descuento_aplicado }}%</span>
+          </div>
+        }
+        @if (r.descuento_codigo) {
+          <div class="detail-row discount-row">
+            <span>Código {{ r.codigo_descuento }}</span><span>-{{ r.descuento_codigo | number:'1.2-2' }} €</span>
           </div>
         }
         <!-- Refunded: the refunded amount goes next to the status, and separately the amount withheld,
@@ -187,7 +198,7 @@
     <div class="card-estado-acciones">
       @for (a of accionesEstado(r); track a) {
         <button mat-stroked-button
-          [class.btn-peligro]="a.peligro" (click)="cambiarEstado(r, a.estado)">
+          [class.btn-peligro]="a.peligro" (click)="cambiarEstado(r, a.estado, a.motivo)">
           <mat-icon>{{ a.icono }}</mat-icon> {{ a.etiqueta }}
         </button>
       }

@@ -6,6 +6,8 @@ import { AdminBookingManagerComponent } from './components/admin-booking-manager
 import { AdminUsersManagerComponent } from './components/admin-users-manager/admin-users-manager.component';
 import { AdminConfigManagerComponent } from './components/admin-config-manager/admin-config-manager.component';
 import { AdminResenasManagerComponent } from './components/admin-resenas-manager/admin-resenas-manager.component';
+import { AdminCodigosManagerComponent } from './components/admin-codigos-manager/admin-codigos-manager.component';
+import { AdminOfertasManagerComponent } from './components/admin-ofertas-manager/admin-ofertas-manager.component';
 import { AdminContentManagerComponent } from './components/admin-content-manager/admin-content-manager.component';
 import { ContentEditorComponent } from './components/content-editor/content-editor.component';
 import { AdminImagesManagerComponent } from './components/admin-images-manager/admin-images-manager.component';
@@ -25,6 +27,8 @@ const routes: Routes = [
             { path: 'usuarios', component: AdminUsersManagerComponent },
             { path: 'configuracion', component: AdminConfigManagerComponent },
             { path: 'resenas', component: AdminResenasManagerComponent },
+            { path: 'codigos', component: AdminCodigosManagerComponent },
+            { path: 'ofertas', component: AdminOfertasManagerComponent },
             {
                 path: 'textos',
                 component: AdminContentManagerComponent,
@@ -46,6 +50,7 @@ const routes: Routes = [
                     { path: 'inicio', component: ImagesListComponent, data: { page: 'home' } },
                     { path: 'apartamento', component: ImagesListComponent, data: { page: 'apartment' } },
                     { path: 'galeria', component: ImagesListComponent, data: { page: 'gallery' } },
+                    { path: 'contacto', component: ImagesListComponent, data: { page: 'contact' } },
                 ]
             },
         ]

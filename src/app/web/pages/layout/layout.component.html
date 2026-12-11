@@ -2,6 +2,10 @@
 <div class="layout">
   <section class="navbar-container">
     <div class="toolbar tablet-hide">
+      <a class="faq-icono" [routerLink]="idioma.ruta('/faq')" [attr.aria-label]="'NAVBAR.FAQ' | translate"
+        [title]="'NAVBAR.FAQ' | translate">
+        <span class="material-symbols-outlined" aria-hidden="true">help</span>
+      </a>
       <mat-select class="lang-select" [panelClass]="'lang-panel'" [value]="selectedLang"
         (selectionChange)="cambiarIdioma($event.value)" disableRipple>
         <mat-select-trigger>
@@ -28,10 +32,10 @@
         [routerLinkActiveOptions]="{ exact: true }">
         {{ 'NAVBAR.HOME' | translate }}
       </a>
-      <a class="nav-item" [routerLink]="['apartamento']" routerLinkActive="active-nav">
+      <a class="nav-item" [routerLink]="['apartment']" routerLinkActive="active-nav">
         {{ 'NAVBAR.APARTMENT' | translate }}
       </a>
-      <a class="nav-item" [routerLink]="['galeria']" routerLinkActive="active-nav">
+      <a class="nav-item" [routerLink]="['gallery']" routerLinkActive="active-nav">
         {{ 'NAVBAR.GALLERY' | translate }}
       </a>
     </div>
@@ -41,13 +45,13 @@
     </div>
 
     <div class="navbar-section right desktop-only">
-      <a class="nav-item" [routerLink]="['localizacion']" routerLinkActive="active-nav">
+      <a class="nav-item" [routerLink]="['location']" routerLinkActive="active-nav">
         {{ 'NAVBAR.LOCATION' | translate }}
       </a>
-      <a class="nav-item" [routerLink]="['reservar']" routerLinkActive="active-nav">
+      <a class="nav-item" [routerLink]="['book']" routerLinkActive="active-nav">
         {{ 'NAVBAR.BOOKING' | translate }}
       </a>
-      <a class="nav-item" [routerLink]="['contacto']" routerLinkActive="active-nav">
+      <a class="nav-item" [routerLink]="['contact']" routerLinkActive="active-nav">
         {{ 'NAVBAR.CONTACT' | translate }}
       </a>
     </div>
@@ -61,26 +65,28 @@
       <a class="nav-item" [routerLink]="idioma.ruta('/')" routerLinkActive="active-nav-mobile"
         [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileMenu()">{{ 'NAVBAR.HOME' | translate
       }}</a>
-      <a class="nav-item" [routerLink]="['apartamento']" routerLinkActive="active-nav-mobile"
+      <a class="nav-item" [routerLink]="['apartment']" routerLinkActive="active-nav-mobile"
         (click)="closeMobileMenu()">{{ 'NAVBAR.APARTMENT' |
         translate
       }}</a>
-      <a class="nav-item" [routerLink]="['galeria']" routerLinkActive="active-nav-mobile"
+      <a class="nav-item" [routerLink]="['gallery']" routerLinkActive="active-nav-mobile"
         (click)="closeMobileMenu()">{{
         'NAVBAR.GALLERY' | translate
       }}</a>
-      <a class="nav-item" [routerLink]="['localizacion']" routerLinkActive="active-nav-mobile"
+      <a class="nav-item" [routerLink]="['location']" routerLinkActive="active-nav-mobile"
         (click)="closeMobileMenu()">{{ 'NAVBAR.LOCATION' |
         translate
       }}</a>
-      <a class="nav-item" [routerLink]="['reservar']" routerLinkActive="active-nav-mobile"
+      <a class="nav-item" [routerLink]="['book']" routerLinkActive="active-nav-mobile"
         (click)="closeMobileMenu()">{{
         'NAVBAR.BOOKING' | translate
       }}</a>
-      <a class="nav-item" [routerLink]="['contacto']" routerLinkActive="active-nav-mobile"
+      <a class="nav-item" [routerLink]="['contact']" routerLinkActive="active-nav-mobile"
         (click)="closeMobileMenu()">{{
         'NAVBAR.CONTACT' | translate
       }}</a>
+      <a class="nav-item faq-menu" [routerLink]="idioma.ruta('/faq')" routerLinkActive="active-nav-mobile"
+        (click)="closeMobileMenu()">{{ 'NAVBAR.FAQ' | translate }}</a>
       @if (esAdmin) {
         <a class="nav-item" style="color: var(--color-neutral); background-color: var(--color-primary)"
         [routerLink]="['admin']" (click)="closeMobileMenu()">{{ 'NAVBAR.ADMIN' | translate }}</a>
@@ -121,6 +127,7 @@
 
     <div class="footer-section">
       <p>
+        <a class="legal" [routerLink]="idioma.ruta('/faq')">{{ 'NAVBAR.FAQ' | translate }}</a> |
         <a class="legal" [routerLink]="['legal']">{{ 'FOOTER.LEGAL' | translate }}</a> |
         <a class="legal" [routerLink]="['legal']" fragment="privacy">{{ 'FOOTER.PRIVACY' | translate }}</a> |
         <a class="legal" [routerLink]="['legal']" fragment="cookies">{{ 'FOOTER.COOKIES' | translate }}</a> |

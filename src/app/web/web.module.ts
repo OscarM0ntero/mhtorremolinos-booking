@@ -29,10 +29,12 @@ import { GridOverlayComponent } from './pages/home/components/grid-overlay/grid-
 import { SeoService } from '../services/seo.service';
 import { IdiomaService } from '../services/idioma.service';
 import { ResenasCarruselComponent } from './pages/home/components/resenas-carrusel/resenas-carrusel.component';
+import { PreguntasFrecuentesComponent } from './components/preguntas-frecuentes/preguntas-frecuentes.component';
 import { DisponibilidadComponent } from './pages/booking/components/disponibilidad/disponibilidad.component';
 import { RecoverPasswordComponent } from './pages/login/recover-password/recover-password.component';
 import { LoginMenuComponent } from './pages/login/login-menu/login-menu.component';
 import { ReservaTokenComponent } from './pages/reserva-token/reserva-token.component';
+import { OfertaComponent } from './pages/oferta/oferta.component';
 import { CookieBannerComponent } from './pages/layout/components/cookie-banner/cookie-banner.component';
 import { SelectorPaisComponent } from './components/selector-pais/selector-pais.component';
 import { SliderFotosComponent } from './components/slider-fotos/slider-fotos.component';
@@ -53,10 +55,12 @@ registerLocaleData(localeEs);
         LegalComponent,
         GridOverlayComponent,
         ResenasCarruselComponent,
+        PreguntasFrecuentesComponent,
         DisponibilidadComponent,
         RecoverPasswordComponent,
         LoginMenuComponent,
         ReservaTokenComponent,
+        OfertaComponent,
         CookieBannerComponent,
         SelectorPaisComponent,
         SliderFotosComponent,

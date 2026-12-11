@@ -8,7 +8,8 @@
         "CONTACT": "CONTACTO",
         "LOGIN": "INICIAR SESIÓN",
         "CLIENT": "MI CUENTA",
-        "ADMIN": "ADMIN"
+        "ADMIN": "ADMIN",
+        "FAQ": "Preguntas frecuentes"
     },
     "FOOTER": {
         "LEGAL": "Aviso Legal",
@@ -30,12 +31,22 @@
         "WELCOME": "Bienvenido a",
         "VACATION": "Para unas vacaciones ideales.",
         "MORE": "VER MÁS",
-        "FROM_PRICE": "Desde {{precio}}€/noche"
+        "FROM_PRICE": "Desde {{precio}}€/noche",
+        "WINTER-TITLE": "Invierno al sol",
+        "WINTER-TEXT": "Inviernos suaves, con máximas de unos 17 °C, y un apartamento preparado para ellos: aire acondicionado con calefacción, dos estufas extra, Wi-Fi, cocina equipada y lavadora.",
+        "WINTER-LONG": "Hasta dos meses puedes reservarlo aquí mismo. ¿Más tiempo? Escríbenos y te preparamos un precio.",
+        "WINTER-LINK": "Contactar"
     },
     "LOCATION": {
         "MAP_TITLE": "Mapa de la zona de M&H Torremolinos",
         "MAP_LOADING": "Cargando el mapa…",
-        "OPEN_MAP": "Abrir el mapa en Google Maps"
+        "OPEN_MAP": "Abrir el mapa en Google Maps",
+        "HOW-TITLE": "Cómo llegar",
+        "HOW-PLANE": "Desde el aeropuerto de Málaga: tren de Cercanías C1 dirección Fuengirola hasta Montemar Alto (unos 13 minutos; pasa cada 20 minutos aproximadamente). El apartamento está a 3 minutos a pie de la estación.",
+        "HOW-CAR": "En taxi o coche: unos 15 minutos desde el aeropuerto.",
+        "HOW-MALAGA": "Málaga centro: unos 25 minutos en el mismo tren C1.",
+        "HOW-BEACH": "Playa de La Carihuela: 700 m. Centro de Torremolinos: 1,2 km.",
+        "HOW-PARKING": "Aparcamiento público gratuito en las calles de alrededor."
     },
     "BOOKING": {
         "TITLE": "Reserva tu estancia",
@@ -135,11 +146,51 @@
         "PET-HINT": "+{{ price }} €/noche. Los perros de asistencia no pagan suplemento",
         "CAPACITY": "Capacidad: {{n}} huéspedes y 1 bebé en cuna. Se admite 1 mascota.",
         "LESS": "Quitar",
-        "MORE": "Añadir"
+        "MORE": "Añadir",
+        "VAT-INCLUDED": "IVA incluido ({{pct}} %)",
+        "VAT-NOTE-INCLUDED": "Precio final con IVA incluido.",
+        "CHOOSE-CHECKOUT-RANGE": "Ahora elige el día de salida (de {{min}} a {{max}} noches)",
+        "STAY-RANGE": "Estancias de {{min}} a {{max}} noches",
+        "MAX-NIGHTS-ERROR": "En la web se reservan estancias de hasta {{max}} noches.",
+        "LONG-STAY": "¿Más de {{max}} noches, por ejemplo un invierno al sol?",
+        "LONG-STAY-LINK": "Escríbenos y te preparamos un precio",
+        "CODE-QUESTION": "¿Tienes un código de descuento?",
+        "CODE-LABEL": "Código de descuento",
+        "CODE-APPLY": "Aplicar",
+        "CODE-REMOVE": "Quitar",
+        "CODE-APPLIED": "Código {{code}}",
+        "CODE-NEED-DATES": "Elige primero las fechas de tu estancia.",
+        "CODE-NO_EXISTE": "Ese código no existe o ya no está activo.",
+        "CODE-CADUCADO": "Este código ya no se puede usar.",
+        "CODE-FECHAS": "Este código no es válido para estas fechas.",
+        "CODE-MIN_NOCHES": "Este código necesita una estancia de al menos {{n}} noches.",
+        "CODE-AGOTADO": "Este código ya se ha usado el máximo de veces.",
+        "CODE-NO_CANCELABLE": "Este código no es válido con la tarifa no cancelable; puedes usarlo con la tarifa flexible.",
+        "CODE-LIMITE": "Demasiados intentos. Prueba de nuevo dentro de unos minutos.",
+        "CODE-ERROR": "No se ha podido comprobar el código. Inténtalo de nuevo.",
+        "DIRECT": "Reserva directamente con nosotros y consigue el mejor precio.",
+        "RATE-LONG-STAY": "Las estancias de más de {{n}} noches solo admiten la tarifa no cancelable."
     },
     "CONTACT": {
         "TITLE": "Formulario de contacto",
-        "HELP": "¿En que podemos ayudarle?"
+        "HELP": "¿En qué podemos ayudarte?",
+        "PAGE-TITLE": "Contacto",
+        "PHOTO-ALT": "El apartamento M&H Torremolinos",
+        "WHATSAPP": "Escríbenos por WhatsApp",
+        "LANGUAGES": "Escríbenos en el idioma que prefieras. Por teléfono hablamos español e inglés.",
+        "REPLY": "Te responderemos lo antes posible.",
+        "DATES": "Fechas aproximadas (opcional)",
+        "MISSING": "Para enviar falta:",
+        "MISSING-NAME": "tu nombre",
+        "MISSING-EMAIL": "un email válido",
+        "MISSING-MESSAGE": "tu mensaje",
+        "SHORTCUTS": "Quizá te ayude",
+        "SHORTCUT-FAQ": "Horarios, mascotas, cuna, piscina, cancelaciones…",
+        "SHORTCUT-BOOK-TITLE": "Disponibilidad y precios",
+        "SHORTCUT-BOOK": "Mira los días libres y el precio exacto de tus fechas.",
+        "SHORTCUT-LOCATION-TITLE": "Cómo llegar",
+        "SHORTCUT-LOCATION": "Desde el aeropuerto, en tren o en coche.",
+        "LONG-STAY": "¿Más de dos meses? Indícanos las fechas y te preparamos un precio."
     },
     "LEGAL": {
         "INFO": "INFORMACIÓN LEGAL"
@@ -172,7 +223,7 @@
     },
     "SNACKBAR": {
         "VALID-EMAIL": "Introduce un correo válido",
-        "IF-VALID-EMAIL": "Si el correo está registrado, se enviará una nueva contraseña",
+        "IF-VALID-EMAIL": "Si el correo está registrado, te enviaremos un enlace para restablecer la contraseña",
         "VALID-EMAIL-ERROR": "Error al intentar recuperar la contraseña",
         "STATE-UPDATE-SUCCESS": "Estado actualizado correctamente",
         "STATE-UPDATE-ERROR": "Error al actualizar estado",
@@ -229,7 +280,22 @@
         "INCLUSIVE": "incluido",
         "AMOUNT-PAID": "Importe pagado",
         "WILL-REFUND": "Se te devolverá",
-        "CANCEL-UNDO-WARNING": "Esta acción no se puede deshacer."
+        "CANCEL-UNDO-WARNING": "Esta acción no se puede deshacer.",
+        "CODE": "Nº de reserva",
+        "ACCOMMODATION": "Alojamiento ({{n}} noches)",
+        "DISCOUNT": "Descuento tarifa no cancelable ({{pct}}%)",
+        "PET-FEE": "Mascota ({{n}} noches)",
+        "BABY": "Bebé (cuna)",
+        "PET": "Mascota",
+        "ARRIVAL": "Llegada",
+        "ADDRESS": "Dirección",
+        "MAP": "Ver en Google Maps",
+        "CHECKIN-ONLINE": "Unos días antes de la llegada te enviaremos un enlace de Hola Huésped para completar en línea el registro de viajeros, obligatorio en España.",
+        "ADD-CALENDAR": "Añadir al calendario",
+        "CHANGE-TEXT": "¿Quieres cambiar las fechas o el número de huéspedes? Escríbenos y lo revisamos contigo.",
+        "CHANGE-BUTTON": "Pedir un cambio",
+        "CHANGE-SUBJECT": "Cambio en la reserva {{code}}",
+        "DISCOUNT-CODE": "Código de descuento {{code}}"
     },
     "COOKIES": {
         "TITLE": "Cookies",
@@ -271,6 +337,10 @@
         "NOT_FOUND": {
             "TITLE": "Página no encontrada | M&H Torremolinos",
             "DESCRIPTION": "La página que buscas no existe o ha cambiado de dirección."
+        },
+        "FAQ": {
+            "TITLE": "Preguntas frecuentes | M&H Torremolinos",
+            "DESCRIPTION": "Entrada y salida, cómo llegar desde el aeropuerto, aparcamiento, mascotas, piscina, cuna, cancelación y más sobre el apartamento M&H Torremolinos."
         }
     },
     "SLIDER": {
@@ -282,5 +352,58 @@
         "PLAY": "Reanudar el pase de fotos",
         "APARTMENT": "Fotos del apartamento",
         "POOL": "Fotos de la piscina y la urbanización"
+    },
+    "FAQ": {
+        "TITLE": "Preguntas frecuentes",
+        "CHECKIN-Q": "¿A qué hora son la entrada y la salida?",
+        "CHECKIN-A": "La entrada es a partir de las {{checkin}} y la salida, antes de las {{checkout}}. Unos días antes de llegar te enviamos un enlace para hacer en línea el registro de viajeros que exige la ley, y te damos las indicaciones para entrar.",
+        "ARRIVAL-Q": "¿Cómo llego desde el aeropuerto de Málaga?",
+        "ARRIVAL-A": "En tren de Cercanías, línea C1 dirección Fuengirola: desde la estación del aeropuerto hasta Montemar Alto son unos 13 minutos, y desde allí el apartamento está a 3 minutos a pie. En taxi o coche se tarda unos 15 minutos.",
+        "ARRIVAL-LINK": "Ver cómo llegar",
+        "PARKING-Q": "¿Hay aparcamiento?",
+        "PARKING-A": "Sí, hay aparcamiento público gratuito en las calles de alrededor del apartamento.",
+        "PET-Q": "¿Puedo traer a mi mascota?",
+        "PET-A": "Sí, se admite una mascota (perro, gato u otro animal doméstico) por reserva. Indícalo al reservar; el suplemento es de {{mascota}} € por noche. Los perros de asistencia no pagan suplemento.",
+        "BABY-Q": "¿Cuántas personas caben? ¿Y con un bebé?",
+        "BABY-A": "Hasta 5 huéspedes, más un bebé menor de 3 años que duerme en cuna. La cuna es gratuita; indícalo al reservar.",
+        "POOL-Q": "¿Cuándo está abierta la piscina?",
+        "POOL-A": "La piscina es de la urbanización. Su temporada oficial va del 1 de junio a finales de septiembre, aunque normalmente está lista desde mayo y hasta finales de octubre, según el tiempo.",
+        "WINTER-Q": "¿El apartamento está preparado para el invierno?",
+        "WINTER-A": "Sí. El aire acondicionado también da calor y en invierno hay además dos estufas portátiles. Hay Wi-Fi, cocina equipada y lavadora.",
+        "STAY-Q": "¿Cuántas noches puedo reservar?",
+        "STAY-A": "Desde {{minNoches}} hasta {{maxNoches}} noches en la web. Las estancias de más de {{maxCancelable}} noches solo admiten la tarifa no cancelable. Si quieres quedarte más tiempo, escríbenos y te preparamos un precio.",
+        "STAY-LINK": "Escríbenos",
+        "CANCEL-Q": "¿Puedo cancelar?",
+        "CANCEL-A": "Con la tarifa flexible puedes cancelar hasta {{dias}} días antes de la entrada y te devolvemos lo pagado menos un {{comision}} % de gastos de cancelación. La tarifa no cancelable es más barata, pero no admite devoluciones. Para estancias de más de {{maxCancelable}} noches solo está la no cancelable. Al elegir las fechas verás la fecha exacta.",
+        "DIRECT-Q": "¿Por qué reservar aquí y no en una plataforma?",
+        "DIRECT-A": "Porque te sale más barato: las plataformas de reserva cobran comisiones, tanto al huésped como al alojamiento, y al reservar aquí no las pagas. Además, tratas directamente con nosotros.",
+        "QUESTIONS": "¿Tienes alguna duda?",
+        "SEE": "Consulta las preguntas frecuentes",
+        "MORE": "¿No encuentras lo que buscas?",
+        "MORE-LINK": "Escríbenos"
+    },
+    "OFFER": {
+        "TITLE": "Tu oferta personalizada",
+        "INTRO-NAME": "Hola {{name}}, estas fechas están reservadas para ti hasta el {{date}}.",
+        "INTRO": "Estas fechas están reservadas para ti hasta el {{date}}.",
+        "STAY": "Tu estancia",
+        "PRICE": "Precio",
+        "ACCOMMODATION": "Alojamiento · {{n}} noches",
+        "PET": "Mascota (toda la estancia)",
+        "PET-CHECK": "Vengo con mi mascota (+{{price}})",
+        "CONDITIONS": "Condiciones de la oferta",
+        "DETAILS": "Tus datos",
+        "NON-CANCELABLE": "No cancelable: esta reserva no admite cancelación ni reembolso.",
+        "ACCEPT-WITH-CONDITIONS": "He leído y acepto las condiciones de esta oferta y las",
+        "NOT-FOUND-TITLE": "No encontramos esta oferta",
+        "NOT-FOUND-TEXT": "Comprueba el enlace del correo o escríbenos.",
+        "UNAVAILABLE-TITLE": "Esta oferta ya no está disponible",
+        "UNAVAILABLE-TEXT": "Ha caducado o se ha retirado. Escríbenos y te preparamos otra.",
+        "PAID-TITLE": "Oferta reservada",
+        "PAID-TEXT": "Esta oferta ya está pagada y la reserva confirmada. Tienes todos los datos en el correo de confirmación.",
+        "PROCESSING-TITLE": "Pago recibido",
+        "PROCESSING-TEXT": "En unos minutos te llegará la confirmación de la reserva por correo.",
+        "VIEW-BOOKING": "Ver mi reserva",
+        "PAYMENT-ERROR": "No se ha podido iniciar el pago. Inténtalo de nuevo o escríbenos."
     }
 }

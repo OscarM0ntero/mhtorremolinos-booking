@@ -8,7 +8,8 @@
         "CONTACT": "CONTACT",
         "LOGIN": "LOGIN",
         "CLIENT": "MY ACCOUNT",
-        "ADMIN": "ADMIN"
+        "ADMIN": "ADMIN",
+        "FAQ": "FAQ"
     },
     "FOOTER": {
         "LEGAL": "Legal Notice",
@@ -30,12 +31,22 @@
         "WELCOME": "Welcome to",
         "VACATION": "For an ideal vacation.",
         "MORE": "SEE MORE",
-        "FROM_PRICE": "From {{precio}}€/night"
+        "FROM_PRICE": "From {{precio}}€/night",
+        "WINTER-TITLE": "Winter in the sun",
+        "WINTER-TEXT": "Mild winters, with highs of around 17 °C, and an apartment ready for them: air conditioning that also heats, two extra heaters, Wi-Fi, a fitted kitchen and a washing machine.",
+        "WINTER-LONG": "You can book up to two months right here. Longer? Write to us and we will prepare a price for you.",
+        "WINTER-LINK": "Contact us"
     },
     "LOCATION": {
         "MAP_TITLE": "Map of the area around M&H Torremolinos",
         "MAP_LOADING": "Loading the map…",
-        "OPEN_MAP": "Open the map in Google Maps"
+        "OPEN_MAP": "Open the map in Google Maps",
+        "HOW-TITLE": "How to get here",
+        "HOW-PLANE": "From Málaga airport: Cercanías train C1 towards Fuengirola to Montemar Alto (about 13 minutes; roughly every 20 minutes). The apartment is a 3-minute walk from the station.",
+        "HOW-CAR": "By taxi or car: about 15 minutes from the airport.",
+        "HOW-MALAGA": "Málaga city centre: about 25 minutes on the same C1 train.",
+        "HOW-BEACH": "La Carihuela beach: 700 m. Torremolinos centre: 1.2 km.",
+        "HOW-PARKING": "Free public parking in the surrounding streets."
     },
     "BOOKING": {
         "TITLE": "Book your stay",
@@ -135,11 +146,51 @@
         "PET-HINT": "+{{ price }} €/night. Assistance dogs stay at no extra charge",
         "CAPACITY": "Capacity: {{n}} guests plus 1 baby in a cot. 1 pet allowed.",
         "LESS": "Remove",
-        "MORE": "Add"
+        "MORE": "Add",
+        "VAT-INCLUDED": "VAT included ({{pct}} %)",
+        "VAT-NOTE-INCLUDED": "Final price, VAT included.",
+        "CHOOSE-CHECKOUT-RANGE": "Now choose your check-out day ({{min}} to {{max}} nights)",
+        "STAY-RANGE": "Stays of {{min}} to {{max}} nights",
+        "MAX-NIGHTS-ERROR": "Stays of up to {{max}} nights can be booked online.",
+        "LONG-STAY": "More than {{max}} nights, such as a winter in the sun?",
+        "LONG-STAY-LINK": "Write to us for a price",
+        "CODE-QUESTION": "Have a discount code?",
+        "CODE-LABEL": "Discount code",
+        "CODE-APPLY": "Apply",
+        "CODE-REMOVE": "Remove",
+        "CODE-APPLIED": "Code {{code}}",
+        "CODE-NEED-DATES": "Choose the dates of your stay first.",
+        "CODE-NO_EXISTE": "That code does not exist or is no longer active.",
+        "CODE-CADUCADO": "This code can no longer be used.",
+        "CODE-FECHAS": "This code is not valid for these dates.",
+        "CODE-MIN_NOCHES": "This code needs a stay of at least {{n}} nights.",
+        "CODE-AGOTADO": "This code has already been used the maximum number of times.",
+        "CODE-NO_CANCELABLE": "This code is not valid with the non-refundable rate; you can use it with the flexible rate.",
+        "CODE-LIMITE": "Too many attempts. Please try again in a few minutes.",
+        "CODE-ERROR": "The code could not be checked. Please try again.",
+        "DIRECT": "Book directly with us for the best price.",
+        "RATE-LONG-STAY": "Stays of more than {{n}} nights can only be booked with the non-refundable rate."
     },
     "CONTACT": {
         "TITLE": "Contact Form",
-        "HELP": "How can we help you?"
+        "HELP": "How can we help you?",
+        "PAGE-TITLE": "Contact",
+        "PHOTO-ALT": "The M&H Torremolinos apartment",
+        "WHATSAPP": "Message us on WhatsApp",
+        "LANGUAGES": "Write to us in whichever language you prefer. On the phone we speak Spanish and English.",
+        "REPLY": "We will reply as soon as possible.",
+        "DATES": "Approximate dates (optional)",
+        "MISSING": "To send it, we still need:",
+        "MISSING-NAME": "your name",
+        "MISSING-EMAIL": "a valid email",
+        "MISSING-MESSAGE": "your message",
+        "SHORTCUTS": "This may help",
+        "SHORTCUT-FAQ": "Check-in times, pets, cot, pool, cancellations…",
+        "SHORTCUT-BOOK-TITLE": "Availability and prices",
+        "SHORTCUT-BOOK": "See the free days and the exact price for your dates.",
+        "SHORTCUT-LOCATION-TITLE": "Getting here",
+        "SHORTCUT-LOCATION": "From the airport, by train or by car.",
+        "LONG-STAY": "More than two months? Tell us your dates and we will prepare a price for you."
     },
     "LEGAL": {
         "INFO": "LEGAL INFORMATION"
@@ -172,7 +223,7 @@
     },
     "SNACKBAR": {
         "VALID-EMAIL": "Enter a valid email",
-        "IF-VALID-EMAIL": "If the email is registered, a new password will be sent",
+        "IF-VALID-EMAIL": "If the email is registered, we will send you a link to reset your password",
         "VALID-EMAIL-ERROR": "Error trying to recover the password",
         "STATE-UPDATE-SUCCESS": "Status updated successfully",
         "STATE-UPDATE-ERROR": "Error updating status",
@@ -229,7 +280,22 @@
         "INCLUSIVE": "inclusive",
         "AMOUNT-PAID": "Amount paid",
         "WILL-REFUND": "You will be refunded",
-        "CANCEL-UNDO-WARNING": "This cannot be undone."
+        "CANCEL-UNDO-WARNING": "This cannot be undone.",
+        "CODE": "Booking reference",
+        "ACCOMMODATION": "Accommodation ({{n}} nights)",
+        "DISCOUNT": "Non-refundable rate discount ({{pct}}%)",
+        "PET-FEE": "Pet ({{n}} nights)",
+        "BABY": "Baby (cot)",
+        "PET": "Pet",
+        "ARRIVAL": "Arrival",
+        "ADDRESS": "Address",
+        "MAP": "View on Google Maps",
+        "CHECKIN-ONLINE": "A few days before arrival we will send you a Hola Huésped link to complete the guest registration online, which is required in Spain.",
+        "ADD-CALENDAR": "Add to calendar",
+        "CHANGE-TEXT": "Would you like to change the dates or the number of guests? Write to us and we will look at it with you.",
+        "CHANGE-BUTTON": "Request a change",
+        "CHANGE-SUBJECT": "Change to booking {{code}}",
+        "DISCOUNT-CODE": "Discount code {{code}}"
     },
     "COOKIES": {
         "TITLE": "Cookies",
@@ -271,6 +337,10 @@
         "NOT_FOUND": {
             "TITLE": "Page not found | M&H Torremolinos",
             "DESCRIPTION": "The page you are looking for does not exist or has moved."
+        },
+        "FAQ": {
+            "TITLE": "Frequently asked questions | M&H Torremolinos",
+            "DESCRIPTION": "Check-in and check-out, getting there from the airport, parking, pets, pool, cot, cancellation and more about the M&H Torremolinos apartment."
         }
     },
     "SLIDER": {
@@ -282,5 +352,58 @@
         "PLAY": "Resume the slideshow",
         "APARTMENT": "Photos of the apartment",
         "POOL": "Photos of the pool and the grounds"
+    },
+    "FAQ": {
+        "TITLE": "Frequently asked questions",
+        "CHECKIN-Q": "What are the check-in and check-out times?",
+        "CHECKIN-A": "Check-in is from {{checkin}} and check-out is before {{checkout}}. A few days before you arrive we send you a link to complete online the guest registration required by law, together with the instructions to get in.",
+        "ARRIVAL-Q": "How do I get there from Málaga airport?",
+        "ARRIVAL-A": "By Cercanías commuter train, line C1 towards Fuengirola: from the airport station to Montemar Alto takes about 13 minutes, and the apartment is a 3-minute walk from there. By taxi or car it takes about 15 minutes.",
+        "ARRIVAL-LINK": "See how to get there",
+        "PARKING-Q": "Is there parking?",
+        "PARKING-A": "Yes, there is free public parking in the streets around the apartment.",
+        "PET-Q": "Can I bring my pet?",
+        "PET-A": "Yes, one pet (dog, cat or other domestic animal) is allowed per booking. Add it when you book; the supplement is €{{mascota}} per night. Assistance dogs do not pay a supplement.",
+        "BABY-Q": "How many people can stay? What about a baby?",
+        "BABY-A": "Up to 5 guests, plus a baby under 3 who sleeps in a cot. The cot is free; add it when you book.",
+        "POOL-Q": "When is the pool open?",
+        "POOL-A": "The pool belongs to the residential complex. Its official season runs from 1 June to the end of September, although it is usually ready from May until the end of October, depending on the weather.",
+        "WINTER-Q": "Is the apartment ready for winter?",
+        "WINTER-A": "Yes. The air conditioning also heats, and in winter there are two portable heaters as well. There is Wi-Fi, a fitted kitchen and a washing machine.",
+        "STAY-Q": "How many nights can I book?",
+        "STAY-A": "From {{minNoches}} to {{maxNoches}} nights on the website. Stays of more than {{maxCancelable}} nights can only be booked with the non-refundable rate. If you would like to stay longer, write to us and we will prepare a price for you.",
+        "STAY-LINK": "Write to us",
+        "CANCEL-Q": "Can I cancel?",
+        "CANCEL-A": "With the flexible rate you can cancel up to {{dias}} days before check-in and we refund what you paid minus a {{comision}} % cancellation fee. The non-refundable rate is cheaper but cannot be refunded. For stays of more than {{maxCancelable}} nights only the non-refundable rate is available. You will see the exact date when you choose your dates.",
+        "DIRECT-Q": "Why book here rather than on a platform?",
+        "DIRECT-A": "Because it is cheaper: booking platforms charge commissions to both the guest and the property, and when you book here you don't pay them. And you deal with us directly.",
+        "QUESTIONS": "Any questions?",
+        "SEE": "See the frequently asked questions",
+        "MORE": "Can't find what you are looking for?",
+        "MORE-LINK": "Write to us"
+    },
+    "OFFER": {
+        "TITLE": "Your personal offer",
+        "INTRO-NAME": "Hi {{name}}, these dates are held for you until {{date}}.",
+        "INTRO": "These dates are held for you until {{date}}.",
+        "STAY": "Your stay",
+        "PRICE": "Price",
+        "ACCOMMODATION": "Accommodation · {{n}} nights",
+        "PET": "Pet (whole stay)",
+        "PET-CHECK": "I am bringing my pet (+{{price}})",
+        "CONDITIONS": "Conditions of the offer",
+        "DETAILS": "Your details",
+        "NON-CANCELABLE": "Non-refundable: this booking cannot be cancelled or refunded.",
+        "ACCEPT-WITH-CONDITIONS": "I have read and accept the conditions of this offer and the",
+        "NOT-FOUND-TITLE": "We could not find this offer",
+        "NOT-FOUND-TEXT": "Check the link in the email or write to us.",
+        "UNAVAILABLE-TITLE": "This offer is no longer available",
+        "UNAVAILABLE-TEXT": "It has expired or been withdrawn. Write to us and we will prepare another one.",
+        "PAID-TITLE": "Offer booked",
+        "PAID-TEXT": "This offer has been paid and the booking is confirmed. You have all the details in the confirmation email.",
+        "PROCESSING-TITLE": "Payment received",
+        "PROCESSING-TEXT": "You will receive the booking confirmation by email in a few minutes.",
+        "VIEW-BOOKING": "View my booking",
+        "PAYMENT-ERROR": "The payment could not be started. Try again or write to us."
     }
 }

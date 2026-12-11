@@ -1,0 +1,169 @@
+<!-- Discount codes of the admin panel -->
+<h2>Códigos de descuento</h2>
+
+<div class="codigos-container">
+
+  @if (!creando && !editando) {
+    <p class="explicacion">
+      Un código descuenta un porcentaje o un importe fijo del <strong>alojamiento</strong> (nunca del suplemento de
+      mascota). Sirve en las dos tarifas; en la no cancelable se aplica después de su descuento, salvo que lo
+      desactives para esa tarifa. Cada reserva guarda el código y lo que descontó, así que cambiar o desactivar un código
+      no afecta a las reservas ya hechas.
+    </p>
+    <button mat-raised-button color="primary" (click)="nuevo()" class="btn-nuevo">
+      <mat-icon>add</mat-icon> Nuevo código
+    </button>
+
+    @if (codigos.length === 0) {
+      <div class="empty-state">Todavía no hay códigos.</div>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="codigos-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Descuento</th>
+              <th>Fechas</th>
+              <th>Usos</th>
+              <th>Reservado / descontado</th>
+              <th>Activo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of codigos; track c.id_codigo) {
+              <tr [class.inactivo]="!c.activo">
+                <td>
+                  <span class="codigo">{{ c.codigo }}</span>
+                  @if (c.campana) {
+                    <span class="nota">{{ c.campana }}</span>
+                  }
+                </td>
+                <td>
+                  {{ descuentoTexto(c) }}
+                  @if (!c.acumulable_no_cancelable) {
+                    <span class="nota">solo tarifa flexible</span>
+                  }
+                  @if (c.min_noches) {
+                    <span class="nota">mín. {{ c.min_noches }} noches</span>
+                  }
+                </td>
+                <td>
+                  <span class="fechas">Uso: {{ rango(c.valido_desde, c.valido_hasta) }}</span>
+                  <span class="fechas">Estancia: {{ rango(c.estancia_desde, c.estancia_hasta) }}</span>
+                </td>
+                <td>{{ c.usos || 0 }}{{ c.max_usos ? ' / ' + c.max_usos : '' }}</td>
+                <td>
+                  {{ (c.total_reservado || 0) | currency:'EUR':'symbol':'1.0-2':'es-ES' }} /
+                  {{ (c.total_descontado || 0) | currency:'EUR':'symbol':'1.0-2':'es-ES' }}
+                </td>
+                <td>
+                  <mat-slide-toggle [checked]="!!c.activo" (change)="alternarActivo(c)"
+                    [attr.aria-label]="'Activar o desactivar ' + c.codigo"></mat-slide-toggle>
+                </td>
+                <td class="acciones">
+                  <button mat-icon-button (click)="editar(c)" matTooltip="Editar">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  @if (!c.usos) {
+                    <button mat-icon-button (click)="eliminar(c)" matTooltip="Eliminar" color="warn">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  @if (creando || editando) {
+    <div class="codigo-form">
+      <h3>{{ editando ? 'Editar código' : 'Nuevo código' }}</h3>
+
+      <div class="form-row">
+        <mat-form-field>
+          <mat-label>Código</mat-label>
+          <input matInput [(ngModel)]="form.codigo" placeholder="VINTER27" maxlength="30" class="mayusculas" />
+          <mat-hint>Letras, números o guiones</mat-hint>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Campaña (opcional)</mat-label>
+          <input matInput [(ngModel)]="form.campana" placeholder="Instagram Noruega invierno" maxlength="80" />
+          <mat-hint>Para comparar resultados</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field class="small-field">
+          <mat-label>Tipo</mat-label>
+          <mat-select [(ngModel)]="form.tipo">
+            <mat-option value="porcentaje">Porcentaje</mat-option>
+            <mat-option value="fijo">Importe fijo</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field class="small-field">
+          <mat-label>{{ form.tipo === 'fijo' ? 'Importe' : 'Porcentaje' }}</mat-label>
+          <input matInput type="number" [(ngModel)]="form.valor" min="0" [max]="form.tipo === 'fijo' ? 100000 : 100" step="1" />
+          <span matSuffix>{{ form.tipo === 'fijo' ? '€' : '%' }}</span>
+        </mat-form-field>
+        <div class="toggle-field">
+          <mat-slide-toggle [(ngModel)]="form.acumulable_no_cancelable">
+            También en la tarifa no cancelable
+          </mat-slide-toggle>
+        </div>
+      </div>
+
+      <h4>Cuándo se puede usar <span class="nota">(día en que se hace la reserva)</span></h4>
+      <div class="form-row">
+        <mat-form-field class="small-field">
+          <mat-label>Desde</mat-label>
+          <input matInput type="date" [(ngModel)]="form.valido_desde" />
+        </mat-form-field>
+        <mat-form-field class="small-field">
+          <mat-label>Hasta</mat-label>
+          <input matInput type="date" [(ngModel)]="form.valido_hasta" />
+        </mat-form-field>
+      </div>
+
+      <h4>Para qué estancias <span class="nota">(todas las noches deben caer dentro)</span></h4>
+      <div class="form-row">
+        <mat-form-field class="small-field">
+          <mat-label>Desde</mat-label>
+          <input matInput type="date" [(ngModel)]="form.estancia_desde" />
+        </mat-form-field>
+        <mat-form-field class="small-field">
+          <mat-label>Hasta</mat-label>
+          <input matInput type="date" [(ngModel)]="form.estancia_hasta" />
+        </mat-form-field>
+        <mat-form-field class="small-field">
+          <mat-label>Mínimo de noches</mat-label>
+          <input matInput type="number" [(ngModel)]="form.min_noches" min="1" step="1" />
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field class="small-field">
+          <mat-label>Máximo de usos</mat-label>
+          <input matInput type="number" [(ngModel)]="form.max_usos" min="1" step="1" />
+          <mat-hint>Vacío = sin límite</mat-hint>
+        </mat-form-field>
+        <div class="toggle-field">
+          <mat-slide-toggle [(ngModel)]="form.activo">Activo</mat-slide-toggle>
+        </div>
+      </div>
+
+      <p class="nota">Las fechas vacías no limitan nada. Las reservas canceladas devuelven su uso.</p>
+
+      <div class="form-actions">
+        <button mat-raised-button color="primary" (click)="guardar()" [disabled]="!valido || guardando">
+          <mat-icon>save</mat-icon> Guardar
+        </button>
+        <button mat-button (click)="cancelar()">Cancelar</button>
+      </div>
+    </div>
+  }
+
+</div>

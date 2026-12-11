@@ -4,6 +4,9 @@ import { Observable } from 'rxjs';
 
 export interface Reserva {
 	id_reserva: number;
+	codigo?: string | null;
+	codigo_descuento?: string | null;
+	descuento_codigo?: number | null;
 	id_usuario: number;
 	fecha_inicio: string;
 	fecha_fin: string;
@@ -32,6 +35,7 @@ export interface Reserva {
 	token_acceso?: string;
 	// When the terms were accepted. NULL for bookings made before the checkbox existed.
 	condiciones_aceptadas?: string;
+	id_condiciones_version?: number | null;
 	// Private administrator note (never shown to the guest)
 	nota_admin?: string;
 	// Data of the active user (via JOIN, if the account exists)
@@ -50,6 +54,13 @@ export interface Reserva {
 	cliente_pais?: string;
 }
 
+export interface CodigoValido {
+	codigo: string;
+	tipo: 'porcentaje' | 'fijo';
+	valor: number;
+	acumulable_no_cancelable: boolean;
+}
+
 @Injectable({
 	providedIn: 'root'
 })
@@ -65,16 +76,27 @@ export class ReservasService {
 		return this.http.get<Reserva[]>('/api/reservas', { params });
 	}
 
+	/** Whether a discount code applies to a stay; the booking checks it again when it is made. */
+	validarCodigo(payload: { codigo: string; fechaInicio: string; fechaFin: string; tipo_tarifa: string; conDescuentoNoCancelable: boolean }): Observable<CodigoValido> {
+		return this.http.post<CodigoValido>('/api/codigos/validar', payload);
+	}
+
 	enviarReserva(payload: any): Observable<any> {
 		return this.http.post('/api/reservas', payload);
 	}
 
-	actualizarEstadoReserva(id: number, estado: string): Observable<any> {
-		return this.http.put(`/api/reservas/${id}/estado`, { estado });
+	/** motivo, for cancellations: 'cliente' (fees apply) or 'titular' (full refund) */
+	actualizarEstadoReserva(id: number, estado: string, motivo?: 'cliente' | 'titular'): Observable<any> {
+		return this.http.put(`/api/reservas/${id}/estado`, { estado, motivo });
 	}
 
 	actualizarReserva(id: number, datos: any): Observable<any> {
 		return this.http.put(`/api/reservas/${id}`, datos);
+	}
+
+	// The exact booking terms the guest accepted (admin only)
+	getCondicionesAceptadas(id: number): Observable<{ codigo: string; condiciones_aceptadas: string; idioma: string; texto: string; creada: string }> {
+		return this.http.get<any>(`/api/reservas/${id}/condiciones`);
 	}
 
 	reenviarConfirmacion(id: number): Observable<any> {

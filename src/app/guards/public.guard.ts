@@ -9,7 +9,7 @@ export const PublicGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
 
 	const rutaSolicitada = route.routeConfig?.path;
 
-	if (rutaSolicitada === 'iniciar-sesion' && auth.isLoggedIn()) {
+	if (rutaSolicitada === 'login' && auth.isLoggedIn()) {
 		const rol = auth.getRol();
 		if (rol === 'administrador') {
 			router.navigate(['/admin']);

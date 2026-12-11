@@ -19,7 +19,7 @@ import { IdiomaService } from '../../../../../../services/idioma.service';
         <mat-dialog-actions class="pc-acciones">
           @if (data?.token) {
             <a mat-raised-button class="pc-principal"
-              [routerLink]="idioma.ruta('/reserva/' + data.token)" mat-dialog-close>
+              [routerLink]="idioma.ruta('/booking/' + data.token)" mat-dialog-close>
               {{ 'BOOKING.VIEW-BOOKING' | translate }}
             </a>
           }

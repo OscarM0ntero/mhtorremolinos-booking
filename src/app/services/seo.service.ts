@@ -12,7 +12,7 @@ export const URL_SITIO = 'https://www.mhtorremolinos.com';
    route. PRIVADA marks pages that search engines should not index (login, admin, the page
    of a booking opened from its e-mail link). */
 export type PaginaSeo = 'HOME' | 'APARTMENT' | 'GALLERY' | 'LOCATION' | 'BOOKING' | 'CONTACT' | 'LEGAL'
-	| 'NOT_FOUND' | 'PRIVADA';
+	| 'FAQ' | 'NOT_FOUND' | 'PRIVADA';
 
 const LOCALES_OG: Record<string, string> = { es: 'es_ES', en: 'en_GB', de: 'de_DE', no: 'nb_NO' };
 
@@ -80,8 +80,8 @@ export class SeoService {
 		this.ponerAlternativas(privada ? null : quitarPrefijo(this.rutaLimpia()));
 	}
 
-	/* hreflang: tells search engines that "/galeria", "/en/galeria", "/de/galeria" and
-	   "/no/galeria" are the same page in four languages, so each searcher is shown theirs.
+	/* hreflang: tells search engines that "/gallery", "/en/gallery", "/de/gallery" and
+	   "/no/gallery" are the same page in four languages, so each searcher is shown theirs.
 	   x-default is the Spanish address, the one the server sends on by browser language. */
 	private ponerAlternativas(ruta: string | null): void {
 		this.document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach(e => e.remove());
@@ -108,7 +108,7 @@ export class SeoService {
 		return pagina;
 	}
 
-	// Path without query string or fragment: "/galeria?x=1#y" -> "/galeria", home -> "/"
+	// Path without query string or fragment: "/gallery?x=1#y" -> "/gallery", home -> "/"
 	private rutaLimpia(): string {
 		const ruta = this.router.url.split(/[?#]/)[0];
 		return ruta === '' ? '/' : ruta;

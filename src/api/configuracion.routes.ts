@@ -7,8 +7,11 @@ const router = express.Router();
 
 // Only keys the public site needs to read; everything else requires the admin role,
 // so that adding a sensitive key to `configuracion` does not expose it by accident.
+// Settings that may be left empty (an empty WhatsApp number hides it on the contact page)
+const CLAVES_OPCIONALES = ['whatsapp'];
+
 const CLAVES_PUBLICAS = ['descuento_no_cancelable', 'dias_cancelacion', 'precio_mascota', 'min_noches',
-    'hora_checkin', 'hora_checkout', 'comision_cancelacion'];
+    'hora_checkin', 'hora_checkout', 'comision_cancelacion', 'max_noches', 'max_noches_cancelable', 'iva_porcentaje', 'whatsapp'];
 
 // GET /api/configuracion/:clave — public only for CLAVES_PUBLICAS
 router.get('/:clave', (req, res, next) => {
@@ -36,13 +39,14 @@ router.put('/:clave', verificarToken, async (req: any, res) => {
     }
     const { clave } = req.params;
     const { valor } = req.body;
-    if (valor === undefined || valor === null || String(valor).trim() === '') {
+    const vacio = valor === undefined || valor === null || String(valor).trim() === '';
+    if (vacio && !CLAVES_OPCIONALES.includes(clave)) {
         return res.status(400).json({ error: 'El valor es obligatorio' });
     }
     try {
         const [result] = await pool.query(
             'UPDATE configuracion SET valor = ? WHERE clave = ?',
-            [String(valor).trim(), clave]
+            [vacio ? '' : String(valor).trim(), clave]
         ) as any[];
         if (result.affectedRows === 0) return res.status(404).json({ error: 'Clave no encontrada' });
         return res.json({ mensaje: 'Configuración actualizada' });

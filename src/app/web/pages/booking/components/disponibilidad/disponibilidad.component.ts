@@ -18,7 +18,7 @@ import { PagoCompletadoComponent } from './dialogs/pago-completado.component';
 import { environment } from '../../../../../../environments/environment';
 import { LayoutComponent } from '../../../layout/layout.component';
 import { prefijoPorIdioma, separarPrefijo } from '../../../../../shared/paises-telefono';
-import { ReservasService } from '../../../../../services/reservas.service';
+import { CodigoValido, ReservasService } from '../../../../../services/reservas.service';
 import { ConfiguracionService } from '../../../../../services/configuracion.service';
 import { IdiomaService } from '../../../../../services/idioma.service';
 import { MAX_HUESPEDES } from '../../../../../shared/capacidad';
@@ -71,11 +71,34 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 	diasCancelacion = 30;
 	precioMascotaNoche = 10;
 	minNoches = 1;
+	// Longest stay that can be booked here; longer ones are arranged by email (the server checks it too)
+	maxNoches = 60;
+	maxNochesCancelable = 30;
+	// VAT included in the price of stays of up to 30 nights; longer ones are exempt
+	ivaPorcentaje = 10;
+	readonly nochesMaxIva = 30;
 	comisionPct = 0;
 	// Acceptance of the booking terms: payment is not possible without it
 	aceptaCondiciones = false;
+	// Discount code: what the visitor typed, the code once the server accepted it, and why not
+	codigoAbierto = false;
+	codigoTexto = '';
+	codigoAplicado: CodigoValido | null = null;
+	codigoError: { clave: string; n?: number } | null = null;
+	comprobandoCodigo = false;
+	descuentoCodigoEuros = 0;
 	horaCheckin = '16:00';
 	horaCheckout = '11:00';
+
+	get ivaPct(): number {
+		return this.numeroNoches > 0 && this.numeroNoches <= this.nochesMaxIva ? this.ivaPorcentaje : 0;
+	}
+
+	// VAT contained in the total (prices are final, VAT included)
+	get ivaImporte(): number {
+		if (!this.ivaPct || this.precioTotal <= 0) return 0;
+		return Math.round((this.precioTotal - this.precioTotal / (1 + this.ivaPct / 100)) * 100) / 100;
+	}
 
 	get precioConDescuento(): number {
 		const habitacionDescontada = Math.round((this.precioHabitacion * (1 - this.descuentoNoCancelable / 100)) * 100) / 100;
@@ -106,8 +129,13 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		return new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()) <= limite;
 	}
 
+	// Long stays are only offered with the non-refundable rate (the server checks it too)
+	get estanciaLarga(): boolean {
+		return this.numeroNoches > this.maxNochesCancelable;
+	}
+
 	get ofreceTarifaCancelable(): boolean {
-		return this.todosLosDiasCancelables && this.ventanaCancelacionAbierta;
+		return this.todosLosDiasCancelables && this.ventanaCancelacionAbierta && !this.estanciaLarga;
 	}
 
 	// The non-refundable discount only makes sense if the range could have been
@@ -206,6 +234,18 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		this.configuracionService.getValor('min_noches').subscribe({
 			next: (cfg) => { this.minNoches = parseInt(cfg.valor) || 1; },
 			error: () => { this.minNoches = 1; }
+		});
+		this.configuracionService.getValor('max_noches').subscribe({
+			next: (cfg) => { this.maxNoches = parseInt(cfg.valor) || 60; },
+			error: () => { this.maxNoches = 60; }
+		});
+		this.configuracionService.getValor('max_noches_cancelable').subscribe({
+			next: (cfg) => { this.maxNochesCancelable = parseInt(cfg.valor) || 30; this.onRangoChange(); },
+			error: () => { this.maxNochesCancelable = 30; }
+		});
+		this.configuracionService.getValor('iva_porcentaje').subscribe({
+			next: (cfg) => { const v = parseFloat(cfg.valor); this.ivaPorcentaje = Number.isFinite(v) ? v : 10; },
+			error: () => { this.ivaPorcentaje = 10; }
 		});
 		this.configuracionService.getValor('comision_cancelacion').subscribe({
 			next: (cfg) => { this.comisionPct = parseFloat(cfg.valor) || 0; },
@@ -384,6 +424,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 			this.precioBase = 0;
 			this.precioTotal = 0;
 			this.descuentoEuros = 0;
+			this.descuentoCodigoEuros = 0;
 			return;
 		}
 
@@ -395,7 +436,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		this.numeroNoches = diasEsperados;
 		this.dias = fechas;
 
-		this.precioHabitacion = (fechas.length === diasEsperados && diasEsperados >= this.minNoches)
+		this.precioHabitacion = (fechas.length === diasEsperados && diasEsperados >= this.minNoches && diasEsperados <= this.maxNoches)
 			? fechas.reduce((total, d) => total + d.precio, 0)
 			: 0;
 
@@ -408,20 +449,76 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 
 		this.aplicarDescuento();
 		this.precioPorNoche = this.numeroNoches > 0 ? this.precioHabitacion / this.numeroNoches : 0;
+		this.revalidarCodigo();
 	}
 
 	onTarifaChange(): void {
 		this.aplicarDescuento();
+		this.revalidarCodigo();
 	}
 
 	aplicarDescuento(): void {
-		if (this.hayDescuentoNoCancelable) {
-			this.descuentoEuros = Math.round(this.precioHabitacion * (this.descuentoNoCancelable / 100) * 100) / 100;
-			this.precioTotal = Math.round((this.precioHabitacion - this.descuentoEuros + this.precioMascota) * 100) / 100;
-		} else {
-			this.descuentoEuros = 0;
-			this.precioTotal = this.precioBase;
+		const round2 = (n: number) => Math.round(n * 100) / 100;
+		this.descuentoEuros = this.hayDescuentoNoCancelable
+			? round2(this.precioHabitacion * (this.descuentoNoCancelable / 100))
+			: 0;
+		// The code comes off the accommodation after the non-refundable discount, never off the
+		// pet supplement: the same calculation the server makes when the booking is created
+		const base = round2(this.precioHabitacion - this.descuentoEuros);
+		const c = this.codigoAplicado;
+		const vale = !!c && this.precioHabitacion > 0 && (!this.hayDescuentoNoCancelable || c.acumulable_no_cancelable);
+		this.descuentoCodigoEuros = !vale || !c ? 0
+			: c.tipo === 'fijo' ? round2(Math.min(c.valor, base)) : round2(base * Math.min(c.valor, 100) / 100);
+		this.precioTotal = round2(base - this.descuentoCodigoEuros + this.precioMascota);
+	}
+
+	aplicarCodigo(): void {
+		const codigo = this.codigoTexto.trim().toUpperCase();
+		if (!codigo) return;
+		this.comprobarCodigo(codigo, true);
+	}
+
+	quitarCodigo(): void {
+		this.codigoAplicado = null;
+		this.codigoError = null;
+		this.codigoTexto = '';
+		this.aplicarDescuento();
+	}
+
+	/** The stay or the rate changed: the code is checked again for the new choice. */
+	private revalidarCodigo(): void {
+		if (this.codigoAplicado) this.comprobarCodigo(this.codigoAplicado.codigo, false);
+	}
+
+	private comprobarCodigo(codigo: string, porUsuario: boolean): void {
+		if (!this.fechaInicio || !this.fechaFin || this.precioHabitacion <= 0) {
+			if (porUsuario) this.codigoError = { clave: 'BOOKING.CODE-NEED-DATES' };
+			return;
 		}
+		this.comprobandoCodigo = true;
+		this.reservasService.validarCodigo({
+			codigo,
+			fechaInicio: this.formatearFechaLocal(this.fechaInicio),
+			fechaFin: this.formatearFechaLocal(this.fechaFin),
+			tipo_tarifa: this.tipoTarifa,
+			conDescuentoNoCancelable: this.hayDescuentoNoCancelable
+		}).subscribe({
+			next: (valido) => {
+				this.comprobandoCodigo = false;
+				this.codigoAplicado = valido;
+				this.codigoError = null;
+				this.codigoTexto = valido.codigo;
+				this.aplicarDescuento();
+			},
+			error: (err) => {
+				this.comprobandoCodigo = false;
+				const motivo = err?.error?.motivo;
+				const conocidos = ['NO_EXISTE', 'CADUCADO', 'FECHAS', 'MIN_NOCHES', 'AGOTADO', 'NO_CANCELABLE', 'LIMITE'];
+				this.codigoError = { clave: 'BOOKING.CODE-' + (conocidos.includes(motivo) ? motivo : 'ERROR'), n: err?.error?.minNoches };
+				this.codigoAplicado = null;
+				this.aplicarDescuento();
+			}
+		});
 	}
 
 	formatearFechaLocal(fecha: Date): string {
@@ -447,6 +544,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 			precio_total: this.precioTotal,
 			tipo_tarifa: this.tipoTarifa,
 			descuento_aplicado: (this.tipoTarifa === 'no_cancelable' && this.todosLosDiasCancelables) ? this.descuentoNoCancelable : 0,
+			codigoDescuento: this.descuentoCodigoEuros > 0 ? this.codigoAplicado?.codigo : undefined,
 			recaptcha: this.layout.tokenCaptcha,
 			aceptaCondiciones: this.aceptaCondiciones
 		};
@@ -483,7 +581,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		// only dimmed, not struck through like taken days, which made them look booked
 		if (this.fechaInicio && !this.fechaFin && date > this.fechaInicio) {
 			const noches = Math.round((date.getTime() - this.fechaInicio.getTime()) / 86400000);
-			if (noches < this.minNoches && this.nochesLibres(this.fechaInicio, date)) clases.push('dia-corta');
+			if ((noches < this.minNoches || noches > this.maxNoches) && this.nochesLibres(this.fechaInicio, date)) clases.push('dia-corta');
 		}
 		return clases.join(' ');
 	};
@@ -556,7 +654,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 			if (date <= this.fechaInicio) return this.esCheckInValido(date);
 
 			const noches = Math.round((date.getTime() - this.fechaInicio.getTime()) / 86400000);
-			if (noches < this.minNoches) return false;
+			if (noches < this.minNoches || noches > this.maxNoches) return false;
 
 			const cursor = new Date(this.fechaInicio);
 			while (cursor < date) {

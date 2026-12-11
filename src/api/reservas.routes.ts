@@ -3,14 +3,32 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import { pool, secret } from '../db.js';
-import { enviarCorreo } from './utils/mailer.js';
+import { enviarCorreoSinFallar } from './utils/mailer.js';
 import dotenv from 'dotenv';
 import { verificarRecaptcha } from './utils/verificarRecaptcha.js';
 import { getStripe, BASE_URL } from './stripe.routes.js';
 import { verificarAdmin } from './middleware/verificarAdmin.js';
-import { plantillaEmail, filaEmail, importeEmail, porcentajeEmail } from './utils/emailTemplate.js';
-import { textosEmail } from './utils/emailTextos.js';
+import { importeEmail, fechaCorta } from './utils/emailTemplate.js';
+import {
+    ADMIN_EMAILS, calcularComision, fechaLimiteCancelacion, generarCodigoReserva, codigoVisible, desglosePrecio,
+    correoConfirmacion, correoCancelacion, correoAdmin, filasAdmin, calendarioReserva, ivaParaEstancia
+} from './utils/correosReserva.js';
+import { COLUMNAS_CODIGO, comprobarCodigo, importeDescuentoCodigo, normalizarCodigo, MotivoCodigo } from './utils/codigosDescuento.js';
+import { usosCodigo } from './codigos.routes.js';
+
+// What the guest reads when a discount code stopped being valid between "apply" and "pay"
+const MENSAJES_CODIGO: Record<MotivoCodigo, string> = {
+    NO_EXISTE: 'El código de descuento no existe o ya no está activo',
+    CADUCADO: 'El código de descuento ya no se puede usar',
+    FECHAS: 'El código de descuento no es válido para estas fechas',
+    MIN_NOCHES: 'El código de descuento necesita una estancia más larga',
+    AGOTADO: 'El código de descuento ya se ha usado el máximo de veces',
+    NO_CANCELABLE: 'El código de descuento no es válido con la tarifa no cancelable',
+    IMPORTE: 'El código de descuento no se puede aplicar a este importe',
+};
+import { horasEstancia } from './utils/horasEstancia.js';
 import { inicioReservable } from './utils/fechas.js';
+import { versionCondiciones } from './utils/versionCondiciones.js';
 import { urlSitio } from './utils/urlSitio.js';
 import { MAX_HUESPEDES } from '../app/shared/capacidad.js';
 
@@ -119,24 +137,6 @@ function limiteSuperado(ip: string): boolean {
     return registro.n > LIMITE_INTENTOS;
 }
 
-// Cancellation fees withheld on cancellation. Stripe does not return its fee when a charge
-// is refunded, so without this the owner would lose all of it on every cancellation.
-export function calcularComision(importe: number, pct: any): number {
-    const porcentaje = Number(pct) || 0;
-    if (porcentaje <= 0) return 0;
-    return Math.round(importe * porcentaje) / 100;
-}
-
-// Last day (inclusive) on which the booking can be cancelled: check-in date minus the notice days.
-// It is compared by calendar date, not by fractional hours, because this date is now shown
-// to the guest: the limit they see must be exactly the one applied, and with hours the cut-off
-// shifted with the time-zone offset when parsing the check-in date.
-export function fechaLimiteCancelacion(fechaInicio: string | Date, diasCancelacion: any): Date {
-    const d = typeof fechaInicio === 'string' ? new Date(fechaInicio) : fechaInicio;
-    const limite = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    limite.setDate(limite.getDate() - (Number(diasCancelacion) || 0));
-    return limite;
-}
 
 function hoySinHora(): Date {
     const ahora = new Date();
@@ -155,6 +155,9 @@ function reservaPublica(r: any) {
     const comision = calcularComision(base, r.comision_cancelacion_pct);
 
     return {
+        // Short code for the guest to quote (MH-7K3P9Q); the numeric id stays internal
+        codigo: codigoVisible(r) || null,
+        desglose: desglosePrecio(r),
         nombre: r.cliente_nombre,
         apellidos: r.cliente_apellidos,
         email: r.cliente_email,
@@ -202,6 +205,32 @@ router.get('/token/:token', async (req, res) => {
     } catch (err) {
         console.error('[GET /api/reservas/token/:token]', err);
         return res.status(500).json({ error: 'Error al obtener la reserva' });
+    }
+});
+
+// GET /api/reservas/token/:token/calendario.ics — the stay as a calendar file, for "add to calendar"
+router.get('/token/:token/calendario.ics', async (req, res) => {
+    const ip = req.ip || 'desconocida';
+    if (limiteSuperado(ip)) {
+        return res.status(429).json({ error: 'Demasiados intentos, prueba de nuevo más tarde' });
+    }
+
+    const { token } = req.params;
+    if (!token || token.length < 32) return res.status(404).json({ error: 'Reserva no encontrada' });
+
+    try {
+        const [rows] = await pool.query(`SELECT * FROM reservas WHERE token_acceso = ?`, [token]) as any[];
+        if (rows.length === 0 || rows[0].estado_reserva !== 'Confirmada') {
+            return res.status(404).json({ error: 'Reserva no encontrada' });
+        }
+        res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+        res.setHeader('Content-Disposition', 'attachment; filename="mh-torremolinos.ics"');
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('X-Robots-Tag', 'noindex');
+        return res.send(calendarioReserva(rows[0], await horasEstancia()));
+    } catch (err) {
+        console.error('[GET /api/reservas/token/:token/calendario.ics]', err);
+        return res.status(500).json({ error: 'Error al generar el calendario' });
     }
 });
 
@@ -263,38 +292,20 @@ router.post('/token/:token/cancelar', async (req, res) => {
             cursor.setDate(cursor.getDate() + 1);
         }
 
-        const importe = aDevolver.toFixed(2);
-        const fechaInicioFmt = formatearFecha(reserva.fecha_inicio);
-        const fechaFinFmt = formatearFecha(reserva.fecha_fin);
-
-        const t = textosEmail(reserva.cliente_idioma);
-        await enviarCorreo(reserva.cliente_email, t.asuntoCancelada, plantillaEmail(`
-            <h2 style="margin:0 0 8px;font-family:Georgia,serif;color:#3F4B3A;font-size:20px;">${t.hola(reserva.cliente_nombre)}</h2>
-            <p style="margin:0 0 20px;color:#555;font-size:15px;">${t.canceladaTexto}</p>
-            <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;">
-                ${filaEmail(t.checkIn, fechaInicioFmt, true)}
-                ${filaEmail(t.checkOut, fechaFinFmt)}
-                ${comision > 0 ? filaEmail(t.importePagado, importeEmail(importePagado, reserva.cliente_idioma), true) : ''}
-                ${comision > 0 ? filaEmail(t.gastosCancelacion(porcentajeEmail(reserva.comision_cancelacion_pct)), `−${importeEmail(comision, reserva.cliente_idioma)}`) : ''}
-                ${filaEmail(t.reembolsado, importeEmail(importe, reserva.cliente_idioma), comision <= 0)}
-            </table>
-            <p style="margin:0 0 16px;color:#555;font-size:15px;">${t.reembolsoTexto(importeEmail(importe, reserva.cliente_idioma))}</p>
-            <p style="margin:0;color:#555;font-size:15px;">${t.esperamosVerte}</p>
-        `));
-
-        for (const admin of adminEmails) {
-            await enviarCorreo(admin, `Reserva cancelada por el cliente — #${reserva.id_reserva}`, plantillaEmail(`
-                <h2 style="margin:0 0 8px;font-family:Georgia,serif;color:#3F4B3A;font-size:20px;">Reserva cancelada por el cliente</h2>
-                <p style="margin:0 0 20px;color:#555;font-size:15px;">${reserva.cliente_nombre} ${reserva.cliente_apellidos || ''} ha cancelado su reserva desde el enlace de gestión. Los días han vuelto a quedar disponibles.</p>
-                <table style="width:100%;border-collapse:collapse;font-size:14px;">
-                    ${filaEmail('Reserva', `#${reserva.id_reserva}`, true)}
-                    ${filaEmail('Cliente', `${reserva.cliente_nombre} ${reserva.cliente_apellidos || ''}`)}
-                    ${filaEmail('Email', reserva.cliente_email, true)}
-                    ${filaEmail('Check-in', fechaInicioFmt)}
-                    ${filaEmail('Check-out', fechaFinFmt, true)}
-                    ${filaEmail('Reembolsado', `${importe}€`)}
-                </table>
-            `));
+        // The cancellation is done: from here on a failed email is logged, not reported as an
+        // error, or the guest would be told it failed while the refund had already been made.
+        const c = correoCancelacion(reserva, { pagado: importePagado, comision, devuelto: aDevolver });
+        await enviarCorreoSinFallar(reserva.cliente_email, c.asunto, c.html);
+        for (const admin of ADMIN_EMAILS) {
+            await enviarCorreoSinFallar(admin, `Reserva cancelada por el cliente — ${codigoVisible(reserva)} #${reserva.id_reserva}`, correoAdmin(
+                'Reserva cancelada por el cliente',
+                'El huésped ha cancelado su reserva desde el enlace privado. Los días han vuelto a quedar disponibles.',
+                filasAdmin(reserva, [
+                    ['Pagado', importeEmail(importePagado, 'es')],
+                    ['Gastos de cancelación', importeEmail(comision, 'es')],
+                    ['Reembolsado', importeEmail(aDevolver, 'es')]
+                ])
+            ));
         }
 
         return res.json({ mensaje: 'Reserva cancelada y reembolsada' });
@@ -303,8 +314,6 @@ router.post('/token/:token/cancelar', async (req, res) => {
         return res.status(500).json({ error: 'Error al cancelar la reserva' });
     }
 });
-
-const adminEmails = ['info@mhtorremolinos.com', 'mhtorremolinos@gmail.com'];
 
 router.post('/', async (req, res) => {
     const token = req.body.recaptcha;
@@ -340,12 +349,18 @@ router.post('/', async (req, res) => {
     const esNoCancelable = tipo_tarifa === 'no_cancelable';
 
     try {
-        // 1. Minimum stay
+        // 1. Minimum and maximum stay. Longer stays are arranged by email: beyond two months in a
+        //    row they are not tourist stays any more but a seasonal let under the LAU.
         const [[cfgMin]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'min_noches'`) as any[];
+        const [[cfgMax]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'max_noches'`) as any[];
         const minNoches = parseInt(cfgMin?.valor || '1', 10);
+        const maxNoches = parseInt(cfgMax?.valor || '60', 10) || 60;
         const noches = Math.round((new Date(fechaFin).getTime() - new Date(fechaInicio).getTime()) / 86400000);
-        if (noches < minNoches) {
+        if (!Number.isFinite(noches) || noches < minNoches) {
             return res.status(400).json({ error: `La estancia mínima es de ${minNoches} noches` });
+        }
+        if (noches > maxNoches) {
+            return res.status(400).json({ error: `Para estancias de más de ${maxNoches} noches, escríbenos a info@mhtorremolinos.com` });
         }
 
         // 2. Availability and rate: checked on the server, the client is never trusted
@@ -370,6 +385,13 @@ router.post('/', async (req, res) => {
         if (!esNoCancelable && !todosCancelables) {
             return res.status(400).json({ error: 'Estas fechas solo admiten la tarifa no cancelable' });
         }
+        // Long stays only with the non-refundable rate (they still get its discount, like a
+        // booking made after the cancellation deadline)
+        const [[cfgMaxCancelable]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'max_noches_cancelable'`) as any[];
+        const maxNochesCancelable = parseInt(cfgMaxCancelable?.valor || '30', 10) || 30;
+        if (!esNoCancelable && noches > maxNochesCancelable) {
+            return res.status(400).json({ error: `Las estancias de más de ${maxNochesCancelable} noches solo admiten la tarifa no cancelable` });
+        }
 
         // No customer accounts: the booking keeps its own snapshot of the guest data
         // and is managed through the magic link sent by email.
@@ -380,11 +402,14 @@ router.post('/', async (req, res) => {
         const [[cfgMascota]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'precio_mascota'`) as any[];
         const [[cfgDescuento]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'descuento_no_cancelable'`) as any[];
         const [[cfgComision]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'comision_cancelacion'`) as any[];
+        const [[cfgIva]] = await pool.query(`SELECT valor FROM configuracion WHERE clave = 'iva_porcentaje'`) as any[];
 
         const diasCancelacion = parseInt(cfgDias?.valor || '30', 10);
         const precioMascotaNoche = parseFloat(cfgMascota?.valor || '10');
         // The percentage in force is copied: changing it tomorrow must not alter today's bookings
         const comisionPct = parseFloat(cfgComision?.valor) || 0;
+        // VAT included in the price, copied like the rest of the conditions
+        const ivaPct = ivaParaEstancia(noches, parseFloat(cfgIva?.valor ?? '10') || 0);
 
         // Booking with less notice than the cancellation window means that window is already
         // closed. Charging the flexible rate there would be charging extra for a right that never
@@ -398,27 +423,84 @@ router.post('/', async (req, res) => {
         const precioHabitacion = diasRows.reduce((t: number, d: any) => t + Number(d.precio), 0);
         const descuentoEuros = round2(precioHabitacion * descuentoPct / 100);
         const precioMascotaTotal = conMascota ? noches * precioMascotaNoche : 0;
-        const precio_total = round2(precioHabitacion - descuentoEuros + precioMascotaTotal);
 
-        // 5. Insert the booking (it stays Pendiente until Stripe confirms the payment)
+        // 5. Discount code, checked and counted inside a transaction: the code's row is locked, so
+        //    two guests paying at the same time cannot both take its last use.
+        const textoCodigo = req.body.codigoDescuento ? normalizarCodigo(req.body.codigoDescuento) : null;
+        if (req.body.codigoDescuento && !textoCodigo) {
+            return res.status(422).json({ error: MENSAJES_CODIGO.NO_EXISTE, motivo: 'NO_EXISTE' });
+        }
         const tokenAcceso = crypto.randomBytes(32).toString('hex');
-        const [insertResult] = await pool.query(
-            `INSERT INTO reservas
-               (id_usuario, cliente_nombre, cliente_apellidos, cliente_email, cliente_prefijo, cliente_telefono,
-                cliente_idioma, fecha_inicio, fecha_fin, n_personas, bebe, mascota, nota_adicional, precio_total,
-                tipo_tarifa, descuento_aplicado, comision_cancelacion_pct, dias_cancelacion,
-                precio_mascota_noche, estado_pago, token_acceso, condiciones_aceptadas)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, NOW())`,
-            [null, nombre, apellidos, email, prefijo, telefono, clienteIdioma,
-             fechaInicio, fechaFin, numeroHuespedes, conBebe ? 1 : 0, conMascota ? 1 : 0, nota || null,
-             precio_total, tarifaFinal, descuentoPct, comisionPct, diasCancelacion,
-             precioMascotaNoche, tokenAcceso]
-        ) as any[];
+        // The wording of the terms the guest has just accepted, in the language they read them.
+        // Not being able to store it must not lose the booking: it is logged and left empty.
+        const idCondicionesVersion = await versionCondiciones(pool, clienteIdioma).catch(err => {
+            console.error('[POST /api/reservas] Could not store the terms version:', err);
+            return null;
+        });
+        const conexion = await pool.getConnection();
+        let insertResult: any;
+        let precio_total = 0;
+        let descuentoCodigo = 0;
+        try {
+            await conexion.beginTransaction();
+            let idCodigo: number | null = null;
+            if (textoCodigo) {
+                const [filas] = await conexion.query(
+                    `SELECT ${COLUMNAS_CODIGO} FROM codigos_descuento WHERE codigo = ? FOR UPDATE`, [textoCodigo]
+                ) as any[];
+                const c = filas[0];
+                const motivo: MotivoCodigo | null = !c ? 'NO_EXISTE' : comprobarCodigo(c, {
+                    inicio: inicioSQL, fin: finSQL, noches, noCancelableConDescuento: descuentoPct > 0
+                }, await usosCodigo(c.id_codigo, conexion));
+                if (motivo) {
+                    await conexion.rollback();
+                    return res.status(422).json({ error: MENSAJES_CODIGO[motivo], motivo });
+                }
+                // Off the accommodation after the non-refundable discount; never off the pet supplement
+                descuentoCodigo = importeDescuentoCodigo(c, round2(precioHabitacion - descuentoEuros));
+                idCodigo = c.id_codigo;
+            }
+            precio_total = round2(precioHabitacion - descuentoEuros - descuentoCodigo + precioMascotaTotal);
+            if (precio_total < 1) {
+                await conexion.rollback();
+                return res.status(422).json({ error: MENSAJES_CODIGO.IMPORTE, motivo: 'IMPORTE' });
+            }
+
+            // 6. Insert the booking (it stays Pendiente until Stripe confirms the payment)
+            const insertar = (codigo: string) => conexion.query(
+                `INSERT INTO reservas
+                   (codigo, id_usuario, cliente_nombre, cliente_apellidos, cliente_email, cliente_prefijo, cliente_telefono,
+                    cliente_idioma, fecha_inicio, fecha_fin, n_personas, bebe, mascota, nota_adicional, precio_total, iva_pct,
+                    id_codigo, codigo_descuento, descuento_codigo,
+                    tipo_tarifa, descuento_aplicado, comision_cancelacion_pct, dias_cancelacion,
+                    precio_mascota_noche, estado_pago, token_acceso, condiciones_aceptadas, id_condiciones_version)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pendiente', ?, NOW(), ?)`,
+                [codigo, null, nombre, apellidos, email, prefijo, telefono, clienteIdioma,
+                 fechaInicio, fechaFin, numeroHuespedes, conBebe ? 1 : 0, conMascota ? 1 : 0, nota || null,
+                 precio_total, ivaPct, idCodigo, idCodigo ? textoCodigo : null, idCodigo ? descuentoCodigo : null, tarifaFinal, descuentoPct, comisionPct, diasCancelacion,
+                 precioMascotaNoche, tokenAcceso, idCondicionesVersion]
+            ) as Promise<any[]>;
+            // Random short code; drawing a repeated one is very unlikely, and then another is drawn
+            for (let intento = 0; ; intento++) {
+                try {
+                    [insertResult] = await insertar(generarCodigoReserva());
+                    break;
+                } catch (err: any) {
+                    if (err?.code !== 'ER_DUP_ENTRY' || !String(err?.sqlMessage || '').includes("codigo") || intento >= 4) throw err;
+                }
+            }
+            await conexion.commit();
+        } catch (err) {
+            await conexion.rollback().catch(() => undefined);
+            throw err;
+        } finally {
+            conexion.release();
+        }
         const idReserva = insertResult.insertId;
 
-        // 6. Stripe payment: create the Checkout session and return its URL to the frontend.
+        // 7. Stripe payment: create the Checkout session and return its URL to the frontend.
         //    Confirmation emails are NOT sent here, but from the webhook once the payment succeeds.
-        // 6. Stripe payment. It is mandatory: without a payment gateway the booking is not accepted,
+        //    It is mandatory: without a payment gateway the booking is not accepted,
         //    because confirming it without charging would block days with no payment guarantee.
         const stripe = getStripe();
         if (!stripe) {
@@ -440,7 +522,7 @@ router.post('/', async (req, res) => {
                     unit_amount: Math.round(precio_total * 100),
                     product_data: {
                         name: `M&H Torremolinos · ${fechaInicioFmt} → ${fechaFinFmt}`,
-                        description: `${noches} noches · ${numeroHuespedes} huéspedes · Tarifa ${tarifaFinal === 'no_cancelable' ? 'No cancelable' : 'Cancelable'}`
+                        description: `${noches} noches · ${numeroHuespedes} huéspedes · Tarifa ${tarifaFinal === 'no_cancelable' ? 'No cancelable' : 'Cancelable'}${descuentoCodigo > 0 ? ` · Código ${textoCodigo}` : ''}${ivaPct > 0 ? ` · IVA ${ivaPct} % incluido` : ''}`
                     }
                 }
             }],
@@ -448,10 +530,10 @@ router.post('/', async (req, res) => {
             // archived in the Stripe dashboard. It does not replace a Spanish tax invoice
             // (no tax ID or VAT breakdown), but it works as proof of payment.
             invoice_creation: { enabled: true },
-            metadata: { id_reserva: String(idReserva) },
+            metadata: { id_reserva: String(idReserva), ...(descuentoCodigo > 0 && textoCodigo ? { codigo_descuento: textoCodigo } : {}) },
             expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
-            success_url: urlSitio(BASE_URL, '/reservar?pago=ok', clienteIdioma),
-            cancel_url: urlSitio(BASE_URL, '/reservar?pago=cancelado', clienteIdioma)
+            success_url: urlSitio(BASE_URL, '/book?pago=ok', clienteIdioma),
+            cancel_url: urlSitio(BASE_URL, '/book?pago=cancelado', clienteIdioma)
         });
 
         await pool.query(
@@ -550,6 +632,25 @@ router.put('/:id', verificarAdmin, async (req, res) => {
 });
 
 // POST /api/reservas/:id/reenviar-confirmacion — resends the email with the management link
+// Admin: the exact terms a booking accepted (migration 022), as stored when it was made
+router.get('/:id/condiciones', verificarAdmin, async (req, res) => {
+    const id = parseInt(req.params['id'], 10);
+    if (!Number.isInteger(id)) return res.status(400).json({ error: 'Reserva no válida' });
+    try {
+        const [[fila]] = await pool.query(
+            `SELECT r.codigo, r.condiciones_aceptadas, v.idioma, v.texto, v.creada
+             FROM reservas r LEFT JOIN condiciones_versiones v ON v.id_version = r.id_condiciones_version
+             WHERE r.id_reserva = ?`, [id]
+        ) as any[];
+        if (!fila) return res.status(404).json({ error: 'Reserva no encontrada' });
+        if (!fila.texto) return res.status(404).json({ error: 'Esta reserva no tiene guardado el texto de las condiciones' });
+        return res.json(fila);
+    } catch (err) {
+        console.error('[GET /api/reservas/:id/condiciones]', err);
+        return res.status(500).json({ error: 'Error al obtener las condiciones' });
+    }
+});
+
 router.post('/:id/reenviar-confirmacion', verificarAdmin, async (req, res) => {
     const { id } = req.params;
     try {
@@ -557,21 +658,10 @@ router.post('/:id/reenviar-confirmacion', verificarAdmin, async (req, res) => {
         if (rows.length === 0) return res.status(404).json({ error: 'Reserva no encontrada' });
         const r = rows[0];
 
-        const t = textosEmail(r.cliente_idioma);
-        await enviarCorreo(r.cliente_email, t.asuntoDatos, plantillaEmail(`
-            <h2 style="margin:0 0 8px;font-family:Georgia,serif;color:#3F4B3A;font-size:20px;">${t.hola(r.cliente_nombre)}</h2>
-            <p style="margin:0 0 20px;color:#555;font-size:15px;">${t.datosIntro}</p>
-            <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;">
-                ${filaEmail(t.checkIn, formatearFecha(r.fecha_inicio), true)}
-                ${filaEmail(t.checkOut, formatearFecha(r.fecha_fin))}
-                ${filaEmail(t.huespedes, String(r.n_personas), true)}
-                ${filaEmail(t.total, importeEmail(r.precio_total, r.cliente_idioma))}
-            </table>
-            <div style="text-align:center;margin:28px 0 8px;">
-              <a href="${urlSitio(BASE_URL, `/reserva/${r.token_acceso}`, r.cliente_idioma)}" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">${t.verReserva}</a>
-              <p style="margin:10px 0 0;font-size:12px;color:#999;">${t.guardaEmail}</p>
-            </div>
-        `));
+        const c = correoConfirmacion(r, await horasEstancia(), true);
+        if (!await enviarCorreoSinFallar(r.cliente_email, c.asunto, c.html, { adjuntos: c.adjuntos })) {
+            return res.status(502).json({ error: 'No se pudo enviar el email. Revisa el servidor de correo.' });
+        }
 
         return res.json({ mensaje: 'Email reenviado' });
     } catch (err) {
@@ -583,6 +673,9 @@ router.post('/:id/reenviar-confirmacion', verificarAdmin, async (req, res) => {
 router.put('/:id/estado', verificarAdmin, async (req, res) => {
     const { id } = req.params;
     const { estado } = req.body;
+    // Who cancels: 'cliente' (the guest asked for it, cancellation fees apply as in the terms) or
+    // 'titular' (the owner cancels: double booking, damage... full refund, as section 5 promises)
+    const porTitular = req.body?.motivo === 'titular';
 
     if (!ESTADOS_RESERVA.includes(estado)) {
         return res.status(400).json({ error: 'Estado no válido' });
@@ -660,7 +753,8 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
                 return res.status(503).json({ error: 'No se puede reembolsar: Stripe no está configurado' });
             }
             const pagado = Number(reserva.importe_pagado ?? reserva.precio_total);
-            importeDevuelto = Math.round((pagado - calcularComision(pagado, reserva.comision_cancelacion_pct)) * 100) / 100;
+            const comisionAplicada = porTitular ? 0 : calcularComision(pagado, reserva.comision_cancelacion_pct);
+            importeDevuelto = Math.round((pagado - comisionAplicada) * 100) / 100;
             try {
                 await stripe.refunds.create({
                     payment_intent: reserva.stripe_payment_intent_id,
@@ -679,35 +773,25 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
 
         // 6. When confirming: block the days and notify the guest
         if (estado === 'Confirmada') {
+            // A custom offer's days are held for it: they are taken too, and the offer is paid
             for (const fecha of dias) {
                 await pool.query(`
                     UPDATE disponibilidad
-                    SET estado = 'reservada', fuente = 'local', id_reserva = ?
-                    WHERE fecha = ? AND estado = 'disponible'
-                `, [id, fecha]);
+                    SET estado = 'reservada', fuente = 'local', id_reserva = ?, id_oferta = NULL
+                    WHERE fecha = ? AND (estado = 'disponible' OR (estado = 'cerrada' AND id_oferta = ?))
+                `, [id, fecha, reserva.id_oferta ?? null]);
+            }
+            if (reserva.id_oferta) {
+                await pool.query(
+                    `UPDATE ofertas SET estado = 'pagada', id_reserva = ? WHERE id_oferta = ? AND estado = 'pendiente'`,
+                    [id, reserva.id_oferta]
+                );
             }
 
-            // 3.3 Email to the guest
-            const fechaInicioFmt = formatearFecha(fechaInicio);
-            const fechaFinFmt = formatearFecha(fechaFin);
-
-            const tc = textosEmail(reserva.cliente_idioma);
-            await enviarCorreo(email, tc.asuntoConfirmada, plantillaEmail(`
-                <div style="text-align:center;">
-                  <div style="font-size:48px;">✓</div>
-                  <h2 style="margin:8px 0 4px;font-family:Georgia,serif;color:#3F4B3A;font-size:22px;">${tc.confirmadaTitulo}</h2>
-                  <p style="margin:0 0 28px;color:#555;font-size:15px;">${tc.hola(nombre)} ${tc.confirmadaIntro}</p>
-                </div>
-                <table style="width:100%;border-collapse:collapse;font-size:14px;">
-                    ${filaEmail(tc.checkIn, fechaInicioFmt, true)}
-                    ${filaEmail(tc.checkOut, fechaFinFmt)}
-                </table>
-                <div style="text-align:center;margin:28px 0 8px;">
-                  <a href="${urlSitio(BASE_URL, `/reserva/${reserva.token_acceso}`, reserva.cliente_idioma)}" style="display:inline-block;background:#3F4B3A;color:#fff;text-decoration:none;padding:12px 28px;border-radius:6px;font-size:15px;">${tc.verReserva}</a>
-                  <p style="margin:10px 0 0;font-size:12px;color:#999;">${tc.guardaEmail}</p>
-                </div>
-                <p style="font-size:14px;color:#555;margin:24px 0 0;">${tc.dudas} <a href="mailto:info@mhtorremolinos.com" style="color:#3F4B3A;">info@mhtorremolinos.com</a>. <em>${tc.hastaPronto}</em></p>
-            `));
+            // Email to the guest: the same confirmation as after an online payment
+            const [[actual]] = await pool.query(`SELECT * FROM reservas WHERE id_reserva = ?`, [id]) as any[];
+            const c = correoConfirmacion(actual, await horasEstancia());
+            await enviarCorreoSinFallar(actual.cliente_email, c.asunto, c.html, { adjuntos: c.adjuntos });
         }
 
         if (['Rechazada', 'Cancelada'].includes(estado)) {
@@ -720,25 +804,12 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
             }
 
             // 'Rechazada' can no longer be reached (see TRANSICIONES), so only cancellations get here
-            const t = textosEmail(reserva.cliente_idioma);
-            const importe = importeDevuelto.toFixed(2);
             const pagadoAdmin = Number(reserva.importe_pagado ?? reserva.precio_total) || 0;
-            const comisionAdmin = reembolsado ? calcularComision(pagadoAdmin, reserva.comision_cancelacion_pct) : 0;
-
-            await enviarCorreo(email, t.asuntoCancelada, plantillaEmail(`
-                <h2 style="margin:0 0 8px;font-family:Georgia,serif;color:#3F4B3A;font-size:20px;">${t.hola(nombre)}</h2>
-                <p style="margin:0 0 20px;color:#555;font-size:15px;">${t.canceladaTexto}</p>
-                <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;">
-                    ${filaEmail(t.checkIn, formatearFecha(fechaInicio), true)}
-                    ${filaEmail(t.checkOut, formatearFecha(fechaFin))}
-                    ${reembolsado && comisionAdmin > 0 ? filaEmail(t.importePagado, importeEmail(pagadoAdmin, reserva.cliente_idioma), true) : ''}
-                    ${reembolsado && comisionAdmin > 0 ? filaEmail(t.gastosCancelacion(porcentajeEmail(reserva.comision_cancelacion_pct)), `−${importeEmail(comisionAdmin, reserva.cliente_idioma)}`) : ''}
-                    ${reembolsado ? filaEmail(t.reembolsado, importeEmail(importe, reserva.cliente_idioma), comisionAdmin <= 0) : ''}
-                </table>
-                ${reembolsado ? `<p style="margin:0 0 16px;color:#555;font-size:15px;">${t.reembolsoTexto(importe)}</p>` : ''}
-                <p style="margin:0 0 8px;color:#555;font-size:15px;">${t.esperamosVerte}</p>
-                <p style="font-size:14px;color:#555;margin:0;">${t.dudas} <a href="mailto:info@mhtorremolinos.com" style="color:#3F4B3A;">info@mhtorremolinos.com</a>.</p>
-            `));
+            const reembolso = reembolsado
+                ? { pagado: pagadoAdmin, comision: Math.round((pagadoAdmin - importeDevuelto) * 100) / 100, devuelto: importeDevuelto }
+                : null;
+            const c = correoCancelacion(reserva, reembolso, porTitular);
+            await enviarCorreoSinFallar(reserva.cliente_email, c.asunto, c.html);
         }
 
         return res.json({ mensaje: 'Estado actualizado correctamente' });

@@ -21,14 +21,21 @@ run the whole business from their own back office.
   and a reconciliation job recovers payments whose webhook was lost.
 - **Channel sync with Booking.com and Airbnb** via iCal in both directions, with collision detection
   that never overwrites a day already sold on the website.
-- **No guest accounts.** Each booking gets a private link (`/reserva/<token>`) to review it and, if the
+- **No guest accounts.** Each booking gets a private link (`/booking/<token>`) to review it and, if the
   rate allows, cancel it and be refunded automatically.
 - **Two rates per stay**: refundable (minus a disclosed cancellation fee) and a cheaper non-refundable one.
 - **Back office** for the calendar and prices, bookings, users, texts, images, reviews and settings.
 - **Server-side rendering** in four languages (Spanish, English, German, Norwegian), each at its own
-  address (`/apartamento`, `/en/apartamento`, `/de/…`, `/no/…`) with `hreflang`, and translations read
-  from disk during SSR.
-- **Transactional emails** in the guest's language, sharing a single HTML template.
+  address (`/apartment`, `/en/apartment`, `/de/…`, `/no/…`) with `hreflang`, and translations read
+  from disk during SSR. Page addresses are in English in every language; the Spanish ones used until
+  December 2026 (`/reservar`, `/reserva/<token>`…) answer with a 301 to the new address.
+- **Transactional emails** in the guest's language, sharing a single HTML template, with a plain-text
+  version and every guest-typed value escaped. The booking emails are built in one place
+  (`src/api/utils/correosReserva.ts`); the confirmation carries the price breakdown, the exact
+  cancellation deadline, the address and the stay as a calendar file (`.ics`). The contact form sends
+  the visitor an acknowledgement.
+- **Two-step password recovery** for the panel: the request only emails a one-hour link, tied to the
+  current password; the temporary password is generated when the mailbox owner confirms.
 - **Privacy by design**: Google Analytics loads only after consent, and card details never reach the server.
 
 ## Tech stack
@@ -75,7 +82,7 @@ ImageMagick command (`convert` by default; `magick` for ImageMagick 7).
 Each public route names its page in `data: { seo: ... }` (`web-routing.module.ts`), and `SeoService`
 sets the title, description, canonical URL and social-preview tags from the `SEO` texts of the
 translation files, on the server and on every navigation or language change. The login, admin and
-`/reserva/<token>` pages are `noindex` and have no canonical URL, and unknown addresses answer with a real
+`/booking/<token>` pages are `noindex` and have no canonical URL, and unknown addresses answer with a real
 404. The server also answers `/robots.txt` and `/sitemap.xml` itself, built from `BASE_URL`; a new public
 page has to be added to `PAGINAS_PUBLICAS` in `src/server.ts` to appear in the sitemap.
 
@@ -150,8 +157,54 @@ PSD2 art. 62(4), transposed in Spain by art. 64.3 of RDL 19/2018).
 - The fee Stripe actually charged is stored too (`comision_stripe`) so the retained percentage can be
   checked against the real cost.
 
-Prices are VAT-exempt (art. 20.Uno.23 of Spanish Act 37/1992: a holiday dwelling let without hotel
-services), shown as an explicit `IVA (exento) 0,00 €` line rather than silently omitted.
+An administrator can cancel from the panel in two ways: **at the guest's request** (the booking's fee
+is withheld, as in the terms) or **by the owner** (double booking, damage…: full refund and an apology
+email, as section 5 of the terms promises).
+
+Each booking has a short public code (`MH-7K3P9Q`, migration `018_codigo_reserva.sql`) that guests see
+in the emails and on their private page; the numeric `id_reserva` stays internal, since it would reveal
+how many bookings the site takes. The private page also offers "add to calendar"
+(`/api/reservas/token/:token/calendario.ics`) and a "request a change" email with the code filled in:
+changes are agreed by email because they may mean charging or refunding a difference.
+
+Emails sent after something has already happened (payment confirmed, refund made) never turn a failed
+send into an error for that action: the failure is logged and, for a confirmation, the administrators'
+email says so, so it can be resent from the panel.
+
+Prices in the calendar are final, VAT included. Since 1 December 2026 (Real Decreto-ley 29/2026) stays of up
+to 30 nights in a dwelling that is not the owner's home pay the reduced 10 % VAT; longer stays without hotel
+services stay exempt. The rate is a setting (`iva_porcentaje`), each booking copies the rate it was made with
+(`reservas.iva_pct`), and the summary, the emails and the private page show the VAT it contains. Bookings made
+before the rate was recorded show no VAT line.
+
+Each booking records when the guest accepted the terms (`condiciones_aceptadas`) and the wording they read:
+sections 4 and 6 of the legal page, in their language, are stored once per version in `condiciones_versiones`
+(identified by their SHA-256) and the booking points to it (`id_condiciones_version`, migration 022). Editing the
+terms later never changes what a past booking accepted; the panel shows it with "ver texto". Bookings made before
+this change have no stored wording.
+
+Discount codes (`/admin/codigos`, migration `020_codigos_descuento.sql`) take a percentage or a fixed amount off
+the accommodation, never off the pet supplement. They work on both rates; on the non-refundable one they come off
+after that rate's discount, and each code can be kept off it. A code can be limited by the days it can be used,
+the nights the stay must fall within, a minimum stay and a number of uses (cancelled bookings give their use back).
+The form checks a code with `POST /api/codigos/validar` (limited per IP); the booking checks it again inside a
+transaction that locks the code, and copies the code and the euros it took off (`reservas.codigo_descuento`,
+`descuento_codigo`). The panel lists the uses, the euros booked and the euros discounted per code.
+
+Stays of up to `max_noches` (60 by default) can be booked online; longer ones are sent to the contact page,
+because beyond two months in a row a stay is no longer a tourist one (Decreto 28/2016 of Andalusia) but a
+seasonal let under the LAU, with its own contract and deposit. Stays longer than `max_noches_cancelable` (30 by
+default) are only offered with the non-refundable rate, and the server refuses the flexible one; stays of more
+than 30 nights carry no VAT.
+
+Custom offers (`/admin/ofertas`, migration `024_ofertas.sql`) cover what the form does not: a closed price for
+some dates, for one guest (a long stay, or a price agreed by email). The panel sets the dates, the total, whether a
+pet can come and for how much (one price for the whole stay, `reservas.importe_mascota`), the rate, the offer's
+own conditions and how many days it lasts, and emails the private link `/offer/<token>` or copies it. While an
+offer is pending its days are closed with `disponibilidad.id_oferta` set, so the website and the channels (through
+the iCal export) stop selling them. The guest fills in their details and pays by card through Stripe Checkout;
+the payment webhook takes the held days, confirms the booking (`reservas.id_oferta`) and marks the offer as paid.
+An expired or withdrawn offer reopens only the days it still holds, and a payment for one is refunded.
 
 ## Background jobs
 
@@ -160,6 +213,7 @@ They run inside the Node server, independently of incoming requests:
 | Job | Interval | Purpose |
 |---|---|---|
 | `sincronizarIcal` | 15 min | Imports the Booking.com and Airbnb calendars. A channel's old blocks are only released once its new calendar has been downloaded and parsed |
+| `caducarOfertas` | 15 min | Expires custom offers past their date and reopens their days, unless the guest opened a payment in the last 35 minutes |
 | `reconciliarReservasPendientes` | 15 min | Asks Stripe about bookings still pending: confirms the ones actually paid (recovering lost webhooks) and cancels the ones whose checkout expired |
 | `asegurarCalendario` | 6 h | Makes sure every day exists up to 12 months ahead, filling any gap left while the server was stopped |
 | `mantenerCalendario` | 1 h | Marks confirmed bookings as `Finalizada` once their check-out day arrives, and closes days that can no longer be booked (it replaced the database events, dropped in `016_drop_eventos.sql`) |
@@ -201,7 +255,7 @@ from npm packages and served by the site, so no page asks Google Fonts for anyth
 ## Database migrations
 
 Schema and content changes live in [`db/migrations/`](db/migrations) as SQL files with an ordered numeric
-prefix (`001_tarifa.sql` … `017_revision_legal.sql`); new changes get the next number. Customer data and
+prefix (`001_tarifa.sql` … `024_ofertas.sql`); new changes get the next number. Customer data and
 database dumps are never committed.
 
 [`deploy/migrate.sh`](deploy/migrate.sh) applies them: it records every file it runs in a

@@ -5,6 +5,7 @@
 <form #reservaForm="ngForm" class="booking-page outline-form form-claro" (submit)="$event.preventDefault()">
   <header class="booking-header">
     <h1>{{ 'BOOKING.TITLE' | translate }}</h1>
+    <p class="reserva-directa">{{ 'BOOKING.DIRECT' | translate }}</p>
   </header>
 
   <div class="booking-layout">
@@ -66,7 +67,7 @@
             {{ 'BOOKING.CHOOSE-CHECKIN' | translate }}
           } @else if (!fechaFin) {
             @if (minNoches > 1) {
-              {{ 'BOOKING.CHOOSE-CHECKOUT-MIN' | translate: { n: minNoches } }}
+              {{ 'BOOKING.CHOOSE-CHECKOUT-RANGE' | translate: { min: minNoches, max: maxNoches } }}
             } @else {
               {{ 'BOOKING.CHOOSE-CHECKOUT' | translate }}
             }
@@ -84,13 +85,22 @@
           <span><i class="muestra libre"></i>{{ 'BOOKING.LEGEND-FREE' | translate }}</span>
           <span><i class="muestra ocupado"></i>{{ 'BOOKING.LEGEND-BUSY' | translate }}</span>
           @if (minNoches > 1) {
-            <span>{{ 'BOOKING.MIN-NIGHTS' | translate: { n: minNoches } }}</span>
+            <span>{{ 'BOOKING.STAY-RANGE' | translate: { min: minNoches, max: maxNoches } }}</span>
           }
         </div>
+        <!-- Longer stays are not booked here: beyond 30 nights they are taxed differently, and
+             they are priced by hand. The guest is sent to the contact form instead. -->
+        <p class="estancia-larga">
+          {{ 'BOOKING.LONG-STAY' | translate: { max: maxNoches } }}
+          <a [routerLink]="idioma.ruta('/contact')">{{ 'BOOKING.LONG-STAY-LINK' | translate }}</a>
+        </p>
         @if (fechaInicio && fechaFin && precioHabitacion === 0) {
           <p class="error-fechas">
             @if (nochesSeleccionadas > 0 && nochesSeleccionadas < minNoches) {
               {{ 'BOOKING.MIN-NIGHTS-ERROR' | translate: { n: minNoches } }}
+            } @else if (nochesSeleccionadas > maxNoches) {
+              {{ 'BOOKING.MAX-NIGHTS-ERROR' | translate: { max: maxNoches } }}
+              <a [routerLink]="idioma.ruta('/contact')">{{ 'BOOKING.LONG-STAY-LINK' | translate }}</a>
             } @else if (minNoches > 1) {
               {{ 'BOOKING.DATES-UNAVAILABLE-MIN' | translate: { n: minNoches } }}
             } @else {
@@ -162,6 +172,10 @@
           @if (todosLosDiasCancelables && !ventanaCancelacionAbierta) {
             <p class="nota-tarifa">
               {{ 'BOOKING.RATE-WINDOW-CLOSED' | translate: { days: diasCancelacion } }}
+            </p>
+          } @else if (todosLosDiasCancelables && estanciaLarga) {
+            <p class="nota-tarifa">
+              {{ 'BOOKING.RATE-LONG-STAY' | translate: { n: maxNochesCancelable } }}
             </p>
           }
         </div>
@@ -274,15 +288,26 @@
               <strong>-{{ descuentoEuros | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
             </div>
           }
+          @if (codigoAplicado && descuentoCodigoEuros > 0) {
+            <div class="aside-row descuento-row">
+              <span>{{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }}</span>
+              <strong>-{{ descuentoCodigoEuros | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+            </div>
+          }
           <div class="aside-row aside-iva">
-            <span>{{ 'BOOKING.VAT' | translate }}</span>
-            <span>0,00 €</span>
+            @if (ivaPct > 0) {
+              <span>{{ 'BOOKING.VAT-INCLUDED' | translate: { pct: ivaPct } }}</span>
+              <span>{{ ivaImporte | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</span>
+            } @else {
+              <span>{{ 'BOOKING.VAT' | translate }}</span>
+              <span>0,00 €</span>
+            }
           </div>
           <div class="aside-row aside-total">
             <strong>{{ 'BOOKING.TOTAL' | translate }}</strong>
             <strong>{{ precioTotal | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
           </div>
-          <p class="nota-iva">{{ 'BOOKING.VAT-NOTE' | translate }}</p>
+          <p class="nota-iva">{{ (ivaPct > 0 ? 'BOOKING.VAT-NOTE-INCLUDED' : 'BOOKING.VAT-NOTE') | translate }}</p>
           @if (comisionCancelacion > 0) {
             <p class="aviso-comision">
               {{ 'BOOKING.FEE-WARN' | translate: { pct: comisionPct, amount: (comisionCancelacion | number:'1.2-2') } }}
@@ -291,6 +316,32 @@
         } @else {
           <p class="aside-empty">{{ 'BOOKING.SUMMARY-EMPTY' | translate }}</p>
         }
+
+        <!-- Discount code: closed by default so it does not send everyone off to look for one -->
+        <div class="codigo-descuento">
+          @if (codigoAplicado) {
+            <p class="codigo-ok">
+              {{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }} ✓
+              <button type="button" class="enlace-boton" (click)="quitarCodigo()">{{ 'BOOKING.CODE-REMOVE' | translate }}</button>
+            </p>
+          } @else if (!codigoAbierto) {
+            <button type="button" class="enlace-boton" (click)="codigoAbierto = true">{{ 'BOOKING.CODE-QUESTION' | translate }}</button>
+          } @else {
+            <div class="codigo-campo">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'BOOKING.CODE-LABEL' | translate }}</mat-label>
+                <input matInput name="codigoDescuento" [(ngModel)]="codigoTexto" autocomplete="off" autocapitalize="characters"
+                  maxlength="30" (keydown.enter)="$event.preventDefault(); aplicarCodigo()" />
+              </mat-form-field>
+              <button mat-stroked-button type="button" (click)="aplicarCodigo()" [disabled]="comprobandoCodigo || !codigoTexto.trim()">
+                {{ 'BOOKING.CODE-APPLY' | translate }}
+              </button>
+            </div>
+          }
+          @if (codigoError) {
+            <p class="codigo-error" role="alert">{{ codigoError.clave | translate: { n: codigoError.n } }}</p>
+          }
+        </div>
 
         <!-- Acceptance of the terms. Unchecked by default: a pre-ticked checkbox is not
         valid consent. The link opens in a new tab because leaving this page would
@@ -303,7 +354,8 @@
         </div>
 
         <button mat-raised-button type="button" class="submitButton boton-pagar" (click)="pagar(reservaForm)">
-          {{ 'BOOKING.PAY' | translate }}@if (precioTotal > 0) { · {{ precioTotal | currency:'EUR':'symbol':'1.2-2':'es-ES' }}}
+          <!-- Two lines, the label and the total, so a long label (German) never squeezes the price -->
+          <span>{{ 'BOOKING.PAY' | translate }}</span>@if (precioTotal > 0) {<span class="boton-pagar-precio">{{ precioTotal | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</span>}
         </button>
 
         <!-- The floating reCAPTCHA badge covered the summary; Google allows hiding it if this notice is shown -->
