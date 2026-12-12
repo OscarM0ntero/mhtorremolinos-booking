@@ -452,8 +452,8 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 	}
 
 	onTarifaChange(): void {
+		// Whether the code covers the rate is already known, so it is not checked again
 		this.aplicarDescuento();
-		this.revalidarCodigo();
 	}
 
 	aplicarDescuento(): void {
@@ -495,8 +495,8 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 	}
 
 	/**
-	 * The stay or the rate changed: the code is checked again for the new choice. One that was
-	 * entered before choosing the dates is applied now.
+	 * The dates changed: the code is checked again for the new stay. One that was entered before
+	 * choosing the dates is applied now.
 	 */
 	private revalidarCodigo(): void {
 		if (this.codigoAplicado) this.comprobarCodigo(this.codigoAplicado.codigo, false);
