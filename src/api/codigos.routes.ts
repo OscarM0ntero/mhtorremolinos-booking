@@ -11,20 +11,26 @@ const router = express.Router();
 // Public: check a code from the booking form, before paying
 // ---------------------------------------------------------------------------
 
-// A code is a short guessable word, so trying them is limited per IP
-const intentosPorIp = new Map<string, { n: number; hasta: number }>();
-const LIMITE_INTENTOS = 15;
-const VENTANA_MS = 10 * 60 * 1000;
+// A code is a short guessable word, so wrong guesses are limited per IP. Only codes that do not
+// exist count: the form checks a valid code again every time the guest changes the dates.
+const fallosPorIp = new Map<string, { n: number; hasta: number }>();
+const LIMITE_FALLOS = 15;
+const VENTANA_MS = 2 * 60 * 1000;
 
-function limiteSuperado(ip: string): boolean {
+/**
+ * Counts the attempt as a wrong guess before looking the code up, so that many at once cannot
+ * slip through; the caller takes it back (`n--`) if the code exists. Null once over the limit.
+ */
+function anotarIntento(ip: string): { n: number } | null {
     const ahora = Date.now();
-    const registro = intentosPorIp.get(ip);
+    let registro = fallosPorIp.get(ip);
     if (!registro || ahora > registro.hasta) {
-        intentosPorIp.set(ip, { n: 1, hasta: ahora + VENTANA_MS });
-        return false;
+        registro = { n: 0, hasta: ahora + VENTANA_MS };
+        fallosPorIp.set(ip, registro);
     }
+    if (registro.n >= LIMITE_FALLOS) return null;
     registro.n++;
-    return registro.n > LIMITE_INTENTOS;
+    return registro;
 }
 
 /** Bookings already using a code; cancelled ones give their use back. */
@@ -39,9 +45,8 @@ export async function usosCodigo(idCodigo: number, conexion: any = pool): Promis
 // Answers whether the code applies to that stay and what it is worth; the booking itself checks
 // it all again, and only that check counts.
 router.post('/validar', async (req, res) => {
-    if (limiteSuperado(req.ip || 'desconocida')) {
-        return res.status(429).json({ motivo: 'LIMITE' });
-    }
+    const intento = anotarIntento(req.ip || 'desconocida');
+    if (!intento) return res.status(429).json({ motivo: 'LIMITE' });
     const codigo = normalizarCodigo(req.body?.codigo);
     const inicio = String(req.body?.fechaInicio || '');
     const fin = String(req.body?.fechaFin || '');
@@ -53,7 +58,9 @@ router.post('/validar', async (req, res) => {
     try {
         const [filas] = await pool.query(`SELECT ${COLUMNAS_CODIGO} FROM codigos_descuento WHERE codigo = ?`, [codigo]) as any[];
         const c: CodigoDescuento | undefined = filas[0];
-        if (!c) return res.status(422).json({ motivo: 'NO_EXISTE' });
+        // Switched-off codes get the same answer as those that do not exist, and count the same
+        if (!c || !c.activo) return res.status(422).json({ motivo: 'NO_EXISTE' });
+        intento.n--;
         const motivo = comprobarCodigo(c, { inicio, fin, noches }, await usosCodigo(c.id_codigo));
         if (motivo) return res.status(422).json({ motivo, minNoches: c.min_noches });
         return res.json({

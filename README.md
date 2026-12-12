@@ -188,7 +188,7 @@ the accommodation, never off the pet supplement. Every code works with the non-r
 after that rate's discount; the flexible rate only takes the codes marked for it (`valido_cancelable`, migration
 `025_codigos_tarifa_cancelable.sql`). A code can be limited by the days it can be used,
 the nights the stay must fall within, a minimum stay and a number of uses (cancelled bookings give their use back).
-The form checks a code with `POST /api/codigos/validar` (limited per IP); the booking checks it again inside a
+The form checks a code with `POST /api/codigos/validar` (15 wrong codes per IP every 2 minutes); the booking checks it again inside a
 transaction that locks the code, and copies the code and the euros it took off (`reservas.codigo_descuento`,
 `descuento_codigo`). The panel lists the uses, the euros booked and the euros discounted per code.
 
