@@ -202,7 +202,8 @@
         "LONG-STAY": "Mehr als zwei Monate? Nennen Sie uns Ihre Daten, wir machen Ihnen einen Preis."
     },
     "LEGAL": {
-        "INFO": "RECHTLICHE INFORMATIONEN"
+        "INFO": "RECHTLICHE INFORMATIONEN",
+        "INDEX": "Inhalt"
     },
     "LOGIN": {
         "TITLE": "Anmelden",

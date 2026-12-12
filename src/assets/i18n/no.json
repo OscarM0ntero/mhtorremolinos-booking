@@ -202,7 +202,8 @@
         "LONG-STAY": "Mer enn to måneder? Fortell oss datoene, så lager vi en pris til deg."
     },
     "LEGAL": {
-        "INFO": "JURIDISK INFORMASJON"
+        "INFO": "JURIDISK INFORMASJON",
+        "INDEX": "Innhold"
     },
     "LOGIN": {
         "TITLE": "Logg inn",

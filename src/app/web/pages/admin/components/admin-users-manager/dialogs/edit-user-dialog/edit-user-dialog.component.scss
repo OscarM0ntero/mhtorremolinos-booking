@@ -52,3 +52,42 @@
 .pre.mdc-text-field {
     padding: 0 !important;
 }
+
+/* Phones: the fixed 530px form did not fit and its right half was cut off */
+@media (max-width: 600px) {
+    .dialog-container {
+        display: block;
+        box-sizing: border-box;
+        max-height: 92vh;
+        max-height: 92dvh;
+        overflow-y: auto;
+        padding: 16px;
+    }
+
+    .form {
+        width: 100% !important;
+
+        .submitButton {
+            width: 100% !important;
+            margin: 0;
+        }
+    }
+
+    .mat-mdc-form-field {
+        width: 100% !important;
+    }
+
+    .tlf-container {
+        width: 100%;
+
+        .pre {
+            flex: 0 0 110px;
+        }
+
+        .tlf {
+            flex: 1 1 0;
+            min-width: 0;
+            width: auto !important;
+        }
+    }
+}

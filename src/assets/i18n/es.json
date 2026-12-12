@@ -202,7 +202,8 @@
         "LONG-STAY": "¿Más de dos meses? Indícanos las fechas y te preparamos un precio."
     },
     "LEGAL": {
-        "INFO": "INFORMACIÓN LEGAL"
+        "INFO": "INFORMACIÓN LEGAL",
+        "INDEX": "Índice"
     },
     "LOGIN": {
         "TITLE": "Iniciar sesión",

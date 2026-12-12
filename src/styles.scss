@@ -227,6 +227,47 @@ h1 {
         scroll-margin-top: calc(var(--navbar-height) + 20px);
     }
 
+    // Long words of the title ("INFORMATIONEN") in one piece on phones
+    @media (max-width: 450px) {
+        h1 {
+            font-size: clamp(26px, 8vw, 30px);
+        }
+    }
+
+    .indice {
+        margin: 24px 0 40px;
+        padding: 18px 22px;
+        border: 1px solid #ddd8cc;
+        border-radius: 10px;
+        background: #fff;
+
+        h2 {
+            margin: 0 0 6px;
+            font-size: 22px;
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        // Tall enough to tap
+        a {
+            display: block;
+            padding: 8px 0;
+            font-size: 16px;
+            line-height: 1.4;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+
+    // Cookie names: Bootstrap paints them pink, hard to read on the cream background
+    code {
+        color: inherit;
+    }
+
     // Cookie list of the legal texts (stored in the database); scrolls sideways on narrow phones
     .tabla-legal {
         overflow-x: auto;
@@ -289,6 +330,36 @@ h1 {
         td:nth-child(3)::after {
             content: ' · ';
         }
+    }
+}
+
+// Dialogs of the admin panel. The form scrolls above the buttons: the line shows where it ends
+.edit-booking + .mat-mdc-dialog-actions {
+    border-top: 1px solid #ddd8cc;
+}
+
+// Phones: both buttons in one row instead of piled up over the form, and a form height that
+// takes the browser's own bars into account
+@media (max-width: 600px) {
+    .mat-mdc-dialog-actions {
+        gap: 10px;
+
+        .mat-mdc-button-base.mat-mdc-button-base {
+            flex: 1 1 auto;
+            margin: 0 !important;
+            padding: 0 12px;
+            font-size: 16px;
+        }
+    }
+
+    .edit-booking + .mat-mdc-dialog-actions {
+        padding: 12px 16px;
+    }
+
+    .mat-mdc-dialog-container .mat-mdc-dialog-content.edit-booking {
+        max-height: 68vh;
+        max-height: 68dvh;
+        padding: 0 16px 16px;
     }
 }
 
@@ -977,6 +1048,13 @@ app-selector-pais {
     .mat-mdc-form-field-infix {
         width: 90% !important;
         margin: auto;
+    }
+
+    // ...but in the "edit booking" dialog every field takes the whole width of its cell
+    .edit-booking .mat-mdc-form-field,
+    .edit-booking .mat-mdc-form-field-infix {
+        width: 100% !important;
+        margin: 0;
     }
 
     .horizontal-nav-item {

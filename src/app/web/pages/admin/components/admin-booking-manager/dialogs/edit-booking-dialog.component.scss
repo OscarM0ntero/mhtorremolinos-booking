@@ -61,6 +61,8 @@
 @media (max-width: 600px) {
     .edit-booking {
         min-width: auto;
+        width: 95vw;
+        box-sizing: border-box;
 
         .edit-grid {
             grid-template-columns: 1fr;
