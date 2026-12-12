@@ -250,7 +250,15 @@ visitor accepts the cookie notice, and rejecting deletes any `_ga` cookies alrea
 have equal prominence and cost one click each, as the Spanish DPA requires, and the notice never blocks
 browsing. reCAPTCHA protects the booking, contact and login forms and is treated as strictly necessary.
 The "Cookie settings" link in the footer clears the stored choice so the notice appears again, which makes
-withdrawing consent as easy as giving it. Fonts (Roboto, Material Icons and Material Symbols) are bundled
+withdrawing consent as easy as giving it.
+
+`AnaliticaService` decides what Analytics gets. It never runs on `/booking/<token>` and `/offer/<token>`,
+because gtag.js reads the address by itself and the token is all it takes to open a booking: there it is not
+loaded, and if it already was, it stays off until the next page load. A booking paid from `/book` sends one
+`purchase` event with the amount and a random identifier, nothing about the guest; custom offers are not
+counted.
+
+Fonts (Roboto, Material Icons and Material Symbols) are bundled
 from npm packages and served by the site, so no page asks Google Fonts for anything before consent.
 
 ## Database migrations

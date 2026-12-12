@@ -91,8 +91,9 @@ registrarLectorTraducciones((idioma) => {
 const URL_PUBLICA = (process.env['BASE_URL'] || 'https://www.mhtorremolinos.com').replace(/\/+$/, '');
 const PAGINAS_PUBLICAS = ['/', '/apartment', '/gallery', '/location', '/book', '/faq', '/contact', '/legal'];
 
-// Pages that are not to be listed, in every language
-const PRIVADAS = ['/admin', '/login', '/booking/', '/offer/'];
+// Pages crawlers are asked not to open, in every language. /login is not one of them: it carries a
+// noindex, and Google has to open it to see it and drop the old /iniciar-sesion from its results
+const PRIVADAS = ['/admin', '/booking/', '/offer/'];
 
 app.get('/robots.txt', (_req, res) => {
 	const bloqueadas = IDIOMAS.flatMap(idioma => PRIVADAS.map(ruta => `Disallow: ${conPrefijo(ruta, idioma)}`));

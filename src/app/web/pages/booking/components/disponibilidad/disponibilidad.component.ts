@@ -21,6 +21,7 @@ import { prefijoPorIdioma, separarPrefijo } from '../../../../../shared/paises-t
 import { CodigoValido, ReservasService } from '../../../../../services/reservas.service';
 import { ConfiguracionService } from '../../../../../services/configuracion.service';
 import { IdiomaService } from '../../../../../services/idioma.service';
+import { AnaliticaService } from '../../../../../services/analitica.service';
 import { MAX_HUESPEDES } from '../../../../../shared/capacidad';
 
 @Component({
@@ -185,6 +186,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		private dateAdapter: DateAdapter<Date>,
 		private zona: NgZone,
 		private elemento: ElementRef<HTMLElement>,
+		private analitica: AnaliticaService,
 		@Inject(PLATFORM_ID) private platformId: Object
 	) { }
 
@@ -272,8 +274,10 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 			if (pago === 'ok') {
 				const token = sessionStorage.getItem('reservaToken');
 				sessionStorage.removeItem('reservaToken');
+				this.analitica.pagoCompletado();
 				this.dialog.open(PagoCompletadoComponent, { data: { token }, width: '400px' });
 			} else if (pago === 'cancelado') {
+				this.analitica.olvidarPago();
 				this.snackBar.open(
 					this.translate.instant('BOOKING.PAYMENT-CANCELLED'),
 					undefined,
@@ -569,6 +573,7 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 					// sessionStorage survives the trip to Stripe and comes back with the same tab,
 					// so the link to the booking does not need to go through the URL
 					if (res.token) sessionStorage.setItem('reservaToken', res.token);
+					this.analitica.anotarPago(payload.precio_total);
 					window.location.href = res.url;
 					return;
 				}
