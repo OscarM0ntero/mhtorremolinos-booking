@@ -27,7 +27,7 @@ import { MAX_HUESPEDES } from '../../../../../shared/capacidad';
 	selector: 'app-disponibilidad',
 	standalone: false,
 	templateUrl: './disponibilidad.component.html',
-	styleUrls: ['./disponibilidad.component.scss', './ocupantes.scss'],
+	styleUrls: ['./disponibilidad.component.scss', './ocupantes.scss', './codigo.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	encapsulation: ViewEncapsulation.None,
 	// Range preview while choosing the check-out in the always-open calendar
@@ -81,7 +81,6 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 	// Acceptance of the booking terms: payment is not possible without it
 	aceptaCondiciones = false;
 	// Discount code: what the visitor typed, the code once the server accepted it, and why not
-	codigoAbierto = false;
 	codigoTexto = '';
 	codigoAplicado: CodigoValido | null = null;
 	codigoError: { clave: string; n?: number } | null = null;
@@ -472,6 +471,11 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		this.precioTotal = round2(base - this.descuentoCodigoEuros + this.precioMascota);
 	}
 
+	/** Whether the summary has prices to show: a stay is chosen and it can be booked. */
+	get hayDesglose(): boolean {
+		return !!this.fechaInicio && !!this.fechaFin && this.precioBase > 0;
+	}
+
 	/** Every code works with the non-refundable rate; the flexible one only takes some. */
 	get codigoValeConTarifa(): boolean {
 		return this.tipoTarifa === 'no_cancelable' || !!this.codigoAplicado?.valido_cancelable;
@@ -490,9 +494,13 @@ export class DisponibilidadComponent implements OnInit, AfterViewInit, OnDestroy
 		this.aplicarDescuento();
 	}
 
-	/** The stay or the rate changed: the code is checked again for the new choice. */
+	/**
+	 * The stay or the rate changed: the code is checked again for the new choice. One that was
+	 * entered before choosing the dates is applied now.
+	 */
 	private revalidarCodigo(): void {
 		if (this.codigoAplicado) this.comprobarCodigo(this.codigoAplicado.codigo, false);
+		else if (this.codigoError?.clave === 'BOOKING.CODE-NEED-DATES') this.aplicarCodigo();
 	}
 
 	private comprobarCodigo(codigo: string, porUsuario: boolean): void {

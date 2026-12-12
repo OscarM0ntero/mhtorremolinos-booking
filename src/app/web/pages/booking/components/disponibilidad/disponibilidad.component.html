@@ -231,7 +231,7 @@
     <aside class="booking-aside" id="resumen">
       <div class="aside-card">
         <div class="aside-title">{{ 'BOOKING.TITLE4' | translate }}</div>
-        @if (fechaInicio && fechaFin && precioBase > 0) {
+        @if (hayDesglose) {
           <div class="aside-row">
             <span>Check-in</span>
             <strong>{{ fechaInicio | date:'dd/MM/yyyy' }} · {{ horaCheckin }}</strong>
@@ -291,11 +291,22 @@
               <strong>-{{ descuentoEuros | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
             </div>
           }
-          @if (codigoAplicado && descuentoCodigoEuros > 0) {
-            <div class="aside-row descuento-row">
-              <span>{{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }}</span>
-              <strong>-{{ descuentoCodigoEuros | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
+          <!-- The line stays with a rate the code does not cover, at zero, so it can always be removed -->
+          @if (codigoAplicado) {
+            <div class="aside-row" [class.descuento-row]="codigoValeConTarifa">
+              <span class="codigo-linea">
+                {{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }}
+                <button type="button" class="codigo-quitar" (click)="quitarCodigo()"
+                  [attr.aria-label]="'BOOKING.CODE-REMOVE' | translate: { code: codigoAplicado.codigo }"
+                  [title]="'BOOKING.CODE-REMOVE' | translate: { code: codigoAplicado.codigo }">
+                  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+                </button>
+              </span>
+              <strong>{{ descuentoCodigoEuros > 0 ? '-' : '' }}{{ descuentoCodigoEuros | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
             </div>
+            @if (!codigoValeConTarifa) {
+              <p class="codigo-error">{{ 'BOOKING.CODE-CANCELABLE' | translate }}</p>
+            }
           }
           <div class="aside-row aside-iva">
             @if (ivaPct > 0) {
@@ -320,34 +331,25 @@
           <p class="aside-empty">{{ 'BOOKING.SUMMARY-EMPTY' | translate }}</p>
         }
 
-        <!-- Discount code: closed by default so it does not send everyone off to look for one -->
-        <div class="codigo-descuento">
-          @if (codigoAplicado) {
-            <p class="codigo-ok">
-              {{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }} ✓
-              <button type="button" class="enlace-boton" (click)="quitarCodigo()">{{ 'BOOKING.CODE-REMOVE' | translate }}</button>
-            </p>
-            @if (!codigoValeConTarifa) {
-              <p class="codigo-error">{{ 'BOOKING.CODE-CANCELABLE' | translate }}</p>
-            }
-          } @else if (!codigoAbierto) {
-            <button type="button" class="enlace-boton" (click)="codigoAbierto = true">{{ 'BOOKING.CODE-QUESTION' | translate }}</button>
-          } @else {
+        <!-- Discount code. Once applied it is a line of the price breakdown, where it can be removed -->
+        @if (!codigoAplicado || !hayDesglose) {
+          <div class="codigo-descuento">
             <div class="codigo-campo">
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'BOOKING.CODE-LABEL' | translate }}</mat-label>
-                <input matInput name="codigoDescuento" [(ngModel)]="codigoTexto" autocomplete="off" autocapitalize="characters"
-                  maxlength="30" (keydown.enter)="$event.preventDefault(); aplicarCodigo()" />
+                <input matInput name="codigoDescuento" [(ngModel)]="codigoTexto" (ngModelChange)="codigoAplicado = null"
+                  autocomplete="off" autocapitalize="characters" maxlength="30"
+                  (keydown.enter)="$event.preventDefault(); aplicarCodigo()" />
               </mat-form-field>
               <button mat-stroked-button type="button" (click)="aplicarCodigo()" [disabled]="comprobandoCodigo || !codigoTexto.trim()">
                 {{ 'BOOKING.CODE-APPLY' | translate }}
               </button>
             </div>
-          }
-          @if (codigoError) {
-            <p class="codigo-error" role="alert">{{ codigoError.clave | translate: { n: codigoError.n } }}</p>
-          }
-        </div>
+            @if (codigoError) {
+              <p class="codigo-error" role="alert">{{ codigoError.clave | translate: { n: codigoError.n } }}</p>
+            }
+          </div>
+        }
 
         <!-- Acceptance of the terms. Unchecked by default: a pre-ticked checkbox is not
         valid consent. The link opens in a new tab because leaving this page would

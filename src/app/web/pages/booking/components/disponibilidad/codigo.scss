@@ -1,0 +1,61 @@
+// Discount code: the field and its line in the price breakdown. In its own file because of the
+// size limit per stylesheet (see angular.json).
+.codigo-descuento {
+    margin: 4px 0 12px;
+    font-size: 14px;
+
+    .codigo-campo {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+
+        mat-form-field {
+            flex: 1;
+        }
+    }
+}
+
+.codigo-error {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--color-warn);
+}
+
+.codigo-linea {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+// Small cross with a finger-sized touch area that does not make the line taller
+.codigo-quitar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin: -3px 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #eceae2;
+    color: var(--color-primary);
+    cursor: pointer;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: -9px;
+    }
+
+    &:hover {
+        background: var(--color-accent);
+    }
+
+    svg {
+        width: 10px;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+    }
+}
