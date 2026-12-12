@@ -123,29 +123,49 @@
 
   </div>
 
-  <section class="footer">
+  <footer class="pie">
+    <!-- Not in the admin panel: it has its own menu -->
+    @if (!enPanel) {
+      <div class="pie-columnas">
+        <div class="pie-marca">
+          <p class="pie-nombre">M&H Torremolinos</p>
+          <p>{{ 'FOOTER.TAGLINE' | translate }}</p>
+          @if (botonReservar) {
+            <a class="pie-reservar" [routerLink]="idioma.ruta('/book')">{{ 'FOOTER.BOOK' | translate }}</a>
+          }
+        </div>
+        <nav aria-labelledby="pie-estancia">
+          <p class="pie-titulo" id="pie-estancia">{{ 'FOOTER.STAY' | translate }}</p>
+          <ul>
+            <li><a [routerLink]="idioma.ruta('/apartment')">{{ 'FOOTER.APARTMENT' | translate }}</a></li>
+            <li><a [routerLink]="idioma.ruta('/gallery')">{{ 'FOOTER.GALLERY' | translate }}</a></li>
+            <li><a [routerLink]="idioma.ruta('/location')">{{ 'FOOTER.LOCATION' | translate }}</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="pie-ayuda">
+          <p class="pie-titulo" id="pie-ayuda">{{ 'FOOTER.HELP' | translate }}</p>
+          <ul>
+            <li><a [routerLink]="idioma.ruta('/faq')">{{ 'NAVBAR.FAQ' | translate }}</a></li>
+            <li><a [routerLink]="idioma.ruta('/contact')">{{ 'FOOTER.CONTACT' | translate }}</a></li>
+          </ul>
+        </nav>
+      </div>
+    }
 
-    <div class="footer-section">
-      <p>
-        <a class="legal" [routerLink]="idioma.ruta('/faq')">{{ 'NAVBAR.FAQ' | translate }}</a> |
-        <a class="legal" [routerLink]="['legal']">{{ 'FOOTER.LEGAL' | translate }}</a> |
-        <a class="legal" [routerLink]="['legal']" fragment="privacy">{{ 'FOOTER.PRIVACY' | translate }}</a> |
-        <a class="legal" [routerLink]="['legal']" fragment="cookies">{{ 'FOOTER.COOKIES' | translate }}</a> |
+    <div class="pie-legal">
+      <ul>
+        <li><a [routerLink]="idioma.ruta('/legal')">{{ 'FOOTER.LEGAL' | translate }}</a></li>
+        <li><a [routerLink]="idioma.ruta('/legal')" fragment="privacy">{{ 'FOOTER.PRIVACY' | translate }}</a></li>
+        <li><a [routerLink]="idioma.ruta('/legal')" fragment="cookies">{{ 'FOOTER.COOKIES' | translate }}</a></li>
         <!-- Changing the cookie choice is as easy as making it: the banner opens again -->
-        <button type="button" class="legal boton-cookies" (click)="consentimiento.reabrir()">{{ 'FOOTER.COOKIE-SETTINGS' | translate }}</button>
-      </p>
+        <li><button type="button" class="pie-cookies" (click)="consentimiento.reabrir()">{{ 'FOOTER.COOKIE-SETTINGS' | translate }}</button></li>
+      </ul>
+      <div class="pie-creditos">
+        <span>{{ 'FOOTER.REGISTRY' | translate }}: VFT/MA/75354</span>
+        <span>&copy; {{currentYear}} M&H Torremolinos · {{ 'FOOTER.CREATED' | translate }} <a href="https://github.com/OscarM0ntero">Oscar Montero</a></span>
+      </div>
     </div>
-
-    <div class="footer-section registro">
-      {{ 'FOOTER.REGISTRY' | translate }}: VFT/MA/75354
-    </div>
-
-    <div class="footer-section">
-      <div>&copy; {{currentYear}} M&H Torremolinos</div>
-      <div class="tablet-hide">&nbsp;|&nbsp;</div>
-      <div>{{ 'FOOTER.CREATED' | translate }} <a href="https://github.com/OscarM0ntero">Oscar Montero</a></div>
-    </div>
-  </section>
+  </footer>
 </div>
 
 <!-- Cookie notice: visible until the visitor accepts or rejects -->

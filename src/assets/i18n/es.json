@@ -12,12 +12,20 @@
         "FAQ": "Preguntas frecuentes"
     },
     "FOOTER": {
-        "LEGAL": "Aviso Legal",
-        "PRIVACY": "Política de Privacidad",
+        "LEGAL": "Aviso legal",
+        "PRIVACY": "Política de privacidad",
         "COOKIES": "Cookies",
         "COOKIE-SETTINGS": "Configurar cookies",
         "CREATED": "Creado por",
-        "REGISTRY": "Número de registro turístico"
+        "REGISTRY": "Número de registro turístico",
+        "TAGLINE": "Apartamento con piscina en Torremolinos, Málaga",
+        "BOOK": "Reservar",
+        "STAY": "Tu estancia",
+        "APARTMENT": "El apartamento",
+        "GALLERY": "Galería",
+        "LOCATION": "Localización",
+        "HELP": "Ayuda",
+        "CONTACT": "Contacto"
     },
     "REVIEWS": {
         "TITLE": "Opiniones de huéspedes en Booking.com",

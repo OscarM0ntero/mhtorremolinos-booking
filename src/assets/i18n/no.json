@@ -12,12 +12,20 @@
         "FAQ": "Ofte stilte spørsmål"
     },
     "FOOTER": {
-        "LEGAL": "Juridisk Merknad",
+        "LEGAL": "Juridisk merknad",
         "PRIVACY": "Personvernerklæring",
         "COOKIES": "Informasjonskapsler",
         "COOKIE-SETTINGS": "Innstillinger for informasjonskapsler",
         "CREATED": "Laget av",
-        "REGISTRY": "Turistregistreringsnummer"
+        "REGISTRY": "Turistregistreringsnummer",
+        "TAGLINE": "Leilighet med basseng i Torremolinos, Málaga",
+        "BOOK": "Bestill",
+        "STAY": "Oppholdet ditt",
+        "APARTMENT": "Leiligheten",
+        "GALLERY": "Galleri",
+        "LOCATION": "Beliggenhet",
+        "HELP": "Hjelp",
+        "CONTACT": "Kontakt"
     },
     "REVIEWS": {
         "TITLE": "Gjesteomtaler på Booking.com",

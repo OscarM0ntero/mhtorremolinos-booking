@@ -213,69 +213,6 @@ mat-select.lang-select .mat-mdc-select-arrow-wrapper {
 	stroke: var(--color-primary);
 }
 
-.footer {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	bottom: 0;
-	left: 0;
-	width: 100%;
-	z-index: 100;
-	align-items: center;
-	justify-content: center;
-	gap: 4px;
-	min-height: 100px;
-	box-sizing: border-box;
-	font-weight: bold;
-	background-color: var(--color-primary);
-	color: var(--color-neutral);
-	font-size: 16px;
-	padding: 6px;
-
-	p {
-		margin: 0;
-	}
-
-	a {
-		color: var(--color-neutral);
-		text-decoration: underline;
-		cursor: pointer;
-	}
-
-	a:hover {
-		text-decoration: underline;
-		cursor: pointer;
-	}
-
-	.legal {
-		text-decoration: underline;
-		cursor: pointer;
-	}
-
-	.boton-cookies {
-		background: none;
-		border: none;
-		padding: 0;
-		font: inherit;
-		color: inherit;
-	}
-
-}
-
-.footer-section {
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	text-align: center;
-}
-
-/* The tourist registration number has to appear wherever the flat is advertised, so it is
-   in the footer of every page and not only in the legal notice. */
-.registro {
-	font-weight: normal;
-	font-size: 14px;
-}
-
 a {
 	color: var(--color-text);
 	text-decoration: none;
@@ -337,10 +274,6 @@ a:hover {
 	.right,
 	.left {
 		min-width: none;
-	}
-
-	.footer-section {
-		flex-direction: column;
 	}
 
 }
