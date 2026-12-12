@@ -1,8 +1,11 @@
-<!-- Simple 404 page for URLs that do not exist -->
-<div class="spacer-big"></div>
-<div class="spacer-big"></div>
-
-<div class="error">
-    <h1>Error 404</h1>
-    <p>{{ 'SEO.NOT_FOUND.DESCRIPTION' | translate }}</p>
-</div>
+<!-- Page for addresses that do not exist: what happened and where to go from here -->
+<section class="error">
+  <p class="codigo">Error 404</p>
+  <h1>{{ 'ERROR404.TITLE' | translate }}</h1>
+  <p>{{ 'SEO.NOT_FOUND.DESCRIPTION' | translate }}</p>
+  <div class="acciones">
+    <a class="principal" [routerLink]="idioma.ruta('/')">{{ 'ERROR404.HOME' | translate }}</a>
+    <a [routerLink]="idioma.ruta('/apartment')">{{ 'FOOTER.APARTMENT' | translate }}</a>
+    <a [routerLink]="idioma.ruta('/contact')">{{ 'FOOTER.CONTACT' | translate }}</a>
+  </div>
+</section>

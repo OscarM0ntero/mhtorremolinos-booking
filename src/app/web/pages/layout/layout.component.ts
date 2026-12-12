@@ -33,11 +33,11 @@ export class LayoutComponent implements OnInit {
 	// only exists on the pages whose forms use it
 	necesitaCaptcha = false;
 	private readonly rutasConCaptcha = ['/book', '/contact', '/login'];
-	// The footer's "Book" button is left out where the visitor is already booking ("/book" also
-	// covers "/booking/:token"), and the whole block of links in the admin panel
+	// The footer's "Book" button is left out where the visitor is already booking, and the
+	// whole block of links in the admin panel
 	botonReservar = true;
 	enPanel = false;
-	private readonly rutasSinBoton = ['/book', '/offer', '/login'];
+	private readonly rutasSinBoton = ['/book', '/booking', '/offer', '/login'];
 
 	idiomas = [
 		{ codigo: 'es', nombre: 'Español', bandera: 'assets/flags/spain.png' },
@@ -129,14 +129,18 @@ export class LayoutComponent implements OnInit {
 	}
 
 	private usaCaptcha(url: string): boolean {
-		const ruta = quitarPrefijo(url);
-		return this.rutasConCaptcha.some(r => ruta.startsWith(r));
+		return this.esAlguna(url, this.rutasConCaptcha);
+	}
+
+	// Whole segments: "/book" is not "/booking/:token", which used to load reCAPTCHA for nothing
+	private esAlguna(url: string, rutas: string[]): boolean {
+		const ruta = quitarPrefijo(url).split(/[?#]/)[0];
+		return rutas.some(r => ruta === r || ruta.startsWith(r + '/'));
 	}
 
 	private ajustarPie(url: string): void {
-		const ruta = quitarPrefijo(url);
-		this.enPanel = ruta.startsWith('/admin');
-		this.botonReservar = !this.rutasSinBoton.some(r => ruta.startsWith(r));
+		this.enPanel = this.esAlguna(url, ['/admin']);
+		this.botonReservar = !this.esAlguna(url, this.rutasSinBoton);
 	}
 
 	cambiarIdioma(lang: string): void {

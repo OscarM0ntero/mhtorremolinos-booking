@@ -1,18 +1,46 @@
 .error {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    margin-top: auto;
-    margin-bottom: auto;
-    align-items: center;
-    color: var(--color-warn);
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 720px;
+    margin: auto;
+    padding: 64px 24px;
+    text-align: center;
 
     h1 {
-        font-size: 100px !important;
+        margin: 0 0 16px;
+        font-size: clamp(32px, 5vw, 50px);
+        text-wrap: balance;
     }
 
     p {
-        font-size: 70px !important;
-        color: var(--color-primary);
+        margin: 0;
+        text-align: center;
+    }
+
+    .codigo {
+        margin-bottom: 8px;
+        font-size: 16px;
+        font-weight: bold;
+    }
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+
+    a {
+        padding: 12px 24px;
+        border: 1px solid var(--color-primary);
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .principal {
+        background: var(--color-primary);
+        color: #fff;
     }
 }

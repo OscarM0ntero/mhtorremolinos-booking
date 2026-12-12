@@ -38,12 +38,13 @@
         "BOOK": "BESTILL NÅ",
         "WELCOME": "Velkommen til",
         "VACATION": "For en ideell ferie.",
-        "MORE": "SE MER",
+        "MORE": "SE LEILIGHETEN",
         "FROM_PRICE": "Fra {{precio}}€/natt",
         "WINTER-TITLE": "Vinter i solen",
         "WINTER-TEXT": "Milde vintre med temperaturer rundt 17 °C på dagtid, og en leilighet som er klar for dem: klimaanlegg med varme, to ekstra ovner, Wi-Fi, fullt utstyrt kjøkken og vaskemaskin.",
         "WINTER-LONG": "Opptil to måneder kan du bestille rett her. Lenger? Skriv til oss, så lager vi en pris til deg.",
-        "WINTER-LINK": "Kontakt oss"
+        "WINTER-LINK": "Kontakt oss",
+        "ON-BOOKING": "på Booking.com"
     },
     "LOCATION": {
         "MAP_TITLE": "Kart over området rundt M&H Torremolinos",
@@ -413,5 +414,9 @@
         "PROCESSING-TEXT": "Om noen minutter får du bekreftelsen på bestillingen på e-post.",
         "VIEW-BOOKING": "Se bestillingen min",
         "PAYMENT-ERROR": "Betalingen kunne ikke startes. Prøv igjen eller skriv til oss."
+    },
+    "ERROR404": {
+        "TITLE": "Vi finner ikke denne siden",
+        "HOME": "Til forsiden"
     }
 }

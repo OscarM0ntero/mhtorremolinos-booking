@@ -38,12 +38,13 @@
         "BOOK": "RESERVAR AHORA",
         "WELCOME": "Bienvenido a",
         "VACATION": "Para unas vacaciones ideales.",
-        "MORE": "VER MÁS",
+        "MORE": "VER EL APARTAMENTO",
         "FROM_PRICE": "Desde {{precio}}€/noche",
         "WINTER-TITLE": "Invierno al sol",
         "WINTER-TEXT": "Inviernos suaves, con máximas de unos 17 °C, y un apartamento preparado para ellos: aire acondicionado con calefacción, dos estufas extra, Wi-Fi, cocina equipada y lavadora.",
         "WINTER-LONG": "Hasta dos meses puedes reservarlo aquí mismo. ¿Más tiempo? Escríbenos y te preparamos un precio.",
-        "WINTER-LINK": "Contactar"
+        "WINTER-LINK": "Contactar",
+        "ON-BOOKING": "en Booking.com"
     },
     "LOCATION": {
         "MAP_TITLE": "Mapa de la zona de M&H Torremolinos",
@@ -413,5 +414,9 @@
         "PROCESSING-TEXT": "En unos minutos te llegará la confirmación de la reserva por correo.",
         "VIEW-BOOKING": "Ver mi reserva",
         "PAYMENT-ERROR": "No se ha podido iniciar el pago. Inténtalo de nuevo o escríbenos."
+    },
+    "ERROR404": {
+        "TITLE": "No encontramos esta página",
+        "HOME": "Ir al inicio"
     }
 }
