@@ -1,20 +1,20 @@
-<!-- Legal texts -->
+<!-- Legal texts, with an index: they are very long, above all on a phone -->
 <div class="spacer-big"></div>
-@if (itemAviso) {
+@if (secciones.length) {
   <div class="legal-container">
     <h1>{{ 'LEGAL.INFO' | translate }}</h1>
-    <h3>{{ itemAviso.titulo }}</h3>
-    <div [innerHTML]="itemAviso.texto"></div>
-    <h3 id="privacy">{{ itemPrivacidad.titulo }}</h3>
-    <div [innerHTML]="itemPrivacidad.texto"></div>
-    <h3 id="cookies">{{ itemCookies.titulo }}</h3>
-    <div [innerHTML]="itemCookies.texto"></div>
-    <h3 id="booking">{{ itemCondiciones.titulo }}</h3>
-    <div [innerHTML]="itemCondiciones.texto"></div>
-    <h3>{{ itemIntelectual.titulo }}</h3>
-    <div [innerHTML]="itemIntelectual.texto"></div>
-    <h3>{{ itemLey.titulo }}</h3>
-    <div [innerHTML]="itemLey.texto"></div>
+    <!-- Short names of its own: the titles in the database are long and in capitals -->
+    <nav class="indice" [attr.aria-label]="'LEGAL.INDEX' | translate">
+      <ol>
+        @for (s of secciones; track s.id) {
+          <li><a [routerLink]="[]" [fragment]="s.id">{{ 'LEGAL.SECTIONS.' + s.id | translate }}</a></li>
+        }
+      </ol>
+    </nav>
+    @for (s of secciones; track s.id) {
+      <h3 [id]="s.id">{{ s.titulo }}</h3>
+      <div [innerHTML]="s.texto"></div>
+    }
   </div>
 }
 <div class="spacer-big"></div>

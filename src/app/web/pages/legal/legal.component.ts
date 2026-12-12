@@ -15,12 +15,9 @@ import { ImagenesService } from '../../../services/imagenes.service';
 	styleUrl: './legal.component.scss'
 })
 export class LegalComponent extends ContenidoBaseComponent {
-	itemAviso: any;
-	itemPrivacidad: any;
-	itemCookies: any;
-	itemCondiciones: any;
-	itemIntelectual: any;
-	itemLey: any;
+	// In page order. The id is the fragment of the address: #privacy, #cookies and #booking are
+	// linked from the footer, the cookie notice and the booking form
+	secciones: { id: string; titulo: string; texto: string }[] = [];
 
 	constructor(
 		contenido: ContenidoService,
@@ -31,15 +28,21 @@ export class LegalComponent extends ContenidoBaseComponent {
 		private viewportScroller: ViewportScroller
 	) {
 		super(contenido, contenidoWeb, imagenes, translate, 'legal');
+		// A link to the section already in the address is scrolled by the router alone, which
+		// left its title under the fixed bar (same gap as scroll-margin-top in styles.scss)
+		this.viewportScroller.setOffset(() =>
+			[0, (document.querySelector<HTMLElement>('.navbar-container')?.offsetHeight ?? 0) + 20]);
 	}
 
 	protected actualizarContenido(): void {
-		this.itemAviso = this.getContenido(20);
-		this.itemPrivacidad = this.getContenido(21);
-		this.itemCookies = this.getContenido(22);
-		this.itemCondiciones = this.getContenido(23);
-		this.itemIntelectual = this.getContenido(24);
-		this.itemLey = this.getContenido(25);
+		this.secciones = [
+			{ id: 'notice', ...this.getContenido(20) },
+			{ id: 'privacy', ...this.getContenido(21) },
+			{ id: 'cookies', ...this.getContenido(22) },
+			{ id: 'booking', ...this.getContenido(23) },
+			{ id: 'property', ...this.getContenido(24) },
+			{ id: 'law', ...this.getContenido(25) },
+		].filter(s => s.titulo);
 	}
 
 	override async ngOnInit(): Promise<void> {

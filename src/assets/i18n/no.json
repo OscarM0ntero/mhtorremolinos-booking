@@ -163,10 +163,9 @@
         "MAX-NIGHTS-ERROR": "På nettsiden kan du bestille opphold på opptil {{max}} netter.",
         "LONG-STAY": "Mer enn {{max}} netter, for eksempel en vinter i sola?",
         "LONG-STAY-LINK": "Skriv til oss for et pristilbud",
-        "CODE-QUESTION": "Har du en rabattkode?",
         "CODE-LABEL": "Rabattkode",
         "CODE-APPLY": "Bruk",
-        "CODE-REMOVE": "Fjern",
+        "CODE-REMOVE": "Fjern koden {{code}}",
         "CODE-APPLIED": "Kode {{code}}",
         "CODE-NEED-DATES": "Velg datoene for oppholdet først.",
         "CODE-NO_EXISTE": "Den koden finnes ikke eller er ikke lenger aktiv.",
@@ -202,7 +201,16 @@
         "LONG-STAY": "Mer enn to måneder? Fortell oss datoene, så lager vi en pris til deg."
     },
     "LEGAL": {
-        "INFO": "JURIDISK INFORMASJON"
+        "INFO": "JURIDISK INFORMASJON",
+        "INDEX": "Innhold",
+        "SECTIONS": {
+            "notice": "Juridisk merknad",
+            "privacy": "Personvern",
+            "cookies": "Informasjonskapsler",
+            "booking": "Bestillingsvilkår",
+            "property": "Immaterielle rettigheter",
+            "law": "Gjeldende lov"
+        }
     },
     "LOGIN": {
         "TITLE": "Logg inn",

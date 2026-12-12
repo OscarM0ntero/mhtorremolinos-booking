@@ -163,10 +163,9 @@
         "MAX-NIGHTS-ERROR": "En la web se reservan estancias de hasta {{max}} noches.",
         "LONG-STAY": "¿Más de {{max}} noches, por ejemplo un invierno al sol?",
         "LONG-STAY-LINK": "Escríbenos y te preparamos un precio",
-        "CODE-QUESTION": "¿Tienes un código de descuento?",
         "CODE-LABEL": "Código de descuento",
         "CODE-APPLY": "Aplicar",
-        "CODE-REMOVE": "Quitar",
+        "CODE-REMOVE": "Quitar el código {{code}}",
         "CODE-APPLIED": "Código {{code}}",
         "CODE-NEED-DATES": "Elige primero las fechas de tu estancia.",
         "CODE-NO_EXISTE": "Ese código no existe o ya no está activo.",
@@ -202,7 +201,16 @@
         "LONG-STAY": "¿Más de dos meses? Indícanos las fechas y te preparamos un precio."
     },
     "LEGAL": {
-        "INFO": "INFORMACIÓN LEGAL"
+        "INFO": "INFORMACIÓN LEGAL",
+        "INDEX": "Índice",
+        "SECTIONS": {
+            "notice": "Aviso legal",
+            "privacy": "Privacidad",
+            "cookies": "Cookies",
+            "booking": "Condiciones de reserva",
+            "property": "Propiedad intelectual",
+            "law": "Ley aplicable"
+        }
     },
     "LOGIN": {
         "TITLE": "Iniciar sesión",
