@@ -12,12 +12,20 @@
         "FAQ": "FAQ"
     },
     "FOOTER": {
-        "LEGAL": "Legal Notice",
-        "PRIVACY": "Privacy Policy",
+        "LEGAL": "Legal notice",
+        "PRIVACY": "Privacy policy",
         "COOKIES": "Cookies",
         "COOKIE-SETTINGS": "Cookie settings",
         "CREATED": "Created by",
-        "REGISTRY": "Tourist registration number"
+        "REGISTRY": "Tourist registration number",
+        "TAGLINE": "Apartment with pool in Torremolinos, Málaga",
+        "BOOK": "Book",
+        "STAY": "Your stay",
+        "APARTMENT": "The apartment",
+        "GALLERY": "Gallery",
+        "LOCATION": "Location",
+        "HELP": "Help",
+        "CONTACT": "Contact"
     },
     "REVIEWS": {
         "TITLE": "Guest reviews on Booking.com",

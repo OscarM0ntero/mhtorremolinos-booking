@@ -15,7 +15,7 @@ import { ConsentimientoService } from '../../../services/consentimiento.service'
 	selector: 'app-layout',
 	standalone: false,
 	templateUrl: './layout.component.html',
-	styleUrls: ['./layout.component.scss'],
+	styleUrls: ['./layout.component.scss', './pie.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	encapsulation: ViewEncapsulation.None
 })
@@ -33,6 +33,11 @@ export class LayoutComponent implements OnInit {
 	// only exists on the pages whose forms use it
 	necesitaCaptcha = false;
 	private readonly rutasConCaptcha = ['/book', '/contact', '/login'];
+	// The footer's "Book" button is left out where the visitor is already booking ("/book" also
+	// covers "/booking/:token"), and the whole block of links in the admin panel
+	botonReservar = true;
+	enPanel = false;
+	private readonly rutasSinBoton = ['/book', '/offer', '/login'];
 
 	idiomas = [
 		{ codigo: 'es', nombre: 'Español', bandera: 'assets/flags/spain.png' },
@@ -68,9 +73,11 @@ export class LayoutComponent implements OnInit {
 		// Both on the server and in the browser, so the server-rendered HTML already
 		// matches (no widget outside the pages that need it)
 		this.necesitaCaptcha = this.usaCaptcha(this.router.url);
+		this.ajustarPie(this.router.url);
 		this.router.events.subscribe(event => {
 			if (event instanceof NavigationEnd) {
 				this.necesitaCaptcha = this.usaCaptcha(event.urlAfterRedirects);
+				this.ajustarPie(event.urlAfterRedirects);
 			}
 		});
 
@@ -124,6 +131,12 @@ export class LayoutComponent implements OnInit {
 	private usaCaptcha(url: string): boolean {
 		const ruta = quitarPrefijo(url);
 		return this.rutasConCaptcha.some(r => ruta.startsWith(r));
+	}
+
+	private ajustarPie(url: string): void {
+		const ruta = quitarPrefijo(url);
+		this.enPanel = ruta.startsWith('/admin');
+		this.botonReservar = !this.rutasSinBoton.some(r => ruta.startsWith(r));
 	}
 
 	cambiarIdioma(lang: string): void {
