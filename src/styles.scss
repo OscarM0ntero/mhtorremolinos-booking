@@ -61,6 +61,20 @@
     --tablet-margin: 10%;
     --tiny-margin: 5%;
     --phone-margin: 0;
+
+    // Angular Material's theme (azure-blue.css) in the site's greens: labels and cursors of the
+    // fields, hover of the buttons, switches, chosen options... Without this they show in blue.
+    --mat-sys-primary: var(--color-primary);
+    --mat-sys-surface-tint: var(--color-primary);
+    --mat-sys-primary-container: var(--color-accent);
+    --mat-sys-on-primary-container: var(--color-primary);
+    --mat-sys-inverse-primary: var(--color-secondary);
+    --mat-sys-secondary: var(--color-primary);
+    --mat-sys-secondary-container: var(--color-accent);
+    --mat-sys-on-secondary-container: var(--color-primary);
+    --mat-sys-tertiary: var(--color-primary);
+    --mat-sys-tertiary-container: var(--color-accent);
+    --mat-sys-on-tertiary-container: var(--color-primary);
 }
 
 html,
@@ -647,10 +661,6 @@ img[sizes] {
     // The outline border is drawn in 3 segments; this variable adjusts its radius to
     // match the background one (if they differ, a thin line shows in the corner)
     --mat-form-field-outlined-container-shape: 8px;
-    // Material's default blue for the label and the cursor of the field in use
-    --mat-form-field-outlined-focus-label-text-color: var(--color-primary);
-    --mat-form-field-outlined-caret-color: var(--color-primary);
-    --mat-form-field-filled-caret-color: var(--color-primary);
 }
 
 .mdc-text-field--outlined {
