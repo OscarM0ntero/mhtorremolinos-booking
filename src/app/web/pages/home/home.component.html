@@ -11,6 +11,12 @@ picking the size for the screen, and it fades in over the poster once it is actu
     preload="none" aria-hidden="true" (playing)="videoReproduciendo = true"></video>
 
   <div class="hero-cta">
+    <!-- What the place is, before asking anybody to book it. Both lines come from the slogan
+    kept in the database ("Apartment… · 3 bedrooms · 5 guests…"), so they are edited there. -->
+    <h1 class="hero-titular">{{ titular }}</h1>
+    @if (subtitular) {
+      <p class="hero-subtitular">{{ subtitular }}</p>
+    }
     <button class="book-button" [routerLink]="['book']">{{ 'HOME.BOOK' | translate }}</button>
     <!-- The price comes raw from the DB and was shown as "90.00" (English decimal point and
     two decimals that are almost never needed). The number pipe formats it with the
@@ -21,15 +27,16 @@ picking the size for the screen, and it fades in over the poster once it is actu
         {{ 'HOME.FROM_PRICE' | translate:{ precio: (precioMinimo | number:'1.0-2') } }}
       }
     </span>
+    @if (notaBooking) {
+      <span class="nota-booking"><strong>{{ notaBooking }}</strong> {{ 'HOME.ON-BOOKING' | translate }}</span>
+    }
   </div>
 </section>
 
 <div class="spacer"></div>
 
 <section class="welcome-section">
-  <h1>{{ 'HOME.WELCOME' | translate }} <span class="marca">M&H</span> Torremolinos</h1>
-  <div class="spacer-small"></div>
-  <p>{{ itemLema }}</p>
+  <h2>{{ 'HOME.WELCOME' | translate }} <span class="marca">M&H</span> Torremolinos</h2>
 </section>
 
 <div class="spacer"></div>
@@ -93,7 +100,13 @@ picking the size for the screen, and it fades in over the poster once it is actu
     [alt]="images[5].alt"></app-grid-overlay>
 }
 
-<div class="spacer-big tablet-show"></div>
+<div class="spacer tablet-show"></div>
+
+<div class="more-container">
+  <a [routerLink]="['apartment']" class="more">{{ 'HOME.MORE' | translate }}</a>
+</div>
+
+<div class="spacer-big"></div>
 
 <div class="spacer-big"></div>
 
@@ -110,12 +123,4 @@ than max_noches are arranged by email, so it only invites to write. -->
 
 <div class="spacer-big"></div>
 
-<div class="more-container">
-  <button [routerLink]="['apartment']" class="more">
-    <h3>{{ 'HOME.MORE' | translate }}</h3>
-  </button>
-</div>
-
 <div class="spacer-big tablet-hide"></div>
-
-<div class="spacer-big"></div>

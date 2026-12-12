@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy, ElementRef, ViewChild, afterNextRender } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ElementRef, PLATFORM_ID, TransferState, ViewChild, afterNextRender, inject, makeStateKey } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
 import { ContenidoWebService } from '../../../services/contenido-web.service';
 import { TranslateService } from '@ngx-translate/core';
 import { ContenidoBaseComponent } from '../../../shared/contenido-base.component';
@@ -9,17 +10,22 @@ import { DisponibilidadService } from '../../../services/disponibilidad.service'
 import { ResenasService, Resena } from '../../../services/resenas.service';
 import { IdiomaService } from '../../../services/idioma.service';
 
+/** Texts of the hero, as the server painted them */
+interface TextosHero { titular: string; subtitular: string; notaBooking: string; precioMinimo: number | null }
+const TEXTOS_HERO = makeStateKey<TextosHero>('textos-hero');
 
 @Component({
 	selector: 'app-home',
 	standalone: false,
 	templateUrl: './home.component.html',
-	styleUrls: ['./home.component.scss'],
+	styleUrls: ['./home.component.scss', './hero.scss'],
 	changeDetection: ChangeDetectionStrategy.Eager,
 	host: { ngSkipHydration: 'true' },
 })
 export class HomeComponent extends ContenidoBaseComponent {
-	itemLema = '';
+	titular = '';
+	subtitular = '';
+	notaBooking = '';
 	itemCamaDoble = '';
 	itemCamasInd = '';
 	itemCuna = '';
@@ -44,8 +50,27 @@ export class HomeComponent extends ContenidoBaseComponent {
 		public idioma: IdiomaService
 	) {
 		super(contenido, contenidoWeb, imagenes, translate, 'home');
+		this.conservarTextosHero();
 		// Browser only: afterNextRender never runs during the server render
 		afterNextRender(() => this.iniciarVideoHero());
+	}
+
+	/* This component skips hydration, so the browser builds it again on start-up and its texts
+	   only come back once the content has been read: the headline vanished for a moment and the
+	   button jumped. The server leaves the hero's texts in the page and the browser starts with
+	   them already in place. Used once: later visits to the home page may be in another language. */
+	private conservarTextosHero(): void {
+		const estado = inject(TransferState);
+		if (isPlatformServer(inject(PLATFORM_ID))) {
+			estado.onSerialize(TEXTOS_HERO, () => ({
+				titular: this.titular, subtitular: this.subtitular,
+				notaBooking: this.notaBooking, precioMinimo: this.precioMinimo
+			}));
+			return;
+		}
+		const textos = estado.get(TEXTOS_HERO, null);
+		if (textos) Object.assign(this, textos);
+		estado.remove(TEXTOS_HERO);
 	}
 
 	/* The hero video gets its source here, in the browser, rather than in the HTML:
@@ -106,12 +131,18 @@ export class HomeComponent extends ContenidoBaseComponent {
 	}
 
 	protected actualizarContenido(): void {
-		this.itemLema = this.getTexto(1);
+		// "Apartment with a pool, 700 m from the beach · 3 bedrooms · 5 guests and a baby": the
+		// first part is the headline of the hero and the rest goes under it. "700 m" never splits
+		const [titular, ...resto] = this.getTexto(1).split(' · ');
+		this.titular = titular.replace(/(\d) (?=m\b)/g, '$1\u00a0');
+		this.subtitular = resto.join(' · ');
 		this.itemCamaDoble = this.getTexto(2);
 		this.itemCamasInd = this.getTexto(3);
 		this.itemCuna = this.getTexto(4);
 		this.itemApartado1 = this.getContenido(5);
 		this.itemApartado2 = this.getContenido(6);
 		this.itemPuntuacion = this.getTexto(11);
+		// The score of the box further down, so there is a single place to update it
+		this.notaBooking = this.itemPuntuacion.match(/>\s*(\d{1,2}(?:[.,]\d)?)\s*</)?.[1] ?? '';
 	}
 }

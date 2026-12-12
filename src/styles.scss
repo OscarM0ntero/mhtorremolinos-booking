@@ -219,6 +219,9 @@ h1 {
 .legal-container {
     margin: 0 var(--desktop-margin);
     text-align: left;
+    // The national registration number is a single 45-character word: on a phone it made the
+    // whole page wider than the screen
+    overflow-wrap: anywhere;
 
     h3[id] {
         scroll-margin-top: calc(var(--navbar-height) + 20px);
