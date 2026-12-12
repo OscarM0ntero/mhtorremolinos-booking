@@ -1,4 +1,4 @@
-// Discount code: the field and its line in the price breakdown. In its own file because of the
+// Discount code field and the discount lines of the price breakdown. In its own file because of the
 // size limit per stylesheet (see angular.json).
 .codigo-descuento {
     margin: 4px 0 12px;
@@ -21,10 +21,35 @@
     color: var(--color-warn);
 }
 
-.codigo-linea {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+// Lines of the breakdown that take money off: what it is, its percentage and, for a code, the cross
+.linea-descuento {
+    overflow-wrap: anywhere;
+
+    > :first-child {
+        margin-right: 6px;
+    }
+
+    // Percentage and cross stay together when the line wraps
+    .extras {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        vertical-align: middle;
+    }
+
+    .pct {
+        padding: 1px 6px;
+        border-radius: 4px;
+        background: #e8f5e1;
+        font-size: 13px;
+        line-height: 1.4;
+        white-space: nowrap;
+    }
+}
+
+// A code that does not apply to the chosen rate
+.aside-row:not(.descuento-row) .pct {
+    background: #eceae2;
 }
 
 // Small cross with a finger-sized touch area that does not make the line taller
