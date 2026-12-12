@@ -647,6 +647,10 @@ img[sizes] {
     // The outline border is drawn in 3 segments; this variable adjusts its radius to
     // match the background one (if they differ, a thin line shows in the corner)
     --mat-form-field-outlined-container-shape: 8px;
+    // Material's default blue for the label and the cursor of the field in use
+    --mat-form-field-outlined-focus-label-text-color: var(--color-primary);
+    --mat-form-field-outlined-caret-color: var(--color-primary);
+    --mat-form-field-filled-caret-color: var(--color-primary);
 }
 
 .mdc-text-field--outlined {

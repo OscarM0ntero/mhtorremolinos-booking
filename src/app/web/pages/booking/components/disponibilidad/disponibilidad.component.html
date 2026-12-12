@@ -334,7 +334,7 @@
             <button type="button" class="enlace-boton" (click)="codigoAbierto = true">{{ 'BOOKING.CODE-QUESTION' | translate }}</button>
           } @else {
             <div class="codigo-campo">
-              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'BOOKING.CODE-LABEL' | translate }}</mat-label>
                 <input matInput name="codigoDescuento" [(ngModel)]="codigoTexto" autocomplete="off" autocapitalize="characters"
                   maxlength="30" (keydown.enter)="$event.preventDefault(); aplicarCodigo()" />
