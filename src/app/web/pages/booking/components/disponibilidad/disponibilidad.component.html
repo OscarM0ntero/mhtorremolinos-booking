@@ -287,20 +287,28 @@
           }
           @if (tipoTarifa === 'no_cancelable' && descuentoEuros > 0) {
             <div class="aside-row descuento-row">
-              <span>{{ 'BOOKING.DISCOUNT' | translate }} ({{ descuentoNoCancelable }}%)</span>
+              <span class="linea-descuento">
+                <span>{{ 'BOOKING.NON-CANCELABLE-RATE' | translate }}</span>
+                <span class="extras"><span class="pct">-{{ descuentoNoCancelable }}%</span></span>
+              </span>
               <strong>-{{ descuentoEuros | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
             </div>
           }
           <!-- The line stays with a rate the code does not cover, at zero, so it can always be removed -->
           @if (codigoAplicado) {
             <div class="aside-row" [class.descuento-row]="codigoValeConTarifa">
-              <span class="codigo-linea">
-                {{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }}
-                <button type="button" class="codigo-quitar" (click)="quitarCodigo()"
-                  [attr.aria-label]="'BOOKING.CODE-REMOVE' | translate: { code: codigoAplicado.codigo }"
-                  [title]="'BOOKING.CODE-REMOVE' | translate: { code: codigoAplicado.codigo }">
-                  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
-                </button>
+              <span class="linea-descuento">
+                <span>{{ 'BOOKING.CODE-APPLIED' | translate: { code: codigoAplicado.codigo } }}</span>
+                <span class="extras">
+                  @if (codigoAplicado.tipo === 'porcentaje') {
+                    <span class="pct">-{{ codigoAplicado.valor | number:'1.0-2':'es-ES' }}%</span>
+                  }
+                  <button type="button" class="codigo-quitar" (click)="quitarCodigo()"
+                    [attr.aria-label]="'BOOKING.CODE-REMOVE' | translate: { code: codigoAplicado.codigo }"
+                    [title]="'BOOKING.CODE-REMOVE' | translate: { code: codigoAplicado.codigo }">
+                    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" /></svg>
+                  </button>
+                </span>
               </span>
               <strong>{{ descuentoCodigoEuros > 0 ? '-' : '' }}{{ descuentoCodigoEuros | currency:'EUR':'symbol':'1.2-2':'es-ES' }}</strong>
             </div>

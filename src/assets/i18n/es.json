@@ -95,7 +95,7 @@
         "CANCELABLE-DESC": "Cancela hasta {{days}} días antes; se devuelve todo menos los gastos de cancelación",
         "NON-CANCELABLE": "No cancelable",
         "NON-CANCELABLE-DESC": "Precio reducido, sin posibilidad de cancelación",
-        "DISCOUNT": "Descuento",
+        "NON-CANCELABLE-RATE": "Tarifa no cancelable",
         "RESERVATION": "Reserva",
         "NIGHT": "noche",
         "NIGHTS-LC": "noches",

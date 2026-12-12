@@ -95,7 +95,7 @@
         "CANCELABLE-DESC": "Stornierung bis {{days}} Tage vorher; Erstattung abzüglich der Stornogebühr",
         "NON-CANCELABLE": "Nicht stornierbar",
         "NON-CANCELABLE-DESC": "Günstigerer Preis, keine Stornierung möglich",
-        "DISCOUNT": "Rabatt",
+        "NON-CANCELABLE-RATE": "Nicht stornierbarer Tarif",
         "RESERVATION": "Buchung",
         "NIGHT": "Nacht",
         "NIGHTS-LC": "Nächte",

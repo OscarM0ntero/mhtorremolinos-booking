@@ -95,7 +95,7 @@
         "CANCELABLE-DESC": "Kanseller inntil {{days}} dager før; refusjon minus avbestillingsgebyret",
         "NON-CANCELABLE": "Ikke avbestillbar",
         "NON-CANCELABLE-DESC": "Lavere pris, ingen avbestilling mulig",
-        "DISCOUNT": "Rabatt",
+        "NON-CANCELABLE-RATE": "Ikke-refunderbar pris",
         "RESERVATION": "Bestilling",
         "NIGHT": "natt",
         "NIGHTS-LC": "netter",

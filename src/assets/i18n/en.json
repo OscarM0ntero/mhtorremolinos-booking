@@ -95,7 +95,7 @@
         "CANCELABLE-DESC": "Cancel up to {{days}} days before; refunded in full minus the cancellation fee",
         "NON-CANCELABLE": "Non-refundable",
         "NON-CANCELABLE-DESC": "Reduced price, no cancellation allowed",
-        "DISCOUNT": "Discount",
+        "NON-CANCELABLE-RATE": "Non-refundable rate",
         "RESERVATION": "Reservation",
         "NIGHT": "night",
         "NIGHTS-LC": "nights",
