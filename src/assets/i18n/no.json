@@ -203,7 +203,15 @@
     },
     "LEGAL": {
         "INFO": "JURIDISK INFORMASJON",
-        "INDEX": "Innhold"
+        "INDEX": "Innhold",
+        "SECTIONS": {
+            "notice": "Juridisk merknad",
+            "privacy": "Personvern",
+            "cookies": "Informasjonskapsler",
+            "booking": "Bestillingsvilkår",
+            "property": "Immaterielle rettigheter",
+            "law": "Gjeldende lov"
+        }
     },
     "LOGIN": {
         "TITLE": "Logg inn",

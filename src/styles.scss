@@ -234,32 +234,68 @@ h1 {
         }
     }
 
+    // Index: a thin numbered list, in two columns where there is room
     .indice {
-        margin: 24px 0 40px;
-        padding: 18px 22px;
-        border: 1px solid #ddd8cc;
-        border-radius: 10px;
-        background: #fff;
+        margin: 24px 0 48px;
 
-        h2 {
-            margin: 0 0 6px;
-            font-size: 22px;
-        }
-
-        ul {
+        ol {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 48px;
             margin: 0;
             padding: 0;
             list-style: none;
+            counter-reset: apartado;
         }
 
-        // Tall enough to tap
+        li {
+            counter-increment: apartado;
+            border-bottom: 1px solid #cfc9ba;
+
+            &:nth-child(-n + 2) {
+                border-top: 1px solid #cfc9ba;
+            }
+        }
+
         a {
-            display: block;
-            padding: 8px 0;
-            font-size: 16px;
-            line-height: 1.4;
-            text-decoration: underline;
-            text-underline-offset: 3px;
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            padding: 13px 2px;
+            font-size: 18px;
+            line-height: 1.3;
+            text-decoration: none;
+
+            &::before,
+            &::after {
+                color: #6f8067;
+            }
+
+            &::before {
+                content: counter(apartado);
+                width: 1em;
+                font-family: 'Della Respira', Roboto, "Helvetica Neue", sans-serif;
+            }
+
+            &::after {
+                content: '↓';
+                margin-left: auto;
+                transition: transform 0.2s ease;
+            }
+
+            &:hover::after {
+                transform: translateY(3px);
+            }
+        }
+
+        @media (max-width: 700px) {
+            ol {
+                grid-template-columns: 1fr;
+            }
+
+            li:nth-child(2) {
+                border-top: 0;
+            }
         }
     }
 

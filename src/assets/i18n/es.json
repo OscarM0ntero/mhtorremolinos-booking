@@ -203,7 +203,15 @@
     },
     "LEGAL": {
         "INFO": "INFORMACIÓN LEGAL",
-        "INDEX": "Índice"
+        "INDEX": "Índice",
+        "SECTIONS": {
+            "notice": "Aviso legal",
+            "privacy": "Privacidad",
+            "cookies": "Cookies",
+            "booking": "Condiciones de reserva",
+            "property": "Propiedad intelectual",
+            "law": "Ley aplicable"
+        }
     },
     "LOGIN": {
         "TITLE": "Iniciar sesión",

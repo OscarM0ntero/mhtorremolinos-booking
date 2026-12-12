@@ -3,13 +3,13 @@
 @if (secciones.length) {
   <div class="legal-container">
     <h1>{{ 'LEGAL.INFO' | translate }}</h1>
-    <nav class="indice" aria-labelledby="indice-legal">
-      <h2 id="indice-legal">{{ 'LEGAL.INDEX' | translate }}</h2>
-      <ul>
+    <!-- Short names of its own: the titles in the database are long and in capitals -->
+    <nav class="indice" [attr.aria-label]="'LEGAL.INDEX' | translate">
+      <ol>
         @for (s of secciones; track s.id) {
-          <li><a [routerLink]="[]" [fragment]="s.id">{{ s.titulo }}</a></li>
+          <li><a [routerLink]="[]" [fragment]="s.id">{{ 'LEGAL.SECTIONS.' + s.id | translate }}</a></li>
         }
-      </ul>
+      </ol>
     </nav>
     @for (s of secciones; track s.id) {
       <h3 [id]="s.id">{{ s.titulo }}</h3>
