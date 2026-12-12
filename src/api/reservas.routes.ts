@@ -69,6 +69,8 @@ dotenv.config();
 
 const router = express.Router();
 
+// The contact details of the booking go first: they are the ones the panel edits. The account of old
+// bookings (migration 004) used to win, so an edited name or email was saved but never shown
 router.get('/', verificarAdmin, async (req, res) => {
     const estado = req.query['estado'] as string;
     if (estado) {
@@ -79,11 +81,11 @@ router.get('/', verificarAdmin, async (req, res) => {
         try {
             const [rows] = await pool.query(
                 `SELECT r.*,
-                    COALESCE(u.nombre,    r.cliente_nombre)    AS nombre,
-                    COALESCE(u.apellidos, r.cliente_apellidos) AS apellidos,
-                    COALESCE(u.email,     r.cliente_email)     AS email,
-                    COALESCE(u.prefijo,   r.cliente_prefijo)   AS prefijo,
-                    COALESCE(u.telefono,  r.cliente_telefono)  AS telefono
+                    COALESCE(r.cliente_nombre,    u.nombre)    AS nombre,
+                    COALESCE(r.cliente_apellidos, u.apellidos) AS apellidos,
+                    COALESCE(r.cliente_email,     u.email)     AS email,
+                    COALESCE(r.cliente_prefijo,   u.prefijo)   AS prefijo,
+                    COALESCE(r.cliente_telefono,  u.telefono)  AS telefono
                  FROM reservas r
                  LEFT JOIN usuarios u ON r.id_usuario = u.id_usuario
                  WHERE r.estado_reserva = ?
@@ -99,11 +101,11 @@ router.get('/', verificarAdmin, async (req, res) => {
         try {
             const [rows] = await pool.query(
                 `SELECT r.*,
-                    COALESCE(u.nombre,    r.cliente_nombre)    AS nombre,
-                    COALESCE(u.apellidos, r.cliente_apellidos) AS apellidos,
-                    COALESCE(u.email,     r.cliente_email)     AS email,
-                    COALESCE(u.prefijo,   r.cliente_prefijo)   AS prefijo,
-                    COALESCE(u.telefono,  r.cliente_telefono)  AS telefono
+                    COALESCE(r.cliente_nombre,    u.nombre)    AS nombre,
+                    COALESCE(r.cliente_apellidos, u.apellidos) AS apellidos,
+                    COALESCE(r.cliente_email,     u.email)     AS email,
+                    COALESCE(r.cliente_prefijo,   u.prefijo)   AS prefijo,
+                    COALESCE(r.cliente_telefono,  u.telefono)  AS telefono
                  FROM reservas r
                  LEFT JOIN usuarios u ON r.id_usuario = u.id_usuario
                  ORDER BY r.fecha_inicio ASC`
@@ -685,9 +687,9 @@ router.put('/:id/estado', verificarAdmin, async (req, res) => {
         // 1. Get the booking data
         const [rows] = await pool.query(`
             SELECT r.*,
-                COALESCE(u.nombre,    r.cliente_nombre)    AS nombre,
-                COALESCE(u.apellidos, r.cliente_apellidos) AS apellidos,
-                COALESCE(u.email,     r.cliente_email)     AS email
+                COALESCE(r.cliente_nombre,    u.nombre)    AS nombre,
+                COALESCE(r.cliente_apellidos, u.apellidos) AS apellidos,
+                COALESCE(r.cliente_email,     u.email)     AS email
             FROM reservas r
             LEFT JOIN usuarios u ON r.id_usuario = u.id_usuario
             WHERE r.id_reserva = ?
