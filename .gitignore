@@ -44,6 +44,7 @@ desktop.ini
 # Versioned SQL lives only under db/.
 *.sql
 !db/**/*.sql
+!tests/support/*.sql
 
 # Files uploaded through the admin panel live on the server, outside the repo
 /uploads
