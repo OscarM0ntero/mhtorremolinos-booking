@@ -14,9 +14,9 @@ picking the size for the screen, and it fades in over the poster once it is actu
     <!-- "Costa del Sol" is the same in the four languages, so it is not translated (the font of
     the logo has no accents and no Norwegian letters). -->
     <h1 class="hero-titular">{{ 'HOME.SLOGAN' | translate }} <span class="hero-mano letra-logo" lang="es">Costa del Sol</span></h1>
-    <!-- What the place is, before asking anybody to book it. Both lines come from the text kept
-    in the database ("Apartment… · 3 bedrooms · 5 guests…"), so they are edited there. -->
-    <p class="hero-datos">{{ titular }}<br>{{ subtitular }}</p>
+    <!-- What the place is, before asking anybody to book it. It comes from the text kept in the
+    database, so it is edited there; what follows a " · " goes on a second line. -->
+    <p class="hero-datos">{{ titular }}@if (subtitular) {<br>{{ subtitular }}}</p>
     <button class="book-button" [routerLink]="['book']">{{ 'HOME.BOOK' | translate }}</button>
     <!-- The price comes raw from the DB and was shown as "90.00" (English decimal point and
     two decimals that are almost never needed). The number pipe formats it with the
