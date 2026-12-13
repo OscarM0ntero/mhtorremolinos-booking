@@ -131,8 +131,7 @@ export class HomeComponent extends ContenidoBaseComponent {
 	}
 
 	protected actualizarContenido(): void {
-		// "Apartment with a pool, 700 m from the beach · 3 bedrooms · 5 guests and a baby": the
-		// first part is the headline of the hero and the rest goes under it. "700 m" never splits
+		// Text under the slogan of the hero: one line, or two if it has a " · ". "700 m" never splits
 		const [titular, ...resto] = this.getTexto(1).split(' · ');
 		this.titular = titular.replace(/(\d) (?=m\b)/g, '$1\u00a0');
 		this.subtitular = resto.join(' · ');

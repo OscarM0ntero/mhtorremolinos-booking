@@ -63,10 +63,16 @@
 	}
 }
 
-.pie-nombre {
+.pie .pie-nombre {
 	color: #fff;
 	font-family: 'Della Respira', Roboto, "Helvetica Neue", sans-serif;
 	font-size: 24px;
+	/* Room for the tail of the handwritten H */
+	margin-bottom: 4px;
+
+	.marca {
+		font-family: 'Gistesy';
+	}
 }
 
 .pie .pie-titulo {

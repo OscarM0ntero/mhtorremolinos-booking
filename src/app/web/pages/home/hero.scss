@@ -94,47 +94,54 @@
 }
 
 .hero-titular,
-.hero-subtitular {
+.hero-datos,
+.hero-pie {
     margin: 0;
     color: #fff;
     text-align: center;
-    text-wrap: balance;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 2px 18px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 2px 18px rgba(0, 0, 0, 0.45);
 }
 
+/* Regular weight: Della Respira has no bold, and the one the browser makes up by thickening the
+   letters looks clumsy at this size. */
 .hero-titular {
-    max-width: 20em;
-    font-size: clamp(30px, 3.6vw, 54px);
-    line-height: 1.15;
+    font-size: clamp(38px, 4.4vw, 76px);
+    font-weight: 400;
+    line-height: 1;
 }
 
-.hero-subtitular {
-    margin-bottom: 14px;
-    font-size: clamp(17px, 1.5vw, 22px);
+/* "Costa del Sol" in the font of the logo. The margin keeps its tall capitals off the line above */
+.hero-mano {
+    display: block;
+    margin-top: 0.24em;
+    font-size: 1.7em;
+    white-space: nowrap;
 }
 
-.nota-booking {
-    color: #fff;
-    font-size: 16px;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
-
-    strong {
-        margin-right: 4px;
-        padding: 3px 7px;
-        border-radius: 6px 6px 6px 0;
-        background: var(--color-primary);
-        text-shadow: none;
-    }
+.hero-datos {
+    margin: 10px 0 14px;
+    font-size: clamp(17px, 1.4vw, 22px);
+    line-height: 1.4;
+    text-wrap: balance;
 }
 
-.precio-desde {
-    color: #fff;
+/* Price and score in one line. Same height empty or full, so nothing moves when they arrive */
+.hero-pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+    min-height: 1.6em;
     font-size: 17px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-    /* Same height empty or full, so nothing moves when the price arrives */
-    min-height: 1.4em;
+    line-height: 1.6;
+}
+
+.nota-booking strong {
+    margin-right: 4px;
+    padding: 3px 7px;
+    border-radius: 6px 6px 6px 0;
+    background: var(--color-primary);
+    text-shadow: none;
 }
 
 /* The light green got lost over the video (bright, very detailed background).
@@ -166,5 +173,32 @@
 @media (max-width: 768px) {
     .hero-cta::before {
         inset: -70px -60px;
+    }
+}
+
+/* Narrow phones: the first line of the slogan fits in one line in the four languages */
+@media (max-width: 390px) {
+    .hero-titular {
+        font-size: clamp(31px, 9.7vw, 38px);
+    }
+}
+
+/* Phones on their side: the button stays on screen */
+@media (max-height: 480px) {
+    .hero-cta {
+        gap: 6px;
+    }
+
+    .hero-titular {
+        font-size: 28px;
+    }
+
+    .hero-datos {
+        margin: 4px 0 6px;
+        font-size: 16px;
+    }
+
+    .book-button {
+        height: 44px;
     }
 }
