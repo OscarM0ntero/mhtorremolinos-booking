@@ -12,7 +12,8 @@
 
 @font-face {
     font-family: 'Gistesy';
-    src: url('fonts/gistesy.ttf') format('truetype');
+    src: url('fonts/gistesy.woff2') format('woff2'),
+         url('fonts/gistesy.ttf') format('truetype');
     font-weight: normal;
     font-style: normal;
     font-display: swap;
@@ -100,6 +101,13 @@ h3 {
 
 h1 {
     font-size: 50px;
+}
+
+// Font of the logo, for the slogan of the hero. It is here and not in the styles of the component
+// because the server only inlines and preloads the fonts that this file uses on the page: without
+// that, the slogan shows in another font until this one arrives.
+.letra-logo {
+    font-family: 'Gistesy';
 }
 
 // Three standard spacer classes for content

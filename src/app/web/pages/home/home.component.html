@@ -11,25 +11,25 @@ picking the size for the screen, and it fades in over the poster once it is actu
     preload="none" aria-hidden="true" (playing)="videoReproduciendo = true"></video>
 
   <div class="hero-cta">
-    <!-- What the place is, before asking anybody to book it. Both lines come from the slogan
-    kept in the database ("Apartment… · 3 bedrooms · 5 guests…"), so they are edited there. -->
-    <h1 class="hero-titular">{{ titular }}</h1>
-    @if (subtitular) {
-      <p class="hero-subtitular">{{ subtitular }}</p>
-    }
+    <!-- "Costa del Sol" is the same in the four languages, so it is not translated (the font of
+    the logo has no accents and no Norwegian letters). -->
+    <h1 class="hero-titular">{{ 'HOME.SLOGAN' | translate }} <span class="hero-mano letra-logo" lang="es">Costa del Sol</span></h1>
+    <!-- What the place is, before asking anybody to book it. Both lines come from the text kept
+    in the database ("Apartment… · 3 bedrooms · 5 guests…"), so they are edited there. -->
+    <p class="hero-datos">{{ titular }}<br>{{ subtitular }}</p>
     <button class="book-button" [routerLink]="['book']">{{ 'HOME.BOOK' | translate }}</button>
     <!-- The price comes raw from the DB and was shown as "90.00" (English decimal point and
     two decimals that are almost never needed). The number pipe formats it with the
     app's 'es' LOCALE_ID: 90 -> "90", 90.5 -> "90,5".
     The line is always there, empty until the price arrives, so the button does not move. -->
-    <span class="precio-desde">
+    <div class="hero-pie">
       @if (precioMinimo) {
-        {{ 'HOME.FROM_PRICE' | translate:{ precio: (precioMinimo | number:'1.0-2') } }}
+        <span>{{ 'HOME.FROM_PRICE' | translate:{ precio: (precioMinimo | number:'1.0-2') } }}</span>
       }
-    </span>
-    @if (notaBooking) {
-      <span class="nota-booking"><strong>{{ notaBooking }}</strong> {{ 'HOME.ON-BOOKING' | translate }}</span>
-    }
+      @if (notaBooking) {
+        <span class="nota-booking"><strong>{{ notaBooking }}</strong> {{ 'HOME.ON-BOOKING' | translate }}</span>
+      }
+    </div>
   </div>
 </section>
 

@@ -35,6 +35,7 @@
         "GO-TO": "Show review {{n}} of {{total}}"
     },
     "HOME": {
+        "SLOGAN": "Your home on the",
         "BOOK": "BOOK NOW",
         "WELCOME": "Welcome to",
         "VACATION": "For an ideal vacation.",
