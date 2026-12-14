@@ -18,7 +18,7 @@ import {
     correoOferta, fechaLimiteCancelacion, generarCodigoReserva, ivaParaEstancia
 } from './utils/correosReserva.js';
 import { horasEstancia } from './utils/horasEstancia.js';
-import { inicioReservable, hoyLocal } from './utils/fechas.js';
+import { inicioReservable, hoyLocal, sumarDias } from './utils/fechas.js';
 import { versionCondiciones } from './utils/versionCondiciones.js';
 import { urlSitio } from './utils/urlSitio.js';
 import { MAX_HUESPEDES } from '../app/shared/capacidad.js';
@@ -296,7 +296,7 @@ router.get('/publica/:token', async (req, res) => {
             precio_mascota: Number(o.precio_mascota),
             tipo_tarifa: o.tipo_tarifa,
             fecha_limite_cancelacion: o.tipo_tarifa === 'cancelable'
-                ? fechaLimiteCancelacion(o.fecha_inicio, o.dias_cancelacion).toISOString().slice(0, 10) : null,
+                ? sumarDias(o.fecha_inicio, -(Number(o.dias_cancelacion) || 0)) : null,
             comision_cancelacion_pct: Number(o.comision_cancelacion_pct) || 0,
             iva_pct: await ivaOferta(o.fecha_inicio, o.fecha_fin),
             condiciones: o.condiciones,

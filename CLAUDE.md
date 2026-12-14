@@ -9,7 +9,7 @@ rules that are easy to miss.
 - **Merging into `main` deploys to the live site** (`www.mhtorremolinos.com`), which takes real bookings
   and real card payments. There is no staging environment.
 - Work on a branch and open a pull request. Never push straight to `main` unless the owner asks for it.
-- Every pull request is built by [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Wait for it to
+- Every pull request is built and tested by [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Wait for it to
   pass before proposing a merge.
 - After a merge, [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) builds on GitHub and a
   self-hosted runner deploys on the server. If `/api/health` does not report the new release, the deploy
@@ -44,9 +44,11 @@ rules that are easy to miss.
 
 - `npm ci`, then `npm run build` (the same build CI runs). `npm start` serves the Angular app on port 4200
   and proxies `/api` to a local server on port 4000 (`npm run serve:ssr` after a build).
-- There are no automated tests yet. For changes to bookings, prices, payments, cancellations or the
-  calendar, run the site locally against a local MariaDB and Stripe test keys and walk through the flow
-  before proposing a merge.
+- `npm test` runs the automated tests (see "Tests" in the README; they need the MariaDB container started
+  there). A change to bookings, prices, payments, cancellations, offers, codes or the calendar comes with
+  its tests. They do not cover the pages themselves: for a change in the booking form, also run the site
+  locally with Stripe test keys and walk through the flow before proposing a merge.
+- Tests never use real data, real keys or the values of `.env`.
 - Identifiers, Angular component names and database names are in Spanish (`reservas`, `configuracion`,
   `fechas.ts`); keep that. Public page addresses are the exception: they are in English in every language
   (`/book`, `/faq`, `/de/apartment`), and the old Spanish ones redirect (`RUTAS_ANTIGUAS` in `src/server.ts`).

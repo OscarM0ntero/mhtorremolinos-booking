@@ -1,6 +1,7 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { pool, secret } from '../db.js';
+import { sumarDias } from './utils/fechas.js';
 
 const router = express.Router();
 
@@ -40,33 +41,16 @@ function buildVEvent(fields: Record<string, string>): string {
     return lines.join('\r\n');
 }
 
-// Groups consecutive days into [start, exclusive_end] ranges
+// Groups consecutive days into [start, exclusive_end] ranges. Days are added as calendar dates, not
+// by moving a Date: on the day the clocks go forward that gave the same day again, and the last
+// closed night of the range was left out of the calendar the channels read.
 function agruparConsecutivos(fechas: string[]): { inicio: string; fin: string }[] {
-    if (fechas.length === 0) return [];
-
     const rangos: { inicio: string; fin: string }[] = [];
-    let inicioRango = fechas[0];
-    let anterior = new Date(fechas[0]);
-
-    for (let i = 1; i < fechas.length; i++) {
-        const actual = new Date(fechas[i]);
-        const esperado = new Date(anterior);
-        esperado.setDate(esperado.getDate() + 1);
-
-        if (actual.toISOString().slice(0, 10) !== esperado.toISOString().slice(0, 10)) {
-            const finExclusivo = new Date(anterior);
-            finExclusivo.setDate(finExclusivo.getDate() + 1);
-            rangos.push({ inicio: inicioRango, fin: finExclusivo.toISOString().slice(0, 10) });
-            inicioRango = fechas[i];
-        }
-
-        anterior = actual;
+    for (const fecha of fechas) {
+        const ultimo = rangos.at(-1);
+        if (ultimo?.fin === fecha) ultimo.fin = sumarDias(fecha, 1);
+        else rangos.push({ inicio: fecha, fin: sumarDias(fecha, 1) });
     }
-
-    const finExclusivo = new Date(anterior);
-    finExclusivo.setDate(finExclusivo.getDate() + 1);
-    rangos.push({ inicio: inicioRango, fin: finExclusivo.toISOString().slice(0, 10) });
-
     return rangos;
 }
 

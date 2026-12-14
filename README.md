@@ -106,6 +106,7 @@ src/
   assets/i18n/         Translations (es, en, de, no)
 db/migrations/         Ordered SQL migrations
 deploy/                Server-side deploy and migration scripts
+tests/                 Unit and API tests
 .github/workflows/     Build and deploy pipeline
 .env.example           Every environment variable the server reads
 ```
@@ -123,6 +124,25 @@ npm run serve:ssr           # http://localhost:4000
 
 During frontend development, `npm start` runs `ng serve` on port 4200 and proxies `/api` and `/uploads`
 to a server running on port 4000 (`proxy.conf.json`).
+
+## Tests
+
+```bash
+docker run -d --rm --name mht-test-db -p 127.0.0.1:3307:3306 -e MARIADB_ROOT_PASSWORD=test mariadb:10.11
+npm test                    # everything
+npm run test:unit           # only the rules, no database needed
+```
+
+- [`tests/unit/`](tests/unit) checks the rules on their own: prices, VAT, discount codes, cancellation
+  deadlines, calendar dates and the emails to the guest.
+- [`tests/api/`](tests/api) sends requests to the real Express routes with a throwaway MariaDB behind them:
+  bookings, payments, cancellations and refunds, discount codes, custom offers, and the calendar that
+  Booking.com and Airbnb read. The database is created from scratch with every migration, so a broken
+  migration fails here first.
+
+Stripe, the mail and reCAPTCHA are simulated, and the test settings are fixed in `vitest.config.mts`: the
+tests never use the values of `.env` nor touch any database other than `mhtorremolinos_test`. Set
+`TEST_DB_HOST`, `TEST_DB_PORT`, `TEST_DB_USER` and `TEST_DB_PASSWORD` to use another MariaDB server.
 
 ## Booking flow
 
@@ -282,7 +302,7 @@ The site is self-hosted in an unprivileged Debian LXC container on a Proxmox VE 
 and MariaDB run side by side. The container's firewall blocks the local network, and Cloudflare Tunnel
 publishes the site without opening any port on the router.
 
-Pull requests are built by [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub-hosted runners
+Pull requests are built and tested by [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub-hosted runners
 only, which also fails if an existing migration was edited. They never reach the server.
 
 Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):

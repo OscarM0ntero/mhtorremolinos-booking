@@ -346,6 +346,12 @@ router.post('/', async (req, res) => {
         return res.status(400).json({ error: 'Número de huéspedes no válido' });
     }
 
+    // Before anything reads them: a request without dates used to end in an error nobody caught
+    const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+    if (!FECHA.test(fechaInicio) || !FECHA.test(fechaFin)) {
+        return res.status(400).json({ error: 'Las fechas no son válidas' });
+    }
+
     const fechaInicioFmt = formatearFecha(fechaInicio);
     const fechaFinFmt = formatearFecha(fechaFin);
     const esNoCancelable = tipo_tarifa === 'no_cancelable';
