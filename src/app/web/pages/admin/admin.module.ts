@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialogConfig, MatDialogModule } from '@angular/material/dialog';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { MAT_TOOLTIP_DEFAULT_OPTIONS, MatTooltipDefaultOptions, MatTooltipModule } from '@angular/material/tooltip';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CalendarModule, DateAdapter } from 'angular-calendar';
@@ -72,6 +72,20 @@ import { AddUserDialogComponent } from './components/admin-users-manager/dialogs
         // cut the border. Dialogs open outside the layout, so they get the class themselves.
         { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { appearance: 'fill' } },
         { provide: MAT_DIALOG_DEFAULT_OPTIONS, useValue: { ...new MatDialogConfig(), panelClass: 'form-claro' } },
+        // Tooltips only with a mouse. On a touch screen they get in the way of their button: iOS can
+        // spend the tap on showing the tooltip, so the button does nothing, and a scroll that starts
+        // on the button does not move the page.
+        {
+            provide: MAT_TOOLTIP_DEFAULT_OPTIONS,
+            useValue: {
+                showDelay: 0,
+                hideDelay: 0,
+                touchendHideDelay: 0,
+                touchGestures: 'off',
+                detectHoverCapability: () => typeof window !== 'undefined'
+                    && !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches,
+            } satisfies MatTooltipDefaultOptions,
+        },
     ],
 })
 export class AdminModule { }
