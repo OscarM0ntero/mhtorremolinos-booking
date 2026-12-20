@@ -4,6 +4,7 @@ import { DateRange, MatCalendar, MatCalendarCellClassFunction } from '@angular/m
 import { DisponibilidadService } from '../../../../../services/disponibilidad.service';
 import { ConfiguracionService } from '../../../../../services/configuracion.service';
 import { NuevaOferta, Oferta, OfertasService } from '../../../../../services/ofertas.service';
+import { copiarAlPortapapeles } from '../../../../../shared/portapapeles';
 
 /**
  * Custom offers of the admin panel: a closed price for some dates, for one guest. Creating one
@@ -221,10 +222,7 @@ export class AdminOfertasManagerComponent implements OnInit {
 	}
 
 	copiar(url: string, texto = 'Enlace copiado al portapapeles'): void {
-		navigator.clipboard?.writeText(url).then(
-			() => this.aviso(texto),
-			() => this.aviso(url)
-		);
+		copiarAlPortapapeles(url).then(copiado => this.aviso(copiado ? texto : url));
 	}
 
 	fecha(d: string | null): string {

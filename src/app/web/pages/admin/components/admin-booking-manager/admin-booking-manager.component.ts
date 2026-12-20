@@ -5,6 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ConfirmStateDialogComponent } from './dialogs/confirm-state-dialog.component';
 import { EditBookingDialogComponent } from './dialogs/edit-booking-dialog.component';
 import { TranslateService } from '@ngx-translate/core';
+import { copiarAlPortapapeles } from '../../../../../shared/portapapeles';
 
 @Component({
 	selector: 'app-admin-booking-manager',
@@ -227,10 +228,14 @@ export class AdminBookingManagerComponent implements OnInit {
 			return;
 		}
 		const url = `${window.location.origin}/reserva/${reserva.token_acceso}`;
-		navigator.clipboard.writeText(url).then(
-			() => this.aviso('Enlace copiado al portapapeles', true),
-			() => this.aviso('No se pudo copiar el enlace', false)
-		);
+		copiarAlPortapapeles(url).then(copiado => {
+			if (copiado) {
+				this.aviso('Enlace copiado al portapapeles', true);
+			} else {
+				// Nothing worked: the link is shown so it can be copied by hand
+				window.prompt('No se pudo copiar solo. Copia el enlace de aquí:', url);
+			}
+		});
 	}
 
 	private aviso(texto: string, ok: boolean): void {
